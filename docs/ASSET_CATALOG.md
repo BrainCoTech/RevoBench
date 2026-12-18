@@ -4,7 +4,7 @@ RevoBench-open 0.15.0 的 [v12 清单](../configs/assets/v12.json) 固定了全�
 
 ## 安装与恢复
 
-从本版本源码或 wheel 安装即可得到下表所列的全部场景和推理文件。无需下载原始素材、示范或训练数据。Isaac Sim 和 Isaac Lab 按 [README](../README.md#首次准备-ubuntu-环境) 安装，RevoSim 由包管理器按提交安装。各场景通过相对路径引用 `models/studio.usdc`、机器人、工作台和纹理。
+从本版本源码或 wheel 安装即可得到下表所列的全部场景和推理文件。无需下载原始素材、示范或训练数据。Isaac Sim 和 Isaac Lab 按 [README](../README.zh-CN.md#首次准备-ubuntu-环境) 安装，RevoSim 由包管理器按提交安装。各场景通过相对路径引用 `models/studio.usdc`、机器人、工作台和纹理。
 
 在 Git 工作区若要恢复缺失文件，可以执行第一条命令。第二条命令会比对完整文件列表与 SHA-256。若文件有意修改，请先保留本地改动。
 

@@ -1,34 +1,36 @@
 # RevoBench
 
-[RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
+**English** | [简体中文](README.zh-CN.md)
 
-**RevoBench 是面向具身智能体的双手灵巧操作与触觉评测基准。** 在精细操作中，手指常常会挡住相机视野，让接触细节难以看清。我们希望通过 RevoBench 研究机器人如何结合视觉和触觉，协调双手，及时调整抓握姿态。
+[Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 
-本仓库提供基于 Isaac Sim 的交互式查看器。在 Ubuntu 上运行 `revobench visualize`，就可以用鼠标控制 RevoTron 的双臂和手指，也可以让机器人执行内置技能。你可以从头部和腕部相机观察双手的动作，再切到触觉面板，查看指尖的接触位置，以及手指和掌面的压力分布如何随动作变化。
+**RevoBench is a benchmark for tactile dexterity and bimanual manipulation in embodied AI.** During a delicate grasp, a robot’s fingers often block the camera’s view of the contact points. RevoBench explores how robots can combine vision and touch to coordinate both hands and adjust their grip as they move.
 
-我们会持续补充新的任务场景和操作技能。欢迎在官网的[任务库](https://braincotech.github.io/revobench-web/#tasks)查看最新进展。
+This repository contains an interactive viewer built on Isaac Sim. Run `revobench visualize` on Ubuntu to control RevoTron’s arms and fingers with your mouse or run a built-in skill. Watch the motion from the head and wrist cameras, then switch to the tactile panel to see where the fingertips make contact and how pressure shifts across the fingers and palms.
 
-[![机器人右手握住魔方，右侧显示十指标记位移、接触深度和双手压阻点阵，下方是手动控制与技能按钮](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
+We’re adding new scenes and skills. Browse the [task catalog](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
 
-右侧 **Tactile** 面板上方显示指尖的标记位移和接触深度，下方的点阵显示双手的压阻响应。
+[![RevoTron holding a cube in its right hand, with fingertip and palm readings on the right and motion controls below](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
-| 相机视角 | 指尖触觉 | 技能交互 |
+The top of the **Tactile** panel shows marker displacement and contact depth at each fingertip. The two maps below show the responses of the piezoresistive sensors on each hand.
+
+| Camera views | Fingertip contact | Interactive skills |
 | :---: | :---: | :---: |
-| [![双手抬起纸箱，右侧显示头部和两侧腕部相机画面](docs/images/lift-carton.png)](docs/images/lift-carton.png) | [![双手将内存条对准插槽，右侧显示拇指和食指的接触深度](docs/images/install-dimm-power-on.png)](docs/images/install-dimm-power-on.png) | [![机器人在键盘上打出 RevoBench!，屏幕显示输入结果](docs/images/type-text.png)](docs/images/type-text.png) |
-| 同时查看头部和双腕相机画面 | 观察不同手指的接触深度 | 调整技能参数，观察机器人动作 |
+| [![Head and wrist camera views as the robot lifts a carton](docs/images/lift-carton.png)](docs/images/lift-carton.png) | [![Thumb and index finger contact depth as the robot aligns a memory module](docs/images/install-dimm-power-on.png)](docs/images/install-dimm-power-on.png) | [![The robot typing RevoBench! on a keyboard with the text appearing on the monitor](docs/images/type-text.png)](docs/images/type-text.png) |
+| See all three camera feeds at once. | Compare contact depth across fingers. | Change skill inputs and watch the robot respond. |
 
-## 打开环境
+## Quick start
 
-在已有 Isaac Sim 5.1 和 Isaac Lab 2.3.2 的 Python 3.11 环境中，进入本仓库根目录。新机器先按[首次准备 Ubuntu 环境](#首次准备-ubuntu-环境)安装。首次安装会从 GitHub 获取固定版本的 RevoSim。场景、纹理和内置策略权重都在仓库里，无需访问策略的上游仓库。
+New to Isaac Sim? Start with [Ubuntu setup](#ubuntu-setup). If you already have Isaac Sim 5.1 and Isaac Lab 2.3.2, activate your Python 3.11 environment and run these commands from the repository root.
 
 ```bash
 python -m pip install -e .
 revobench visualize
 ```
 
-当前版本只提供交互式可视化，不录制数据，也不包含示范、轨迹或评测工具。
+The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-默认场景为 `install_dimm_power_on`。右侧 **Scene** 下拉菜单将带 `(with skills)` 的场景排在前面，两组内各按字母排序。也可以从命令行列出场景或指定初始场景。
+The viewer opens `install_dimm_power_on` by default. The **Scene** menu lists scenes marked `(with skills)` first, followed by the remaining scenes. Each group is sorted alphabetically. You can also list scene IDs or open a specific scene from the command line.
 
 ```bash
 revobench visualize --list
@@ -36,59 +38,63 @@ revobench visualize --task cube_reorient
 revobench visualize --task pen_spin
 ```
 
-## 用鼠标控制机器人
+This release focuses on interactive visualization. The viewer does not record data, and the repository contains no demonstrations, trajectories, or evaluation tools.
 
-在 **Viewport** 下方的 **Direct Control** 中，点 **L** 选左手，点 **R** 选右手，默认右手。按住任意轴或手指按钮横向拖动，向左减小、向右增大，松开后保持当前姿态。也可以点按钮左半边减小、右半边增大。
+## Mouse controls
 
-| 按钮 | 动作 | 单击步长 |
+In **Direct Control** below the **Viewport**, select **L** or **R**. The right hand is selected by default. Drag an axis or finger button to the left to decrease its value or to the right to increase it. Release to hold the pose. For a single step, click the left or right half of the button.
+
+| Control | Motion | Step per click |
 | --- | --- | --- |
-| X、Y、Z | 沿世界坐标轴平移手掌基座 | 2 毫米 |
-| Rx、Ry、Rz | 以手掌基座为中心，绕世界坐标轴旋转 | 1° |
-| Thumb、Index、Middle、Ring、Little | 单独伸开或弯曲一根手指，联动 MCP、PIP、DIP 三个关节 | 每个关节 2° |
+| X, Y, Z | Move the base of the palm along a world axis | 2 mm |
+| Rx, Ry, Rz | Rotate about a world axis through the base of the palm | 1° |
+| Thumb, Index, Middle, Ring, Little | Extend or flex one finger by moving its MCP, PIP, and DIP joints together | 2° per joint |
 
-**Reset** 停止技能并恢复场景初始姿势。切换场景也会清除手动调整。拖动时，查看器沿路径检查机器人各连杆的网格。遇到新的自碰撞或超出可达范围时，控制条显示 **Limit**，机器人保持上一次接受的姿态。手动控制时场景物体固定，不阻挡手部运动。要让机器人实际抓取和移动物体，请使用 **Skills**。
+The viewer checks the robot’s link meshes along the drag path. If a motion would cause a new self-collision or exceed the arm’s reach, the control bar shows **Limit** and the robot holds the last valid pose.
 
-## 让机器人操作物体
+Scene objects stay fixed during manual control and do not block hand motion. Use **Skills** to grasp and move objects. **Reset** stops the active skill and restores the initial pose. Switching scenes also clears manual adjustments.
 
-在 **Viewport** 下方的 **Skills** 点击动作。需要前置操作的按钮会在上一步成功后启用，等待时保持当前姿态。手动控制可以接管，**Reset** 恢复整个场景。任务失败时按提示重置后重试。未接入技能的场景显示 **None**。
+## Skills
 
-| 场景 | 按钮 | 动作 |
+Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. The robot holds its pose between steps. You can take over with the mouse or use **Reset** to restore the scene and retry. Scenes without skills display **None**.
+
+| Scene | Controls | What the robot does |
 | --- | --- | --- |
-| Cube · Single Hand | Scramble → Solve | 右手在掌中翻转魔方、逐层还原，双臂自然移动 |
-| Double Dice Reorient | Left、Right → Turn | 分别指定两颗骰子的朝上点数，双手转动后检查实际朝向 |
-| Type Text | 文本框 → Type | 双手按键，在场景里的显示器上逐字输出 |
-| Coffee Handle Turn | Turn Handle → Return Handle | 右手夹住咖啡机手柄，转动约 30°，再转回并松手 |
-| DJ Turntable | DJ Set | 左手来回搓动唱片，右手在四个鼓垫上打拍子 |
-| Lift Pot Lid | Lift Lid → Lower Lid | 右手提起锅盖，再放回锅上 |
-| Install DIMM Power On | Install DIMM → Power On | 双手取出内存条、对槽压入并松手。确认坐稳后，右食指按下电源键，灯带点亮、风扇启动 |
-| Lift Carton | Refresh Target、Move Carton | 刷新目标位置和朝向，双手合抱搬运 |
-| Stack Blocks | Stack Cube → Add Cylinder | 先叠方块，再把圆柱放到上层 |
-| Kitchen | Move Potato → Move Meat 1 → Move Meat 2 | 从锅里依次取出土豆和两块肉，放进碗里 |
-| Lift Kettle Lid | Lift Lid → Lower Lid | 提起壶盖，再放下、松手 |
-| Open Stapler | Open → Close | 打开订书机，再合上 |
-| Carry Dutch Oven | Carry Pot | 双手握住把手，把锅移到右前方 |
-| Rotate Knob | Turn Knob | 转动旋钮后松手，让弹簧回位 |
-| Plug Charger | Plug In | 左手夹起插头，对准插孔插入后松手 |
-| Insert Pen | Insert Pen | 夹起笔，转腕放进笔筒 |
-| Pen Spin | Grasp & Start、Forward、Reverse、Stop | 右手起转、换向和制动 |
+| Cube · Single Hand | Scramble → Solve | Reorients the cube in the right palm and turns individual layers to solve it while both arms move naturally. |
+| Double Dice Reorient | Left, Right → Turn | Rotates each die to the selected face and checks which face is on top. |
+| Type Text | Text field → Type | Types with both hands. Each keystroke appears on the simulated monitor. |
+| Coffee Handle Turn | Turn Handle → Return Handle | Grips the handle with the right hand, turns it about 30°, then turns it back and releases it. |
+| DJ Turntable | DJ Set | Scratches the record with the left hand and taps four drum pads with the right. |
+| Lift Pot Lid | Lift Lid → Lower Lid | Lifts the lid with the right hand and places it back on the pot. |
+| Install DIMM Power On | Install DIMM → Power On | Seats a memory module with both hands, then presses the power button with the right index finger. The lights and fans turn on. |
+| Lift Carton | Refresh Target, Move Carton | Carries the carton to the target with both hands. Refresh the target to change its position and orientation. |
+| Stack Blocks | Stack Cube → Add Cylinder | Stacks a cube, then places a cylinder on top. |
+| Kitchen | Move Potato → Move Meat 1 → Move Meat 2 | Transfers a potato and two pieces of meat from the pan to a bowl. |
+| Lift Kettle Lid | Lift Lid → Lower Lid | Lifts the kettle lid, lowers it, and lets go. |
+| Open Stapler | Open → Close | Opens and closes the stapler. |
+| Carry Dutch Oven | Carry Pot | Grasps both handles and moves the pot forward and to the right. |
+| Rotate Knob | Turn Knob | Turns the knob and lets the spring return it to its starting position. |
+| Plug Charger | Plug In | Aligns the plug with the socket and inserts it with the left hand. |
+| Insert Pen | Insert Pen | Picks up a pen and places it in the pen holder. |
+| Pen Spin | Grasp & Start, Forward, Reverse, Stop | Starts spinning the pen in the right hand, changes direction, and brakes. |
 
-## 查看相机和触觉
+## Cameras and touch
 
-主视图保持场景远景。标签只切换右侧面板。
+The main viewport keeps a wide view of the scene. Switching tabs changes only the panel on the right.
 
-- **Cameras** 同时显示头部、左腕和右腕的画面。
-- **Tactile** 在同一页显示十指视触觉和双手压阻。
-  - 上半区显示十指的标记位移和接触深度。点击任意格选中手指并查看峰值。黄色线段将标记位移放大 4 倍。深度色标为 0–4 毫米，峰值显示实际计算结果。
-  - 下半区并排显示双手的压阻点阵，覆盖指尖、指腹、指侧和掌面。左右手用同一比例，按张开手的标定姿态展示。青色表示无响应，响应增强时逐渐变黄、变红。
-  - 直接点选感应点，或拖动 **Sample** 选择 RevoSim 采样位置（0–518）。圆环标出所选点，下方标明部位和对应的 RevoBench **MT** 通道（0–450）。将鼠标停在 **MT** 标签上，可查看左右手的通道读数、张手坐标和峰值。压阻响应经过空间扩散，可能大于 1，不能当作牛顿或帕斯卡。
+- **Cameras** shows the head and both wrist camera feeds together.
+- **Tactile** combines optical tactile sensing at all ten fingertips with piezoresistive sensing across both hands.
+  - **Fingertips.** Select a tile to inspect the peak contact depth for that finger. Yellow lines show marker displacement at 4× magnification. The depth scale spans 0–4 mm. The peak readout shows the measured value.
+  - **Hands.** The dots map sensing points on the fingertips, finger pads, sides of the fingers, and palms. Both hands use the same scale and an open-hand reference pose. Cyan indicates no response. Stronger responses progress through yellow to red.
+  - **Sample.** Click a dot or drag the slider to select a RevoSim sample (0–518). A ring marks the selected point. The label identifies its region and RevoBench **MT** channel (0–450). Hover over **MT** to compare channel readings, open-hand coordinates, and peak values for both hands. Spatial diffusion can produce values above 1. Do not interpret these readings as newtons or pascals.
 
-**Tactile Target** 指定每只手的接触目标。
+**Tactile Target** selects the contact target for each hand.
 
-查看器按当前各指节和目标的实际姿态调用 RevoSim MT 的 TacMap、HydroShear 和 WarpSDF。场景切换或首次加载触觉时可能需要短暂等待。
+The viewer uses the current poses of the finger segments and the target to compute tactile feedback with RevoSim MT’s TacMap, HydroShear, and WarpSDF. Switching scenes or opening the tactile panel for the first time may take a moment.
 
-## 首次准备 Ubuntu 环境
+## Ubuntu setup
 
-参考环境为 Ubuntu 22.04 或 24.04、RTX 5090、Python 3.11、Isaac Sim 5.1 和 Isaac Lab 2.3.2。使用 Ubuntu 桌面会话和 NVIDIA 显卡。请先按 [Isaac Sim 安装指南](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_python.html) 准备好驱动，在项目根目录用以下命令安装依赖，然后按上面的步骤安装本项目。
+The reference setup uses Ubuntu 22.04 or 24.04, an RTX 5090, Python 3.11, Isaac Sim 5.1, and Isaac Lab 2.3.2. Use an Ubuntu desktop session with an NVIDIA GPU. Follow the [Isaac Sim installation guide](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_python.html) to set up the driver, then run the following commands from the repository root.
 
 ```bash
 python3.11 -m venv .venv
@@ -101,28 +107,30 @@ git -C ../IsaacLab rev-parse HEAD | grep -qx 37ddf626871758333d6ed89cf64ad702aef
   python -m pip install -e ../IsaacLab/source/isaaclab
 ```
 
-查看器直接依赖的版本见 [pyproject.toml](pyproject.toml)。RevoSim 固定在 [c862db2](https://github.com/BrainCoTech/RevoSim/tree/c862db29a964422721e231533a80078181d381a5)。若只需要校验随仓库提供的文件，Python 3.11 即可，无需启动 Isaac Sim。
+Return to [Quick start](#quick-start) to install and launch the viewer. Direct dependencies are pinned in [pyproject.toml](pyproject.toml), including RevoSim at [c862db2](https://github.com/BrainCoTech/RevoSim/tree/c862db29a964422721e231533a80078181d381a5).
+
+You can verify the bundled assets with Python 3.11 alone, without launching Isaac Sim.
 
 ```bash
 python tools/asset_sources.py check
 ```
 
-## 许可证与资产
+## License and assets
 
-RevoBench 自有代码采用 [Apache-2.0](LICENSE)。第三方模型、标定、贴图与策略保留各自的条款，其中 PartNet-Mobility 和 ManiTwin 有非商业使用限制。使用和再分发前请查看 [NOTICE](NOTICE) 和[资产说明](docs/ASSET_CATALOG.md)，其中列出了固定版本、下载来源和待确认的授权范围。
+The original RevoBench code is licensed under [Apache-2.0](LICENSE). Third-party models, calibration files, textures, and policies retain their own terms. PartNet-Mobility and ManiTwin restrict commercial use. Before using or redistributing the assets, review the [NOTICE](NOTICE) and [asset catalog (in Chinese)](docs/ASSET_CATALOG.md) for pinned versions, download sources, and permissions that still require confirmation.
 
 ## Release Roadmap
 
-### 当前 · 仿真环境与交互式查看器
+### Now · Simulation environments and interactive viewer
 
-运行 `revobench visualize` 即可打开仿真环境。你可以用鼠标控制双臂和手指，也可以在带有内置策略的场景中点击 **Skills** 下的按钮，观看机器人自主操作。相机画面和触觉反馈都能在同一界面中实时查看。
+Run `revobench visualize` to explore the environments. Control the arms and fingers with your mouse or run a built-in policy from **Skills** where available. Follow the camera feeds and tactile feedback in the same interface.
 
-### 下一步 · 样例数据与更多任务环境
+### Next · Sample data and more task environments
 
-我们会分批发布更多任务的样例数据，包括机器人的操作轨迹。同时，我们会继续调校物体的接触参数和初始布局，开放更多可用于策略微调的仿真环境。
+We’ll release sample data for more tasks, including robot trajectories. We’ll also refine contact parameters and initial object layouts as we open more environments for policy fine-tuning.
 
-### 后续计划 · 任务成功条件与评测数据
+### Planned · Success criteria and evaluation data
 
-我们会先公布每个任务的成功条件，说明如何判定一次操作是否成功。随后发布基线策略在各项任务上的评测数据，并列出策略输入和评测设置，方便大家在相同条件下比较结果。
+We’ll publish success criteria for each task, followed by evaluation data for baseline policies. We’ll include policy inputs and evaluation settings so you can compare results under the same conditions.
 
-查看 [RevoBench 官网路线图](https://braincotech.github.io/revobench-web/#roadmap)，了解项目的最新进展。
+Follow the [project roadmap](https://braincotech.github.io/revobench-web/#roadmap) for updates.
