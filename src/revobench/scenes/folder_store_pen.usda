@@ -1,0 +1,61 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.935, 1.925, 1.81)
+                double3 target = (0, 0.39, 1.03)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/studio.usdc@
+)
+{
+    def "Objects"
+    {
+        def Xform "object_0_flat_folder"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            float3 xformOp:scale = (1.2, 1.2, 1.2)
+            double3 xformOp:translate = (-0.0053154, 0.479571, 0.8245)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/flat_folder.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "object_1_insert_pen_pen"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 60)
+            double3 xformOp:translate = (0.2981373, 0.4007895, 0.8254152)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/insert_pen_pen.usdc@
+            )
+            {
+            }
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.7272845672639562)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.929577903322658, 0.3686257202831232, -2.7755575615628926e-17, 0), (-0.287859290571163, -0.7259060370924977, 0.6246578696730976, 0), (0.23026495713876682, 0.5806681527847161, 0.7808985502966872, -0), (0.27162628246805504, 0.8803396273813242, 1.4228619645484721, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

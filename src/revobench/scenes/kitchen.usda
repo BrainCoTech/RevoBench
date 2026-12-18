@@ -1,0 +1,102 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.935, 1.925, 1.81)
+                double3 target = (0, 0.39, 1.03)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/studio.usdc@
+)
+{
+    def "Objects"
+    {
+        def Xform "cooking_pot"
+        {
+            quatf xformOp:orient = (0, 0, 0, 1)
+            double3 xformOp:translate = (-0.12, 0.47, 0.8235)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+            def "Model" (
+                prepend references = @../models/frying_pan.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "meat_chunk_0"
+        {
+            quatf xformOp:orient = (0.9914448614, 0, 0, 0.1305261922)
+            float3 xformOp:scale = (0.245, 0.245, 0.245)
+            double3 xformOp:translate = (-0.155, 0.465, 0.8545)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/meat_cube.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "meat_chunk_1"
+        {
+            quatf xformOp:orient = (0.9762960071, 0, 0, -0.2164396139)
+            float3 xformOp:scale = (0.245, 0.245, 0.245)
+            double3 xformOp:translate = (-0.092, 0.475, 0.8545)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/meat_cube.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "potato_chunk_0"
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (3, 3, 3)
+            double3 xformOp:translate = (-0.125, 0.52, 0.846)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/potato.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "empty_bowl"
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.2, 0.47, 0.866312)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+            def "Model" (
+                prepend references = @../models/cereal_bowl_000.usdc@
+            )
+            {
+            }
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.9871258817939126)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9295779033226581, 0.36862572028312307, 0, 0), (-0.28785929057116294, -0.7259060370924978, 0.6246578696730977, 0), (0.23026495713876674, 0.5806681527847161, 0.7808985502966873, -0), (0.14163013897211355, 1.0425330149780778, 1.6375114972925893, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

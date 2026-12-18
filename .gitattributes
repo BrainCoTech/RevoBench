@@ -1,0 +1,10 @@
+# Preserve pinned bytes, including upstream license files.
+src/revobench/notices/* -text whitespace=-blank-at-eof
+src/revobench/policies/** -text
+*.usda -text
+*.usdc binary
+*.pt binary
+*.onnx binary
+*.png binary
+*.jpg binary
+configs/assets/v*.json -text

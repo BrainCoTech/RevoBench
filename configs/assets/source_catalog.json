@@ -1,0 +1,304 @@
+{
+  "selection": "v12.json",
+  "selection_sha256": "3acf5aaef1e5ff7777f6533c39c463dc71fffd5e3e7ab431b67cac7744fae1f5",
+  "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root.",
+  "sources": [
+    {
+      "id": "self_collision",
+      "acquisition": "Prepared RevoBench robot physics layers and grasp poses.",
+      "upstream": "RevoTron MT and Revo3 MT, source layers identified below.",
+      "revision": {
+        "models/revotron_physics.usdc": "e3cb35dfae278c1357ac00927d6bb3482782361f319da7ddb608f0f5be81512c",
+        "models/pen_spin_physics.usdc": "027e8be3296f594d99886fc0e8a661771dda4b5cd98b61ae8604cbe4758c7746",
+        "scenes/double_dice_reorient.usda": "634647ca9b9cf59ed6362b1b5365b90a95e050e0d43c011bbaa948ad0736a46d"
+      },
+      "license": "The original robot CAD and object model redistribution terms still apply.",
+      "processing": "Enable articulation self-collision and restrict filtered pairs to mechanical neighbors and mounts. Separate fingers in the initial dice grasp. The single-cube layer references the shared robot, enables thumb MCP to palm contact, decomposes each palm mesh into at most 16 convex hulls, and sets MCP and PIP rest offsets to 0.07 mm. Retain the compliant fingertip pads, gains, masses and joint limits.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "revotron",
+      "acquisition": "RevoBench prepared RevoTron MT and Revo3 table USD",
+      "upstream": "https://github.com/BrainCoTech/brainco-description",
+      "revision": {
+        "revotron_mt_newlook_fisheye.usd": "139502ac79520c784404cd0d0b900a3a4f64918594ca78e2f6ac2792e501d7d7",
+        "table_revo3.usd": "9d0c838624d6d89e3ce4f90ba03059597f9dc0012a2c8fe2c178a6d196a17d09",
+        "brainco-description": "da568324b86b74538dd1e08479103faa90dd9647",
+        "license_commit": "e85cf1f7bb593551fca5152f4241b59edcda6b59"
+      },
+      "license": "Matching upstream mesh blobs under revotron_system and revo3_system have the same content at e85cf1f7bb593551fca5152f4241b59edcda6b59 (Apache-2.0, notices/brainco-description.LICENSE). This comparison does not establish rights for the complete prepared USD, table or custom appearance.",
+      "processing": "Retain visual meshes and the calibrated head and wrist cameras. Pose the arms for inspection. Use the same USD joint axes, mounting rotations and motion limits for in-memory manual adjustment.",
+      "restore": "Use the packaged USD. Original description: https://github.com/BrainCoTech/brainco-description/tree/da568324b86b74538dd1e08479103faa90dd9647. The URDF changed in later revisions, do not substitute the license revision."
+    },
+    {
+      "id": "mt_tactile",
+      "acquisition": "Historical Revo3 MT robot description and optical calibration. The old standalone reference layer is excluded from v12.",
+      "upstream": "https://github.com/BrainCoTech/brainco-description (MT), RevoTron optical marker calibration",
+      "revision": {
+        "brainco-description": "da568324b86b74538dd1e08479103faa90dd9647",
+        "revotron_bimanual_revo3_mt_touch.urdf": "938bf30ed96653cba49d58602c2a9fa19d71424be7a2b6ae4d78031510e23d55",
+        "runtime_manifest.json": "b362830289edd5f7db533669e866f05cec8aff59ba2f6533fe6750aafe30c253",
+        "left/marker_positions.npz": "2932656cdae5568d188fcc0e7d77ecbc27f53ed7bb02d816e1a2e8ba5845451f",
+        "right/marker_positions.npz": "d40f0716e3c2d0251e63de4849fcf825384b99d4ee82e67b58e0b3852f2edf05"
+      },
+      "license": "Confirm MT geometry and optical calibration redistribution rights before publication.",
+      "processing": "Legacy calibration hashes are kept for provenance only. The viewer uses the RevoSim MT runtime below.",
+      "restore": "No separate calibration download. Install the pinned RevoSim dependency."
+    },
+    {
+      "id": "revosim_mt_runtime",
+      "acquisition": "Pinned Python dependency installed separately from the scene assets.",
+      "upstream": "https://github.com/BrainCoTech/RevoSim",
+      "revision": {
+        "commit": "c862db29a964422721e231533a80078181d381a5",
+        "release_layouts.json": "530dbf24d2fcaed1ce99a2dfbfe4481565fd3e0cdfda67d2c97bf490cd1e716d",
+        "left/marker_positions.npz": "1ad3a8abdd2aff9321d413310951088cb185d1eb17fb776ae7ca1d9a7f8d7ade",
+        "right/marker_positions.npz": "86d7a7c471b548622b786b1c21a1d0661cad4561f861447403a6a9ca5618c4e7",
+        "left/geometry.usdc": "1098d49f770e90946328d37e785c8fab68531e00c6ff8292f89f05b35392d257",
+        "right/geometry.usdc": "3dcfd6cfd77c212542a38b053a7d99e34f18a53b5e332243f46e317e067b9887",
+        "model_variants.json": "901b1fdbd4135c78e633941c113d9bd88b5b966ac98fa572127bc1ecafc96115"
+      },
+      "license": "RevoSim MIT with upstream third-party notices. CAD, calibration and appearance rights are separate.",
+      "processing": "Use the installed MT rubber meshes and registered optical rays in the displayed DIP frames. Use all 519 MT sample positions per hand in RevoSim order and average shared samples into 451 RevoBench channels. Project the open-hand positions at a common scale. No upstream recordings or additional assets are copied into this package.",
+      "restore": "Install the Git revision in pyproject.toml with python -m pip install -e . in the Isaac Lab environment. See notices/RevoSim-c862db2.THIRD_PARTY_NOTICES.md."
+    },
+    {
+      "id": "silver",
+      "acquisition": "RevoBench prepared silver appearance",
+      "upstream": "https://github.com/BrainCoTech/RevoSim",
+      "revision": "99581e7ddbe7526815f16c180ef6f8a116987735",
+      "license": "See notices/RevoSim.LICENSE and notices/RevoSim-99581e7.THIRD_PARTY_NOTICES.md. Supplied CAD and appearance retain their own terms.",
+      "processing": "Preserve original robot textures and remap material paths.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "workspace",
+      "acquisition": "Selected RevoBench static layouts and prepared object library",
+      "upstream": "RevoBench authored environments",
+      "revision": "2a61edc158839c6cded55e06d1f3316eb57abc13",
+      "license": "Original project content under Apache-2.0. Referenced third-party models retain their original terms.",
+      "processing": "Author one static layer per environment. Add studio lighting, framing and supports. Adjust object placement and contrast for inspection.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "dexverse",
+      "acquisition": "RevoBench DEXVERSE object library and task fixtures",
+      "upstream": "https://huggingface.co/datasets/dexverse/DexVerse_release",
+      "revision": {
+        "commit": "b10435dc3483862d4de76711bf2343319456c751",
+        "core_assets.zip": "762b3985f37b031a97676be464a7a89b9b897d730f12859ec6cda1579a130004",
+        "long_horizon_extra.zip": "efd34ee6817ef262b35c896b8e66216258514c47cbb985af8f13570c9627927f",
+        "partnet_mobility/bucket/100431/100431.usd": "afbd0342a6d1417e4b54f3023a3e6366788a05129518027dc2953b13a467df57",
+        "synthesis/flat folder002/model_file_9.usd": "3db00e29a654509a79e140b8d160d8c61ec847f659047e979a19020ec2393d9c",
+        "synthesis/glasses003/glasses3.usd": "0195cf86dd2a55003c58cf784d2bf2e9adde624a135869de3df402ee41069bf2",
+        "synthesis/Cup_B0CMD4LX4D_ForestGreen/model_Cup_B0CMD4LX4D_ForestGreen_69323.usd": "6346a00f2388e26a800ce943bbdb3f44a33e8c5ed36662e70e8a661310408fef",
+        "synthesis/cup_holder/model_woodenstand3.usd": "8edfcf55e059bebf01d3818d0f2408543c891fae22ad83f0ff91c946e514cbf7",
+        "ycb/048_hammer_usd/048_hammer.usd": "d9f92f4947e034b0e18704e3b080ee976d54c3961d17ea9a02d5d9759a0d412d",
+        "dexverse_authored/nail_board/nail_board.usd": "348244d52415e5e5a26af64775b65ddb71455afb09d9fd8bbab590d466ce1456",
+        "dexverse_authored/insert_peg/peg/peg.usd": "16f55df4b28cddb293d4e6b14bc98a57b6e904a0ce67dbf1cbf828f43b51a052",
+        "dexverse_authored/insert_peg/hole/hole.usd": "feb7652d3a9adff64d3ce47e09f96e59b7afe58b726027f291b04a4c8ea58514",
+        "ycb/035_power_drill_usd/035_power_drill.usd": "60ec5a824c9c32e6bcaf3e439f794b1e8274857c4bcbbd309feaa5a057d2adcc"
+      },
+      "license": "DexVerse CC BY 4.0. Original terms apply to underlying models. See https://sapien.ucsd.edu/about for PartNet-Mobility 100015, 100431, 100866 and 101305 and https://www.ycbbenchmarks.com/object-models/ for YCB 035 and 048. Confirm redistribution for each original asset.",
+      "processing": "Flatten display geometry and use built-in glass where needed.",
+      "restore": "Prepared files are bundled. For authorized source retrieval see https://huggingface.co/datasets/dexverse/DexVerse_release/resolve/b10435dc3483862d4de76711bf2343319456c751/assets/core_assets.zip and https://huggingface.co/datasets/dexverse/DexVerse_release/resolve/b10435dc3483862d4de76711bf2343319456c751/assets/long_horizon_extra.zip. Check archive and member hashes recorded here, in dexverse_physics and in dexverse_handle_and_lid."
+    },
+    {
+      "id": "pen",
+      "acquisition": "RevoBench prepared 238 mm pen v1",
+      "upstream": "https://github.com/tannjieee/revo3-penspin",
+      "revision": "089c28ab45affd4f3c55d4b6572a079e3775f58c",
+      "license": "Apache-2.0, see revo3-penspin.LICENSE.",
+      "processing": "Align the pen, open right hand and left arm with the PenSpin open-cradle reset pose.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "pen_spin_physics",
+      "acquisition": "Prepared RevoTron MT robot and plain_pen_238mm v1 collision geometry",
+      "upstream": "RevoTron MT and https://github.com/tannjieee/revo3-penspin",
+      "revision": {
+        "revotron_mt_newlook_fisheye.usd": "139502ac79520c784404cd0d0b900a3a4f64918594ca78e2f6ac2792e501d7d7",
+        "plain_pen_238mm.usda": "7cae82b0ad2176a4a3f7d272559ff8227e86f93f5aa38a3f442946c301a11e26"
+      },
+      "license": "Robot CAD rights unconfirmed. Pen under Apache-2.0.",
+      "processing": "Keep the right palm, 21 joint drives, link masses and convex collision shapes, weld identical vertices, remove rendering assets. Fix the palm at the scene wrist pose. Keep the free pen's three hulls and inertia. Apply MT pad offsets and compliant fingertip materials.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "pen_spin_runtime",
+      "acquisition": "Git checkout of checkpoints/supermimic_v4_primitives at the pinned upstream commit.",
+      "upstream": "https://github.com/tannjieee/revo3-penspin",
+      "revision": {
+        "commit": "089c28ab45affd4f3c55d4b6572a079e3775f58c",
+        "config_v40.json": "afa9cd9218ddb7df8eaf1a0375f3290ba6e429e8259af4d82ec1ceace68c8936",
+        "policy_v40.onnx": "3c1b19fcb6758d31777c0e3017e724c7d10024e3c625fea706f7876b87f3aa44"
+      },
+      "license": "Upstream Apache-2.0, see notices/revo3-penspin.LICENSE.",
+      "processing": "Package the unmodified ONNX weights. Remove the absolute training path from config_v40.json and record the edit in modifications. Packaged hashes are in v12.json.",
+      "restore": "Use policies/pen_spin from this release. The upstream revision is provenance only. Verify the original ONNX hash and the packaged configuration hash in v12.json."
+    },
+    {
+      "id": "dice",
+      "acquisition": "RevoBench two_dice28 A and B v1",
+      "upstream": "https://github.com/KeZhang19/reorent-double-objects",
+      "revision": {
+        "commit": "1029de3530a0250dd62d01fb3ee7d75d85b3f8c7",
+        "assets/two_dice28/DiceA_IvoryRed/DiceA_IvoryRed.usda": "45efd7f18b0c7af5e05f39d3d7671081402eb4a1c873721b92a1d2cf686b6d56",
+        "assets/two_dice28/DiceA_IvoryRed/asset.json": "9ac50d34879e25a1821b9051154ec5865a2b246348540ba198dd3d615d91f43b",
+        "assets/two_dice28/DiceA_IvoryRed/textures/face_0.png": "d22ede58e8bd38ccecd67e2b9132c927a98a7e241e7be95862f84bcdd9d680ea",
+        "assets/two_dice28/DiceA_IvoryRed/textures/face_1.png": "3d0583e6755b08008a97929d9d645ffcc1ae1c1e54b8343f652025a9bd770773",
+        "assets/two_dice28/DiceA_IvoryRed/textures/face_2.png": "35a1e9a6f62aacc7997e2ed7af2a51051130c5b1ac6926af1205eb6b13bef799",
+        "assets/two_dice28/DiceA_IvoryRed/textures/face_3.png": "8a07e985f1832e74f139af83b30337a188f4b0c054ce812ad9b72482a3405707",
+        "assets/two_dice28/DiceA_IvoryRed/textures/face_4.png": "931aae61b517b1e926509b1183dd4b6e041d404db12f1e45f502954fc6239345",
+        "assets/two_dice28/DiceA_IvoryRed/textures/face_5.png": "860e0b7f5beb633cb4e40a4744c4a0318973516e73904c717e8722bde283902a",
+        "assets/two_dice28/DiceB_CobaltGold/DiceB_CobaltGold.usda": "cc1351d742d1bae4a9a6956eb03fb88a2d5e946f52897562513eda579918031d",
+        "assets/two_dice28/DiceB_CobaltGold/asset.json": "997b28318e4b8ac22f418d370c911bd09aa832106d0348ac7d469d9baf1b99d0",
+        "assets/two_dice28/DiceB_CobaltGold/textures/face_0.png": "7b837041370f5885e90fce444f382350e28284d3f1235d077c4eef166bea9080",
+        "assets/two_dice28/DiceB_CobaltGold/textures/face_1.png": "a870f6ebe8993675c067e328646c20c1cbbb9f1b5c384dfb4e707ffea9c98a48",
+        "assets/two_dice28/DiceB_CobaltGold/textures/face_2.png": "b6464df2ae04ccaa37f393801c1c41b084ee8654e8e16e35970e1b3c1f271f03",
+        "assets/two_dice28/DiceB_CobaltGold/textures/face_3.png": "066fc019bf17d3a41694a79772a6551b2e86f6d53f3f1593d12d45634b07dd49",
+        "assets/two_dice28/DiceB_CobaltGold/textures/face_4.png": "1684c64669e6c2a91a538a570eb7c144863e7958fe2bfcb780d352bff850eada",
+        "assets/two_dice28/DiceB_CobaltGold/textures/face_5.png": "19140a0a0dc098ea9105052b839592ff68feaace81ca212b4817137e90086f0a"
+      },
+      "license": "No dedicated model license was identified for the dice or face textures. Confirm redistribution with the rights holder.",
+      "processing": "Keep the ivory and cobalt dice meshes and textures.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "revotron_physics",
+      "acquisition": "RevoBench prepared RevoTron MT robot and Revo3 table. Shared full-body physics model and per-task table colliders.",
+      "upstream": "BrainCo RevoTron MT and Revo3 workbench",
+      "revision": {
+        "revotron_mt_newlook_fisheye.usd": "139502ac79520c784404cd0d0b900a3a4f64918594ca78e2f6ac2792e501d7d7",
+        "table_revo3.usd": "9d0c838624d6d89e3ce4f90ba03059597f9dc0012a2c8fe2c178a6d196a17d09"
+      },
+      "license": "Supplied CAD and table redistribution rights unconfirmed.",
+      "processing": "Retain masses, collision meshes and drives. Weld exact duplicate vertices, remove render geometry and external references. Use the inspection pose, MT pad offsets and compliant tips. Restore inter-arm collisions. Z up, metres, TGS at 480 Hz. Task objects reference local geometry where appropriate.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "desktop_physics",
+      "acquisition": "RevoBench local object library. service_desktop v2, desktop_power_unit v2 and keyed_dimm v1.",
+      "upstream": "RevoBench authored desktop assembly fixtures",
+      "revision": {
+        "service_desktop/v2/model.usda": "de2ce48c7f14df87114f083f209d236229eea94aea3077f8e71065917431dc2e",
+        "desktop_power_unit/v2/model.usda": "722959b062fd62000d5e6dc4c09cfcd908bca9f780325ff133109e03c313b403",
+        "keyed_dimm/v1/model.usda": "a0938c846ace882cb7ce99a13a7b9c65d4a547d023de0be20b74b7d5aee169d4"
+      },
+      "license": "Original project content under Apache-2.0. Referenced third-party models retain their original terms.",
+      "processing": "Remove visual geometry. Retain the free DIMM, socket, stock cradle, contact materials and case colliders. Mount the power module to the case, configure the spring switch and rotor drive. Add session-editable object orientation and fan rotation in the scene.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "dexverse_physics",
+      "acquisition": "DEXVERSE assets prepared for RevoBench, including PartNet Mobility, ManiTwin and synthesis models. Source files are pinned by SHA-256 below.",
+      "upstream": "DEXVERSE, PartNet Mobility, ManiTwin and synthesis collections. Original revisions vary by asset.",
+      "revision": {
+        "mirror": "b330fc8bf701c424a6f566f935e54f8ac07ff03a",
+        "partnet_mobility/kettle/101305.usd": "f2f5bd87487d00fe52f6d6b28a7c358deb1db743f7724fa37ccd865005b9d2b7",
+        "partnet_mobility/kettle/configuration/101305_physics.usd": "f988e3b7cb47753a838d8e48b078070c2d695810ed7e78caef825546f8eb6fbd",
+        "partnet_mobility/knob/100866.usd": "42d95743f7cf97efb5a06837b3d67e4b9e9ed1781a05f0ab86abec78ec50fb9e",
+        "partnet_mobility/knob/configuration/100866_physics.usd": "710857525d0b1fbcd27b3ef7e15f3dea39f1f48753933a4c2b744e7fbd2479db",
+        "dexverse_authored/primitive/box.usda": "debef4e8cde7f3c68447af5bf2dce82b4e3db218c8e14adf2527dbeeb16df3e3",
+        "dexverse_authored/primitive/cube.usda": "def5ab58746b0d215fccd7a21221855dd2f9e7c3c3033f042fcf5906cd3d52aa",
+        "dexverse_authored/primitive/cylinder.usda": "deabf67da74fdcb0306804f6313f8e06fbb085c59331347306e2c076cd7e982d",
+        "synthesis/green stapler/model_stapler_1.usd": "2de7d7485f58bf22ccdbea2798ece9102d3f141a8d2a2c629290c342a2f490b0",
+        "synthesis/carton001/model_carton.usd": "d9d89f03043e08e999c8a8c4a6dacc98ce090723fdbbcd30da28e7df339553b5",
+        "synthesis/Dutch_Oven_B08F2TMKZB_White/model_Dutch_Oven_B08F2TMKZB_White_69323.usd": "85cfc94275a93c31d761b3ad7a3748f4d272038e22763af394b2f5275c119f37",
+        "synthesis/pen/model_pen_0.usd": "0506deaf05320e2e6cfbc29913d7435f02f91e4fb2ecedee7e571884a9775cc9",
+        "synthesis/pen_holder001/model_pen_holder001_0.usd": "b376334b22be9f82f6066ab961da6bf537e918a9f6f4c9e93d010302b58f909f",
+        "synthesis/FryingPan/model_FryingPan_69323.usd": "2978bdd01434da5926e25d4002602def3274bb6e3a155a9c7872ed3037d2d7ac",
+        "long_horizon_extra/cooking/meat_cube/meat_cube.usd": "1efd8e2f3da38072fc99ad7e160a9ad4596f0b519b121c9373b4cd6278193b53",
+        "long_horizon_extra/cooking/potato/potato.usd": "d50917dd910e7d87d1f0b8691b5d0630e06077214cc19d113085c3dc86fbbbe8",
+        "mani_twin_selected/cereal_bowl/000/base_rescaled.usdz": "b07b5f6670f774d3adf64f4638cc207701637f0d38a610602e28ea699a5c6e7d",
+        "dexverse_authored/plug_charger/charger/charger.usd": "c53a06234d9bd1709dfe16fb018b223e73ca7d5f63e74593bfb1f89281be79de",
+        "dexverse_authored/plug_charger/receptacle/receptacle.usd": "28aec8aef55289e0168191e88ba449319d98e8da0776a876a732238517134e85",
+        "plug_charger/preparation.json": "3795a0672575eeefbf8e0f11889150788c527c097af869285240a4eb707bfd1c"
+      },
+      "license": "See dexverse, manitwin_bowl and the original asset terms. The cereal bowl uses CC BY-NC 4.0.",
+      "processing": "Extract the task collision shapes, joints, friction and masses into per-scene USD layers. Reuse local visual meshes for pot, pen and holder. Preserve the articulated lid, dial and stapler cover. Build the charger colliders from their original box extents. Add oriented transform ops and a visual-only 36 by 40 cm target for the carton.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "single_puzzle_cube",
+      "acquisition": "RevoBench prepared obj.mujoco_cube.puzzle_cube_3x3x3@v4_57mm_smooth via KeZhang19/cube-reorient.",
+      "upstream": "https://github.com/kevinzakka/mujoco_cube",
+      "revision": {
+        "commit": "bfd39af77043a3d9e44898c7db4288882a11ea72",
+        "v4_57mm_smooth/model.usda": "a8a492eb784107f41672b81d8b8ab97bf8fbb4c1f718c129ff725b272210272d",
+        "v4_57mm_smooth/assets/sticker.png": "278454a3391b00b997c70f1e3e40f38014e620df9426943d7197191c0338f506"
+      },
+      "license": "Apache-2.0, see notices/cube.LICENSE.",
+      "processing": "Separate the 57 mm free articulation from the display USD. Keep 19 mm pitch, 98.5% convex hulls, original masses and all 26 passive joints. Retain the sticker texture and table. Set the studio pose from the open elbow cradle.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "cube_reorient_teacher",
+      "acquisition": "KeZhang19/cube-reorient release v8.8-best-20261026, iteration 9999. Compact CPU inference checkpoint bundled.",
+      "upstream": "https://github.com/KeZhang19/cube-reorient/releases/tag/v8.8-best-20261026",
+      "revision": {
+        "commit": "f14e4f720b93834ab7e26836a4fe9d44e1776394",
+        "teacher.pt": "038e3d1e1129175f9f18c08d8971d5a41a2543fc7f4d566fffc4d897155ce7c4",
+        "inference_only": "84c243398f04bd8621a4526109dcc48e29e99bac0291370d768fed8771683da2"
+      },
+      "license": "Upstream project Apache-2.0, see notices/cube-reorient.LICENSE. Release notes do not state a separate grant for the weights. Confirm redistribution with the rights holder.",
+      "processing": "Keep the 16 unchanged actor tensors, infos.action_contract and iter. Exclude critic, optimizer and training state. The package uses weights_only=True.",
+      "restore": "Use policies/cube_reorient/teacher.pt matching inference_only from this release. The original release requires upstream access and is not a runtime dependency."
+    },
+    {
+      "id": "dice_physics",
+      "acquisition": "Two prepared display models from the dice entry, with local PhysX bodies.",
+      "upstream": "https://github.com/KeZhang19/reorent-double-objects",
+      "revision": {
+        "commit": "1029de3530a0250dd62d01fb3ee7d75d85b3f8c7",
+        "models/reorent_two_dice28_a.usdc": "f03c14c4adfca719b2909c848b1b69c3138d8ec11059c56db354ba2df276c65a",
+        "models/reorent_two_dice28_b.usdc": "ea1295aaa7905108204f7db22cc9c3bf5057948a9c3274c6af18200ad9ed81b0"
+      },
+      "license": "Dice asset license unconfirmed.",
+      "processing": "Add two free 28 mm, 25 g rigid dice with box collision. Initialize the scene and colliders in the mirrored three-finger grip, with the 1 face up.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "workstation_physics",
+      "acquisition": "RevoBench obj.revobench.typing_workstation@v1 and obj.revobench.dj_console@v1.",
+      "upstream": "RevoBench tools/prepare_typing_workstation.py and tools/prepare_dj_console.py.",
+      "revision": {
+        "typing_workstation/v1/model.usda": "772035fae70bc3ba63de569aa5c06a1e6215f302b653605a6957103e5a879bff",
+        "dj_console/v1/model.usda": "a45a0ca75399272fe359482b50b3e0be50314413bab213f128e646baf9352c5a"
+      },
+      "license": "Original project content under Apache-2.0. Referenced third-party models retain their original terms.",
+      "processing": "Extract the 61 passive 4 mm keys, travel stops and keyboard base at (0.02, 0.419, 0.8225) m. Use linear spring gains 160/0.5, force limit 10. Keep the console at (0, 0.44, 0.8225) m, the driven vinyl spindle (-3.6 rad/s, damping 0.011), the four spring pads (140/0.8) and remaining joints. Reuse the visual models.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "dexverse_handle_and_lid",
+      "acquisition": "DEXVERSE core assets prepared for RevoBench. File hashes identify the source layers.",
+      "upstream": "DEXVERSE synthesis and PartNet Mobility.",
+      "revision": {
+        "mirror": "b330fc8bf701c424a6f566f935e54f8ac07ff03a",
+        "synthesis/coffee_machine001/model_coffee_machine_6__massprep.usd": "97c29de026fbc6ba3ce9b5773c11cd044846d7c77e84cf7a3f5e74795794e2a3",
+        "partnet_mobility/kitchenpot/100015.usd": "fc2b46bb6b4b20ac515ad7d2e4928fa9cc3e7ae85d630ac0dd50cb9424d57f66",
+        "partnet_mobility/kitchenpot/configuration/100015_base.usd": "ab0212602e3b4b04d57e94e500cdfa99af4f2ee35165447634deeba47861435b",
+        "partnet_mobility/kitchenpot/configuration/100015_physics.usd": "a70ff02f8be8f35c514139cc3783dcea810864d8715eff86c4b7bb6a2a4e90fc",
+        "partnet_mobility/kitchenpot/configuration/100015_robot.usd": "472705e22dc5c0d6d55abffb4091911a59f61e99b1ca1390b32cd687e574d8c3",
+        "partnet_mobility/kitchenpot/configuration/100015_sensor.usd": "6ccce7beb3393d176bb9f09aebd7abcd864f2879d87a1394ebcbcb2b72b364c1",
+        "input_lift_pot_lid_physics.usdc": "d26887f1baed9ffad4d811c93e043c0b68c8b93cb2422a6ed24173103eed300a"
+      },
+      "license": "See dexverse. PartNet-Mobility terms apply to the pot, including access and non-commercial research/education restrictions.",
+      "processing": "Preserve the kitchen pot at 0.2 scale with a 60 mm gravity-loaded lid slide. Prepare the coffee machine at 1.8 scale, reuse the coffee_machine.usdc geometry and keep its six hinges with passive damping. Give the moving parts their own transform ops. Export the pot physics layer to a new crate without unused visual prototypes 1 and 2. Preserve collision prototypes 3 and 4. This removes all 23 absolute texture references.",
+      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+    },
+    {
+      "id": "manitwin_bowl",
+      "acquisition": "ManiTwin-100K, cereal_bowl/000 via the prepared kitchen scene.",
+      "upstream": "https://huggingface.co/datasets/ManiTwin/ManiTwin-100K",
+      "revision": {
+        "commit": "525bc931c201988806a17fe3b5f96646a00de6ff",
+        "cereal_bowl/000/base_rescaled.usdz": "b07b5f6670f774d3adf64f4638cc207701637f0d38a610602e28ea699a5c6e7d"
+      },
+      "license": "ManiTwin-100K data card: CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/.",
+      "processing": "Convert the USDZ to a display mesh with local textures and a separate collision model.",
+      "restore": "Prepared files are bundled. Original: https://huggingface.co/datasets/ManiTwin/ManiTwin-100K/resolve/525bc931c201988806a17fe3b5f96646a00de6ff/ManiTwin-100K/cereal_bowl/000/base_rescaled.usdz"
+    }
+  ]
+}

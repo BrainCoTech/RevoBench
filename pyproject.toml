@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools==80.9.0", "packaging==25.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "RevoBench-open"
+version = "0.15.0"
+description = "Browse RevoBench scenes in Isaac Sim on Ubuntu"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "kociemba==1.2.1",
+    "numpy==1.26.0",
+    "onnxruntime==1.25.0",
+    "Pillow==11.3.0",
+    "python-fcl==0.7.0.11",
+    "scipy==1.15.3",
+    "trimesh==4.5.1",
+    "warp-lang==1.12.1",
+    "revosim @ git+https://github.com/BrainCoTech/RevoSim.git@c862db29a964422721e231533a80078181d381a5",
+]
+readme = "README.md"
+
+[project.scripts]
+revobench = "revobench:main"
+
+[tool.setuptools]
+packages = ["revobench"]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+revobench = [
+    "scenes/*.usda", "models/*.usdc", "textures/*.png", "textures/*.jpg", "textures/*.jpeg",
+    "policies/cube_reorient/teacher.pt",
+    "policies/pen_spin/policy_v40.onnx", "policies/pen_spin/config_v40.json",
+    "notices/*.LICENSE", "notices/*.md",
+]

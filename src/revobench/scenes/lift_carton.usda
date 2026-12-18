@@ -1,0 +1,82 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.935, 1.925, 1.81)
+                double3 target = (0, 0.39, 1.03)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/studio.usdc@
+)
+{
+    def "Objects"
+    {
+        def Xform "carton"
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.75, 0.75, 0.75)
+            double3 xformOp:translate = (-0.0014625, 0.4194, 0.8245)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/carton.usdc@
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "CartonGoal"
+    {
+        double3 xformOp:translate = (0.1185375, 0.4194, 0.8225)
+        float xformOp:rotateZ = 0
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+
+        def Cube "Rim"
+        {
+            double size = 1
+            color3f[] primvars:displayColor = [(0.012, 0.034, 0.09)]
+            double3 xformOp:translate = (0, 0, 0.00035)
+            float3 xformOp:scale = (0.36, 0.4, 0.0002)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fill"
+        {
+            double size = 1
+            color3f[] primvars:displayColor = [(0.015, 0.55, 0.90)]
+            double3 xformOp:translate = (0, 0, 0.0007)
+            float3 xformOp:scale = (0.342, 0.382, 0.0002)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Mesh "Heading"
+        {
+            point3f[] points = [(-0.04, 0.133, 0.001), (0.04, 0.133, 0.001), (0, 0.18, 0.001)]
+            int[] faceVertexCounts = [3]
+            int[] faceVertexIndices = [0, 1, 2]
+            uniform token subdivisionScheme = "none"
+            color3f[] primvars:displayColor = [(0.94, 0.98, 1)]
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.7210277434467036)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9295779033226579, 0.368625720283123, 0, 0), (-0.28785929057116283, -0.7259060370924976, 0.6246578696730974, 0), (0.2302649571387667, 0.5806681527847161, 0.7808985502966871, -0), (0.16583638339778928, 0.8381960901798488, 1.4939266410864827, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

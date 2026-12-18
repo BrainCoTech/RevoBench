@@ -1,0 +1,298 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.935, 1.925, 1.81)
+                double3 target = (0, 0.39, 1.03)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/studio.usdc@
+)
+{
+    def "Objects"
+    {
+        def Xform "b_0_0"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (-0.0356, 0.52, 0.8225)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_0_1"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0, 0.52, 0.8225)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_0_2"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0.0356, 0.52, 0.8225)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_1_0"
+        {
+            double3 xformOp:translate = (0, 0.4844, 0.8435)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_1_1"
+        {
+            double3 xformOp:translate = (0, 0.52, 0.8435)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_1_2"
+        {
+            double3 xformOp:translate = (0, 0.5556, 0.8435)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_2_0"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (-0.0356, 0.52, 0.8645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_2_1"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0, 0.52, 0.8645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_2_2"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0.0356, 0.52, 0.8645)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_3_0"
+        {
+            double3 xformOp:translate = (0, 0.4844, 0.8855)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_3_1"
+        {
+            double3 xformOp:translate = (0, 0.52, 0.8855)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_loose.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_3_2"
+        {
+            double3 xformOp:translate = (0, 0.5556, 0.8855)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_4_0"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (-0.0356, 0.52, 0.9065)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_4_1"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0, 0.52, 0.9065)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_4_2"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0.0356, 0.52, 0.9065)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_5_0"
+        {
+            double3 xformOp:translate = (0, 0.4844, 0.9275)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_5_1"
+        {
+            double3 xformOp:translate = (0, 0.52, 0.9275)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_5_2"
+        {
+            double3 xformOp:translate = (0, 0.5556, 0.9275)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_6_0"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (-0.0356, 0.52, 0.9485)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_6_1"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0, 0.52, 0.9485)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "b_6_2"
+        {
+            float3 xformOp:rotateXYZ = (0, 0, 90)
+            double3 xformOp:translate = (0.0356, 0.52, 0.9485)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+            def "Model" (
+                prepend references = @../models/jenga_block_amber.usdc@
+            )
+            {
+            }
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.3321)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9295779033226579, 0.3686257202831231, -2.7755575615628914e-17, 0), (-0.2878592905711629, -0.7259060370924975, 0.6246578696730976, 0), (0.2302649571387668, 0.5806681527847161, 0.7808985502966871, -0), (0.07638300000000003, 0.712618, 1.155063000281632, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

@@ -1,0 +1,76 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.935, 1.925, 1.81)
+                double3 target = (0, 0.39, 1.03)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/studio.usdc@
+)
+{
+    def "Objects"
+    {
+        def Xform "chassis"
+        {
+            double3 xformOp:translate = (0, 0.535, 0.8225)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/service_desktop.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "dimm"
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0, 0.442, 0.8835)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+            def "Model" (
+                prepend references = @../models/keyed_dimm.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "power_unit"
+        {
+            double3 xformOp:translate = (0, 0.535, 0.8225)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/desktop_power_unit.usdc@
+            )
+            {
+                over "rotor"
+                {
+                    float xformOp:rotateZ = 0
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                }
+            }
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.7844949059849426)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.929577903322658, 0.368625720283123, 0, 0), (-0.28785929057116283, -0.7259060370924976, 0.6246578696730976, 0), (0.23026495713876677, 0.5806681527847162, 0.7808985502966872, -0), (0.1955638257193618, 0.9900070454712668, 1.4971560234496046, 1.0000000000000002) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

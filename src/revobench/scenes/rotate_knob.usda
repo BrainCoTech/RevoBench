@@ -1,0 +1,60 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (-1.56, 1.38, 1.8)
+                double3 target = (0, 0.39, 1.03)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/studio.usdc@
+)
+{
+    def "Objects"
+    {
+        def Xform "knob_board"
+        {
+            float3 xformOp:scale = (0.222, 8, 8.182)
+            double3 xformOp:translate = (-0.02, 0.6, 1.0475)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/rotate_knob_board.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "knob"
+        {
+            float3 xformOp:scale = (0.3, 0.3, 0.2)
+            double3 xformOp:translate = (0.02, 0.6, 0.9725)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/rotate_knob.usdc@
+            )
+            {
+            }
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.8)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.23766976959780298, -0.971346014877977, 0, 0), (0.252033823034247, -0.061667850316890246, 0.9657515354810654, -0), (-0.9380789053518201, 0.2295299449265093, 0.2594686333951842, 0), (-0.768616497101265, 0.7806933992361427, 1.2554999999999998, 0.9999999999999999) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

@@ -1,0 +1,46 @@
+RevoBench-open
+Copyright 2026 RevoBench-open contributors
+
+Original project code and original project-authored content are provided under
+the Apache License, Version 2.0. This does not change the terms for third-party
+models, textures, calibrations, policies, software or other supplied assets.
+
+The following references identify the content bundled with the viewer.
+Versions and file hashes are in configs/assets/source_catalog.json and
+configs/assets/v12.json in the source distribution. License texts and upstream
+notices are installed under revobench/notices/.
+
+* Revo3 PenSpin, tannjieee/revo3-penspin, revision 089c28a.
+  Pen geometry and the unchanged v4.0 ONNX model. The configuration was
+  edited to remove a training-machine path. See revo3-penspin.LICENSE.
+* Cube Reorient, KeZhang19/cube-reorient, v8.8-best-20261026, f14e4f7.
+  The teacher checkpoint was reduced to actor weights, observation statistics,
+  the action contract and iteration. See cube-reorient.LICENSE for the upstream
+  project license. There is no separate weight license in the release notes.
+* Cube geometry and sticker, kevinzakka/mujoco_cube, bfd39af.
+  Converted to USD with separate display and physics layers. See cube.LICENSE.
+* BrainCoTech/brainco-description, da56832. Selected robot geometry was
+  converted into visual and collision meshes. See brainco-description.LICENSE
+  from e85cf1f for matching upstream meshes.
+* BrainCoTech/RevoSim, 99581e7 and c862db2. Silver materials have remapped
+  texture references. RevoSim supplies the tactile backend and MT resources
+  separately. See RevoSim.LICENSE and both RevoSim third-party notices.
+  Original authorizations apply to supplied CAD, appearance and calibration.
+* DexVerse contributors, DexVerse_release b10435d. Selected objects were
+  converted to USD with separate visual and collision layers.
+  https://huggingface.co/datasets/dexverse/DexVerse_release
+  https://creativecommons.org/licenses/by/4.0/
+  Original object terms also apply. PartNet-Mobility 100015, 100431, 100866 and
+  101305 are subject to https://sapien.ucsd.edu/about (non-commercial
+  research and education, access subject to agreement to the terms).
+  YCB 035 and 048 come from https://www.ycbbenchmarks.com/object-models/.
+* ManiTwin contributors, ManiTwin-100K 525bc93, cereal_bowl/000.
+  Converted from USDZ for the kitchen scene, including a collision model.
+  https://huggingface.co/datasets/ManiTwin/ManiTwin-100K
+  https://creativecommons.org/licenses/by-nc/4.0/
+* KeZhang19/reorent-double-objects, 1029de3. Dice were converted to USD
+  with new physics bodies. No separate model license was identified.
+
+For third-party content with outstanding permissions see docs/ASSET_CATALOG.md.
+The project license does not grant additional redistribution rights.
+Isaac Sim, Isaac Lab, RevoSim and kociemba are installed separately.

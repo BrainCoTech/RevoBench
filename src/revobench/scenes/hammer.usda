@@ -1,0 +1,68 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.935, 1.925, 1.81)
+                double3 target = (0, 0.39, 1.03)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/studio.usdc@
+)
+{
+    def "Objects"
+    {
+        def Xform "hammer_pair_hammer"
+        {
+            float3 xformOp:scale = (1.2, 1.2, 1.2)
+            double3 xformOp:translate = (0.24, 0.47, 0.8235)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/hammer.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "hammer_pair_nail_board"
+        {
+            double3 xformOp:translate = (-0.12, 0.47, 0.8725)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Model" (
+                prepend references = @../models/hammer_nail_board.usdc@
+            )
+            {
+            }
+        }
+
+        def Cube "Block"
+        {
+            color3f[] primvars:displayColor = [(0.5, 0.24, 0.075)]
+            double size = 1
+            float3 xformOp:scale = (0.16, 0.115, 0.1)
+            double3 xformOp:translate = (-0.12, 0.47, 0.8725)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.8441308719235964)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9295779033226581, 0.36862572028312307, 2.7755575615628926e-17, 0), (-0.28785929057116294, -0.7259060370924978, 0.6246578696730974, 0), (0.2302649571387667, 0.580668152784716, 0.7808985502966872, -0), (0.24617630196051704, 0.9323427030288516, 1.5749220796291559, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
