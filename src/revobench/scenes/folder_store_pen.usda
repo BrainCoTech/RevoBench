@@ -36,9 +36,9 @@ def Xform "World" (
 
         def Xform "object_1_insert_pen_pen"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 60)
+            quatf xformOp:orient = (0.8660254, 0, 0, 0.5)
             double3 xformOp:translate = (0.2981373, 0.4007895, 0.8254152)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/insert_pen_pen.usdc@

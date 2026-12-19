@@ -20,7 +20,7 @@ def Xform "World" (
 {
     def "Objects"
     {
-        def Xform "object_0_bucket"
+        def Xform "bucket"
         {
             float3 xformOp:scale = (0.225, 0.225, 0.225)
             double3 xformOp:translate = (-0.0012024, 0.4954845, 0.9291149)

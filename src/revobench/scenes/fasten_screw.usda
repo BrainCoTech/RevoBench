@@ -22,8 +22,9 @@ def Xform "World" (
     {
         def Xform "screwdriver_stand"
         {
+            quatf xformOp:orient = (1, 0, 0, 0)
             double3 xformOp:translate = (0.34, 0.49, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/screwdriver_stand.usdc@
@@ -41,6 +42,23 @@ def Xform "World" (
                 prepend references = @../models/electric_screwdriver.usdc@
             )
             {
+                over "body"
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                }
+
+                over "power_button"
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                }
+
+                over "spindle"
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                }
             }
         }
 
@@ -53,6 +71,11 @@ def Xform "World" (
                 prepend references = @../models/screw_workpiece.usdc@
             )
             {
+                over "screw"
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                }
             }
         }
     }
@@ -68,3 +91,4 @@ def Xform "World" (
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 }
+

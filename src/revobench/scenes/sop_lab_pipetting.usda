@@ -23,7 +23,8 @@ def Xform "World" (
         def Xform "reagent_vial"
         {
             double3 xformOp:translate = (-0.14, 0.63, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/sop_lab_reagent_vial.usdc@
@@ -35,7 +36,8 @@ def Xform "World" (
         def Xform "tube_rack"
         {
             double3 xformOp:translate = (0.02, 0.49, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/sop_lab_tube_rack.usdc@
@@ -47,7 +49,8 @@ def Xform "World" (
         def Xform "sample_tube"
         {
             double3 xformOp:translate = (0.02, 0.49, 0.831)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/sop_lab_sample_tube.usdc@
@@ -59,7 +62,8 @@ def Xform "World" (
         def Xform "tube_cap"
         {
             double3 xformOp:translate = (0.02, 0.49, 0.9473)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/sop_lab_tube_cap.usdc@
@@ -71,7 +75,8 @@ def Xform "World" (
         def Xform "pipette_stand"
         {
             double3 xformOp:translate = (0.3, 0.51, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/sop_lab_pipette_stand.usdc@
@@ -83,7 +88,8 @@ def Xform "World" (
         def Xform "micropipette"
         {
             double3 xformOp:translate = (0.3, 0.51, 0.925)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/sop_lab_micropipette.usdc@

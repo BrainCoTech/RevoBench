@@ -7,7 +7,7 @@ models, textures, calibrations, policies, software or other supplied assets.
 
 The following references identify the content bundled with the viewer.
 Versions and file hashes are in configs/assets/source_catalog.json and
-configs/assets/v12.json in the source distribution. License texts and upstream
+configs/assets/v17.json in the source distribution. License texts and upstream
 notices are installed under revobench/notices/.
 
 * Revo3 PenSpin, tannjieee/revo3-penspin, revision 089c28a.

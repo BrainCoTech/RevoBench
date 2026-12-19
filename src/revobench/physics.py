@@ -127,6 +127,12 @@ class Manipulation(Physics):
         self.task = self.controller(self)
         self.before_step = getattr(self.task, "before_step", None)
 
+    def set_hand_friction(self, static, dynamic):
+        """Change only friction, retaining the silicone pads' compliance."""
+        materials = self.hand.get_material_properties()
+        materials[..., :2] = (static, dynamic)
+        self.hand.set_material_properties(materials, np.array([0], np.int32))
+
     def palms(self, q):
         return np.array(
             [

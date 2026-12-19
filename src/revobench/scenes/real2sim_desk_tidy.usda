@@ -70,9 +70,9 @@ def Xform "World" (
 
         def Xform "paper_ball_1"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 20)
+            quatf xformOp:orient = (0.984807753, 0, 0, 0.1736481777)
             double3 xformOp:translate = (0.095, 0.46, 0.85)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/crumpled_paper_ball.usdc@
@@ -83,9 +83,9 @@ def Xform "World" (
 
         def Xform "paper_ball_2"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 20)
+            quatf xformOp:orient = (0.984807753, 0, 0, 0.1736481777)
             double3 xformOp:translate = (0.125, 0.365, 0.85)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/crumpled_paper_ball.usdc@
@@ -96,8 +96,9 @@ def Xform "World" (
 
         def Xform "wood_lamp_base"
         {
+            quatf xformOp:orient = (1, 0, 0, 0)
             double3 xformOp:translate = (-0.235, 0.61, 0.825)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/wood_lamp_base.usdc@
@@ -108,8 +109,9 @@ def Xform "World" (
 
         def Xform "led_light_bulb"
         {
+            quatf xformOp:orient = (1, 0, 0, 0)
             double3 xformOp:translate = (-0.235, 0.61, 0.8718)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/led_light_bulb.usdc@
@@ -145,9 +147,9 @@ def Xform "World" (
 
         def Xform "smartphone"
         {
-            float3 xformOp:rotateXYZ = (-22, 0, -6)
+            quatf xformOp:orient = (0.9802818975, -0.1905474983, 0.009986171233, -0.05137439732)
             double3 xformOp:translate = (0.11362, 0.598868, 0.854879)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/smartphone.usdc@
@@ -170,9 +172,9 @@ def Xform "World" (
 
         def Xform "over_ear_headphones"
         {
-            float3 xformOp:rotateXYZ = (-90, 0, 45)
+            quatf xformOp:orient = (0.6532814824, -0.6532814824, -0.2705980501, 0.2705980501)
             double3 xformOp:translate = (0.215, 0.335, 0.864)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/over_ear_headphones.usdc@

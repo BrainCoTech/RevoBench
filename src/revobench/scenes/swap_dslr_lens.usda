@@ -34,9 +34,9 @@ def Xform "World" (
 
         def Xform "dslr_body"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 180)
+            quatf xformOp:orient = (6.123233996e-17, 0, 0, 1)
             double3 xformOp:translate = (-0.065, 0.475, 0.8265)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/dslr_body.usdc@
@@ -47,9 +47,9 @@ def Xform "World" (
 
         def Xform "lens_prime"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 180)
+            quatf xformOp:orient = (6.123233996e-17, 0, 0, 1)
             double3 xformOp:translate = (-0.065, 0.475, 0.8825)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/lens_prime_50mm.usdc@
@@ -60,9 +60,9 @@ def Xform "World" (
 
         def Xform "lens_tele"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 180)
+            quatf xformOp:orient = (6.123233996e-17, 0, 0, 1)
             double3 xformOp:translate = (0.172, 0.615, 0.8285)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/lens_tele_85mm.usdc@

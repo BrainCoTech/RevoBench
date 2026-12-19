@@ -3,8 +3,8 @@
     customLayerData = {
         dictionary cameraSettings = {
             dictionary Perspective = {
-                double3 position = (0.935, 1.925, 1.81)
-                double3 target = (0, 0.39, 1.03)
+                double3 position = (1.35, -0.42, 2.45)
+                double3 target = (-0.055, 0.425, 1.015)
             }
             string boundCamera = "/OmniverseKit_Persp"
         }
@@ -22,9 +22,9 @@ def Xform "World" (
     {
         def Xform "peg"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (-0.23, 0.45, 0.8435)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/insert_peg_peg.usdc@

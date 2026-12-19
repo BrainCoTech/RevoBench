@@ -22,9 +22,9 @@ def Xform "World" (
     {
         def Xform "b_0_0"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (-0.0356, 0.52, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -35,9 +35,9 @@ def Xform "World" (
 
         def Xform "b_0_1"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0, 0.52, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -48,9 +48,9 @@ def Xform "World" (
 
         def Xform "b_0_2"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0.0356, 0.52, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -62,7 +62,8 @@ def Xform "World" (
         def Xform "b_1_0"
         {
             double3 xformOp:translate = (0, 0.4844, 0.8435)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -74,7 +75,8 @@ def Xform "World" (
         def Xform "b_1_1"
         {
             double3 xformOp:translate = (0, 0.52, 0.8435)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -86,7 +88,8 @@ def Xform "World" (
         def Xform "b_1_2"
         {
             double3 xformOp:translate = (0, 0.5556, 0.8435)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -97,9 +100,9 @@ def Xform "World" (
 
         def Xform "b_2_0"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (-0.0356, 0.52, 0.8645)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -110,9 +113,9 @@ def Xform "World" (
 
         def Xform "b_2_1"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0, 0.52, 0.8645)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -123,9 +126,9 @@ def Xform "World" (
 
         def Xform "b_2_2"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0.0356, 0.52, 0.8645)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -137,7 +140,8 @@ def Xform "World" (
         def Xform "b_3_0"
         {
             double3 xformOp:translate = (0, 0.4844, 0.8855)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -149,7 +153,8 @@ def Xform "World" (
         def Xform "b_3_1"
         {
             double3 xformOp:translate = (0, 0.52, 0.8855)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_loose.usdc@
@@ -161,7 +166,8 @@ def Xform "World" (
         def Xform "b_3_2"
         {
             double3 xformOp:translate = (0, 0.5556, 0.8855)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -172,9 +178,9 @@ def Xform "World" (
 
         def Xform "b_4_0"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (-0.0356, 0.52, 0.9065)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -185,9 +191,9 @@ def Xform "World" (
 
         def Xform "b_4_1"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0, 0.52, 0.9065)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -198,9 +204,9 @@ def Xform "World" (
 
         def Xform "b_4_2"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0.0356, 0.52, 0.9065)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -212,7 +218,8 @@ def Xform "World" (
         def Xform "b_5_0"
         {
             double3 xformOp:translate = (0, 0.4844, 0.9275)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -224,7 +231,8 @@ def Xform "World" (
         def Xform "b_5_1"
         {
             double3 xformOp:translate = (0, 0.52, 0.9275)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -236,7 +244,8 @@ def Xform "World" (
         def Xform "b_5_2"
         {
             double3 xformOp:translate = (0, 0.5556, 0.9275)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block.usdc@
@@ -247,9 +256,9 @@ def Xform "World" (
 
         def Xform "b_6_0"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (-0.0356, 0.52, 0.9485)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -260,9 +269,9 @@ def Xform "World" (
 
         def Xform "b_6_1"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0, 0.52, 0.9485)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@
@@ -273,9 +282,9 @@ def Xform "World" (
 
         def Xform "b_6_2"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (0.0356, 0.52, 0.9485)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/jenga_block_amber.usdc@

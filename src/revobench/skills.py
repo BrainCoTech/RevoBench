@@ -6,17 +6,31 @@ from time import monotonic
 from omni import ui
 
 from .appliances import Kettle, Pot, Stapler
+from .bucket import Bucket
+from .burr import Burr
 from .carton import Carton
 from .charger import Charger
 from .coffee import Coffee
 from .cube_reorient import SingleCube, checkpoint
+from .cup import Cup
+from .desk_tidy import DeskTidy
 from .desktop import Desktop
 from .dice import Dice
+from .fasten_screw import FastenScrew
+from .folder_store_pen import FolderStorePen
+from .glasses import Glasses
+from .hammer import Hammer
 from .insert_pen import InsertPen
+from .insertion import InsertPeg, InsertPipette
+from .jenga import Jenga
 from .kitchen import Kitchen
 from .knob import Knob
+from .labyrinth import Labyrinth
+from .lens_swap import LensSwap
 from .oven import Oven
 from .physics import Manipulation
+from .pipette import Pipette
+from .power_drill import PowerDrill
 from .stack import Stack
 from .turntable import Turntable
 from .typing_task import Typing
@@ -25,19 +39,34 @@ CONTROLLERS = {
     "carry_dutch_oven": Oven,
     "coffee_handle_turn": Coffee,
     "cube_reorient": SingleCube,
+    "cup_hang": Cup,
     "dj_turntable": Turntable,
     "double_dice_reorient": Dice,
+    "fasten_screw": FastenScrew,
+    "fold_glasses": Glasses,
+    "folder_store_pen": FolderStorePen,
+    "hammer": Hammer,
+    "insert_peg": InsertPeg,
     "insert_pen": InsertPen,
+    "insert_pipette": InsertPipette,
     "install_dimm_power_on": Desktop,
     "kitchen": Kitchen,
+    "lift_bucket": Bucket,
     "lift_carton": Carton,
     "lift_kettle_lid": Kettle,
     "lift_pot_lid": Pot,
     "open_stapler": Stapler,
     "plug_charger": Charger,
+    "power_drill": PowerDrill,
+    "pull_jenga_block": Jenga,
+    "real2sim_desk_tidy": DeskTidy,
     "rotate_knob": Knob,
+    "solve_burr_puzzle": Burr,
+    "sop_lab_pipetting": Pipette,
     "stack_blocks": Stack,
+    "swap_dslr_lens": LensSwap,
     "type_text": Typing,
+    "wooden_labyrinth": Labyrinth,
 }
 
 
@@ -182,15 +211,14 @@ class Skills:
                 task.depth = (0, 3, 6)[mode]
             elif self.controller is Typing:
                 task.text = self.inputs[0].model.as_string
-                self.last_key = None
             elif self.controller is Dice:
                 task.faces = tuple(
                     field.model.get_item_value_model().as_int + 1 for field in self.inputs
                 )
             for widget in self.inputs:
                 widget.enabled = False
-            target = task.targets[index] if hasattr(task, "targets") else task.target
-            self.touch.select(target)
+            self.last_target = None
+            self.sync_target()
             self.sequence = task.run(self.session, index)
             self.running = True
             self.next_tick = monotonic()
@@ -200,15 +228,19 @@ class Skills:
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             self.error(exc)
 
+    def sync_target(self):
+        # Follow changes of key or block, preserving manual selection between changes.
+        task = self.session.task
+        target = task.targets[self.index] if hasattr(task, "targets") else task.target
+        if target != self.last_target:
+            self.touch.select(target)
+            self.last_target = target
+
     def advance(self):
         label = next(self.sequence, None)
         title = self.buttons[self.index].text
         if label is not None:
-            if self.controller is Typing:
-                key = self.session.task.current_key
-                if key and key != self.last_key:
-                    self.touch.select(key)
-                    self.last_key = key
+            self.sync_target()
             self.status.text = f"{title}  /  {label}"
             return
         self.buttons[self.index].checked = False

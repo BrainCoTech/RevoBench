@@ -30,6 +30,14 @@ def Xform "World" (
                 prepend references = @../models/glasses.usdc@
             )
             {
+                over "leg1_7"
+                {
+                    float3 xformOp:rotateXYZ = (0, 0, -74.484513)
+                }
+                over "leg2_6"
+                {
+                    float3 xformOp:rotateXYZ = (0, 0, 89.954374)
+                }
             }
         }
     }

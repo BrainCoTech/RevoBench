@@ -22,9 +22,9 @@ def Xform "World" (
     {
         def Xform "pipette"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
             double3 xformOp:translate = (-0.26, 0.2, 0.8585)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/insert_pipette_pipette.usdc@

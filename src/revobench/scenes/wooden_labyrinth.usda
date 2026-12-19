@@ -23,7 +23,8 @@ def Xform "World" (
         def Xform "labyrinth_board"
         {
             double3 xformOp:translate = (0, 0.47, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/wooden_labyrinth.usdc@
@@ -35,7 +36,8 @@ def Xform "World" (
         def Xform "steel_marble"
         {
             double3 xformOp:translate = (-0.084, 0.4, 0.8542)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/labyrinth_marble.usdc@

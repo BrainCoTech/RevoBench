@@ -1,6 +1,14 @@
 # 场景、策略与许可
 
-RevoBench-open 0.15.0 的 [v12 清单](../configs/assets/v12.json) 固定了全部 224 个随包文件，含 32 个场景、99 个模型、83 张纹理、3 个策略文件和 7 份上游声明。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+[v17 清单](../configs/assets/v17.json) 固定了全部 239 个随包文件，含 32 个场景、114 个模型、83 张纹理、3 个策略文件和 7 份上游声明。保留 [v12 清单](../configs/assets/v12.json)供旧版本校验。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+
+## 物理交互
+
+v17 为 `fasten_screw`、`fold_glasses`、`folder_store_pen`、`real2sim_desk_tidy`、`solve_burr_puzzle`、`sop_lab_pipetting`、`swap_dslr_lens` 和 `wooden_labyrinth` 增加独立的物理模型。眼镜和文件夹取自 DexVerse，保留被动铰链。桌面物件、锁条、镜头和钢珠按刚体接触运动。空载工具保留弹簧按钮，电动螺丝刀由拇指触发，螺丝沿轴的位移根据实测转角和 6 毫米螺距计算。
+
+本次更新也为 `cup_hang`、`hammer`、`insert_peg`、`insert_pipette`、`lift_bucket`、`power_drill` 和 `pull_jenga_block` 增加碰撞与关节模型。请配套恢复同一版本的 `scenes/<任务>.usda` 和 `models/<任务>_physics.usdc`。这七个场景使用包内几何和控制器实时仿真，无需下载轨迹。移液管和玻璃容器已固定到加工文件的 SHA-256，更早的来源及再分发许可仍待确认。
+
+在已安装本版本的 Ubuntu Isaac Sim 环境中运行 `python tests/run_skills.py`，可依次执行上面两批场景的所有动作，检查关节目标范围、显示层更新和各步骤的物理结果。
 
 ## 安装与恢复
 

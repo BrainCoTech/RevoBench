@@ -22,10 +22,10 @@ def Xform "World" (
     {
         def Xform "cup_holder"
         {
-            float3 xformOp:rotateXYZ = (0, 0, -90)
+            quatf xformOp:orient = (0.70710678, 0, 0, -0.70710678)
             float3 xformOp:scale = (1.5, 1.5, 1.5)
             double3 xformOp:translate = (-0.125, 0.47, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def "Model" (
                 prepend references = @../models/cup_holder.usdc@
@@ -37,7 +37,8 @@ def Xform "World" (
         def Xform "cup_forest_green"
         {
             double3 xformOp:translate = (0.125, 0.47, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/cup_forest_green.usdc@

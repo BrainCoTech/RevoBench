@@ -1,8 +1,180 @@
 {
-  "selection": "v12.json",
-  "selection_sha256": "3acf5aaef1e5ff7777f6533c39c463dc71fffd5e3e7ab431b67cac7744fae1f5",
-  "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root.",
+  "selection": "v17.json",
+  "selection_sha256": "84885591bdaec12c7cb9e8856a63baf8084ad81d37f16d5862e98a4e9c33adf2",
+  "restore": "Restore all v17 assets from this checkout or its wheel, preserving paths under revobench/. Run python tools/asset_sources.py check from the source root.",
   "sources": [
+    {
+      "id": "fasten_screw_physics_v1",
+      "acquisition": "Prepared RevoBench procedural USD objects. Reuse /Table from models/insert_pen_physics.usdc.",
+      "upstream": "RevoBench fasten_screw, thumb switch v2",
+      "revision": {
+        "electric_screwdriver/v2/model.usda": "70b711eb062963f62c472cbc83545aa2eec8ad037e6832cfefb5e3bc3863d101",
+        "screw_workpiece/v1/model.usda": "4d6e9dd9fd833c76ab9b4b46ee33f6665529c45720d3505997d7384254275466",
+        "screwdriver_stand/v1/model.usda": "a5c5e7661ca509993e61773d314a5bb62bb6662f2a56846698e808d98e1a8060",
+        "models/insert_pen_physics.usdc": "422508ade928d6db0f623419ca3e5d6131615395019edb21f5939b8bf3f69f5d"
+      },
+      "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
+      "processing": "Remove display geometry. Keep the switch and spindle articulation, stand and two-axis screw. Convert angular damping to USD units. Couple axial travel to measured screw rotation at a 6 mm pitch.",
+      "restore": "Restore scenes/fasten_screw.usda and models/fasten_screw_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "fold_glasses_physics_v1",
+      "acquisition": "DexVerse core assets, see dexverse below. Reuse /Table from models/stack_blocks_physics.usdc.",
+      "upstream": "DexVerse_release b10435d, glasses003",
+      "revision": {
+        "synthesis/glasses003/glasses3.usd": "0195cf86dd2a55003c58cf784d2bf2e9adde624a135869de3df402ee41069bf2",
+        "models/stack_blocks_physics.usdc": "5af42818c4bab3c8655a6736e96e3926bf1c11d16db332d556de549975f9e6c6"
+      },
+      "license": "DexVerse CC BY 4.0. Underlying object terms still apply. See dexverse and NOTICE.",
+      "processing": "Match the 1.2 scale of the visual layer and initialize the two passive hinge angles in both layers. Keep the free frame and update the frame and temples separately.",
+      "restore": "Restore scenes/fold_glasses.usda and models/fold_glasses_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "folder_store_pen_physics_v1",
+      "acquisition": "DexVerse core assets, see dexverse below. Reuse /Table from models/insert_pen_physics.usdc.",
+      "upstream": "DexVerse_release b10435d, flat folder002 and the bundled insert_pen model",
+      "revision": {
+        "synthesis/flat folder002/model_file_9.usd": "3db00e29a654509a79e140b8d160d8c61ec847f659047e979a19020ec2393d9c",
+        "synthesis/flat folder002/resource/material.usd": "265362d2244551dd9104c523a55cac6631dce59c082a14965fc2441f4fe6a7af",
+        "synthesis/flat folder002/resource/v_0/link_default_0.usd": "47448c7674689787973f2b8c721e4439525b0d950dfd347b0901bc8450044b04",
+        "models/insert_pen_physics.usdc": "422508ade928d6db0f623419ca3e5d6131615395019edb21f5939b8bf3f69f5d"
+      },
+      "license": "DexVerse CC BY 4.0. Underlying object terms still apply. See dexverse and NOTICE.",
+      "processing": "Keep the 1.2 scale, fixed base and passive cover hinge. Reuse the free pen from the insert_pen physics layer.",
+      "restore": "Restore scenes/folder_store_pen.usda and models/folder_store_pen_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "real2sim_desk_tidy_physics_v1",
+      "acquisition": "Prepared RevoBench procedural USD objects. Reuse /Table from models/stack_blocks_physics.usdc.",
+      "upstream": "RevoBench real2sim-desk-tidy-v1",
+      "revision": {
+        "beige_desk_mat/v1/model.usda": "0d6163cf60222b79d4b4984ef9ee5fa2810c0eabe66a9e03ed6cf35de7c11c42",
+        "carbon_desk_surface/v1/model.usda": "f7e1f34fddfad782621c015111d3c1d422a46fcbd58a41d7322e519a5181329d",
+        "crumpled_paper_ball/v1/model.usda": "ebfa0affdcd09bafec126a15c58c0e1e7fa0e8b66c95faaa7ca8224eb6255167",
+        "desktop_canister/v1/model.usda": "e3cb6809d335745cfbaee8b661b9097ddbc1f74ffeeb2da9c031d8fed58c49e6",
+        "headphone_stand/v1/model.usda": "91549702e4f3da081a1c754803c555e63b143894632feddb83cd03fbefaa7d90",
+        "led_light_bulb/v1/model.usda": "bd0e51c423e0fb2fac597d364784c0e0f013b1a1b73ab9fad47cdc700f5d25ca",
+        "metal_phone_stand/v1/model.usda": "d9857d51049d95c517955b1a4e091f7c298345ffda811fe254a8cb1fa41fd8b1",
+        "monitor_riser/v1/model.usda": "1cd64ff0b4d5c1d2fccefdb63191aa739a743aa44016bf8d9f2aec66ef1a41d3",
+        "over_ear_headphones/v1/model.usda": "6b8623ba06a803911860e124a533009afa635f3e840fd55154b9a7a9404f37f2",
+        "smartphone/v1/model.usda": "16c6a8d0cbbaaf514acc2489e7b798d05769be4092237ffd3aa75865e7e0afd9",
+        "wireless_charger_stand/v1/model.usda": "250bdd098a6d3fc0fdae033ba81d5d7de67766ba2faed2280f26568f5f586781",
+        "wood_lamp_base/v2/model.usda": "d6e949ea0ee563c9c520edcf2f7481b8dcfdee9922050b728fe809dc2f47c4dc",
+        "models/stack_blocks_physics.usdc": "5af42818c4bab3c8655a6736e96e3926bf1c11d16db332d556de549975f9e6c6"
+      },
+      "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
+      "processing": "Combine desk fixtures with two paper balls, a phone, a lamp and headphones. Keep the original collision geometry and body parameters, report headphone contacts with the stand and hand, and omit display-only meshes.",
+      "restore": "Restore scenes/real2sim_desk_tidy.usda and models/real2sim_desk_tidy_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "solve_burr_puzzle_physics_v1",
+      "acquisition": "Prepared RevoBench procedural USD objects. Reuse /Table from models/stack_blocks_physics.usdc.",
+      "upstream": "RevoBench burr-puzzle-v1",
+      "revision": {
+        "burr_workbench/v1/model.usda": "b1c7e8ba0618ae1d121b8f3d52cad380fa0bd00f66a1c55aec3d9654e2c3451f",
+        "burr_x0/v1/model.usda": "85dba17a0f45d49cf8521337eb59d82519ed17302fe7bf14bb575f76c380f7d7",
+        "burr_x1/v1/model.usda": "fd1104f88e5674b4ff78688088beb3842f1c390504a6ac2ae1be0a0c84cc1199",
+        "burr_y0/v1/model.usda": "195598e9e816d7de57975be0dced92509d5ceb6bb2927dfd9467b69abd6f959b",
+        "burr_y1/v1/model.usda": "b942e2be7024907bd188c3666b4b06218c21fa77e17cfa9257db3e8d95883245",
+        "burr_z0/v1/model.usda": "f7f45edacbfe6715d6e53aa1953f375619ec3346546ea6fd1f7312a01ce9f08f",
+        "burr_z1/v1/model.usda": "5b981af7c5dc29f7932d8a8e93be445abef745ea45a90f1103455059910b9cc6",
+        "models/stack_blocks_physics.usdc": "5af42818c4bab3c8655a6736e96e3926bf1c11d16db332d556de549975f9e6c6"
+      },
+      "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
+      "processing": "Keep the workbench and six separate notched rigid bars. Remove render geometry and textures from the physics layer and use measured orientations for display.",
+      "restore": "Restore scenes/solve_burr_puzzle.usda and models/solve_burr_puzzle_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "sop_lab_pipetting_physics_v1",
+      "acquisition": "Prepared RevoBench procedural USD objects. Reuse /Table from models/stack_blocks_physics.usdc.",
+      "upstream": "RevoBench sop_lab_pipetting_v1",
+      "revision": {
+        "sop_lab_micropipette/v1/model.usda": "78c46cd35842810f1e71fe111855841545ce7d8e33d601e71a08c0ec4c3d286e",
+        "sop_lab_pipette_stand/v1/model.usda": "d60b720702a6f883d882c426b7a0c3dc023630b2144e23c9f0661b3f89acfd77",
+        "sop_lab_reagent_vial/v1/model.usda": "a34151fcba59f6d9aa2854959c9cbbbfc8275acf578d675cb56589e399865cab",
+        "sop_lab_sample_tube/v1/model.usda": "9ddc268a599bcb14f059864fcacbf4b740e0e13f6a1de92b627a0b7d078aeb44",
+        "sop_lab_tube_cap/v1/model.usda": "348671ffd7b07b51d828f009c5dea67007faea99a03331002c8074d58854b407",
+        "sop_lab_tube_rack/v1/model.usda": "c88a9a92d2737655a5c9e1d5cb44b7059dd2feef383b8a199c99edeee6e381f8",
+        "models/stack_blocks_physics.usdc": "5af42818c4bab3c8655a6736e96e3926bf1c11d16db332d556de549975f9e6c6"
+      },
+      "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
+      "processing": "Retain the empty handheld prop, spring-loaded button and bench fixtures with their collision bodies. Display button travel in the moving handle frame. Only mechanical interactions are simulated.",
+      "restore": "Restore scenes/sop_lab_pipetting.usda and models/sop_lab_pipetting_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "swap_dslr_lens_physics_v1",
+      "acquisition": "Prepared RevoBench procedural USD objects. Reuse /Table from models/stack_blocks_physics.usdc.",
+      "upstream": "RevoBench dslr-lens-swap-v2",
+      "revision": {
+        "camera_workbench_mat/v2/model.usda": "8917da36eaf333a0a40810270f0456ea70100a61dda2cdd0b663535238de6454",
+        "dslr_body/v2/model.usda": "95594dad43d3a3ba0e4c621b52e825c57c9eb781ba4c798a04eb645a3f72c1ef",
+        "lens_prime_50mm/v2/model.usda": "26e900029b1d8e1fdd2154c915b3e888c6e09fa0d7ea2a04a4bd9507a8d270d9",
+        "lens_tele_85mm/v2/model.usda": "d842ddd70c821b56c783f8b9356d7f63c34df07f9ee4a77377c0f7496d1935d7",
+        "models/stack_blocks_physics.usdc": "5af42818c4bab3c8655a6736e96e3926bf1c11d16db332d556de549975f9e6c6"
+      },
+      "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
+      "processing": "Reuse the v2 collision layers of the mat, body and two lenses. Keep independent rigid bodies and the bayonet geometry. Omit visual meshes and textures from the physics layer.",
+      "restore": "Restore scenes/swap_dslr_lens.usda and models/swap_dslr_lens_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "wooden_labyrinth_physics_v1",
+      "acquisition": "Prepared RevoBench procedural USD objects. Reuse /Table from models/stack_blocks_physics.usdc.",
+      "upstream": "RevoBench wooden_labyrinth_v1",
+      "revision": {
+        "labyrinth_marble/v1/model.usda": "c96cd7a3ea789b1d0473089b5bc69e4d49737a5040e2221f78831a0365898bb9",
+        "wooden_labyrinth/v1/model.usda": "b07601927abd782f215f4aa7790584b5249112a7cfb4e5d558899e5ced61e673",
+        "models/stack_blocks_physics.usdc": "5af42818c4bab3c8655a6736e96e3926bf1c11d16db332d556de549975f9e6c6"
+      },
+      "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
+      "processing": "Use the original board, rails and free steel marble. Strip visual-only primitives and bind each visible object to its own rigid pose.",
+      "restore": "Restore scenes/wooden_labyrinth.usda and models/wooden_labyrinth_physics.usdc together from the v17 selection in this checkout or wheel."
+    },
+    {
+      "id": "jenga_physics_v1",
+      "acquisition": "RevoBench project-authored jenga_v1 blocks and the existing stack_blocks table.",
+      "upstream": "RevoBench jenga_block, jenga_block_amber and jenga_block_loose v1",
+      "revision": {
+        "jenga_block/model.usda": "5ff70edba299b9fa62b9062818ce4326ebf80e4dde085eba514c00a8c07a3cbe",
+        "jenga_block_amber/model.usda": "1fc122d5247852b41f900640902565781b4a126d896402749ad67a4cf35cb6b6",
+        "jenga_block_loose/model.usda": "10bcabc1943ed1be8d455e58f0794dddd444f207f3a0d6b0a056de4c17946bef"
+      },
+      "license": "Project-authored geometry under the project license.",
+      "processing": "Retain 21 independent convex bodies, original masses, centres of mass and inertia. Omit decorative grain from collision geometry. Use the 20.4 mm, 85 g loose variant at b_3_1 and the 21 mm, 100 g variants elsewhere. Match display rotations with quaternions.",
+      "restore": "Restore scenes/pull_jenga_block.usda and models/pull_jenga_block_physics.usdc from the v17 selection."
+    },
+    {
+      "id": "insertion_physics_v1",
+      "acquisition": "RevoBench prepared insert_peg and insert_pipette fixture and tool models. Reuse the table in insert_pen_physics.usdc.",
+      "upstream": "DexVerse insert_peg (see dexverse below) and the prepared RevoBench insert_pipette set. Earlier provenance of the pipette and vessel is unconfirmed.",
+      "revision": {
+        "insert_peg/peg.usda": "290cfcd01e43d4c65e5c104e96d22351095b572000e0c46207e555ad2da28120",
+        "insert_peg/hole.usda": "58cc94082789dc29ca6768bf622d2bb9d81c954d2dc70d75f68fe26c14da153f",
+        "insert_pipette/pipette.usda": "f324a11b6e9942a4f25fb61705df28b11a45805dea01515e57413be3ffc0b0d5",
+        "insert_pipette/glassware.usda": "8e40b18eeca253369b432039c8bbedc8fb0d5fe67143f9a0f330726786194e29"
+      },
+      "license": "DexVerse CC BY 4.0 for the peg and socket. No separate redistribution grant identified for the prepared pipette and vessel.",
+      "processing": "Rebuild the peg and socket colliders from the prepared dimensions. Retain collision geometry for the pipette and vessel, with cradle supports matching the scene. Use free tools, fixed fixtures and quaternion display rotations.",
+      "restore": "Restore both scenes and matching models/insert_*_physics.usdc from the v17 selection."
+    },
+    {
+      "id": "dexverse_contact_v1",
+      "acquisition": "Collision and articulation layers from the same DexVerse release as the packaged display models. Tables are reused from existing RevoBench layers.",
+      "upstream": "https://huggingface.co/datasets/dexverse/DexVerse_release/tree/b10435dc3483862d4de76711bf2343319456c751",
+      "revision": {
+        "dexverse_authored/nail_board/configuration/nail_board_physics.usd": "f3479d52240ef6c8fb2f448137bfc5bf4710792e90cc8c015515ee7f52642e4d",
+        "partnet_mobility/bucket/100431/configuration/100431_base.usd": "d91e45b923dbf78f2df4085ea9c43e76ab2104eebea48d7d761aeeb421c351e9",
+        "partnet_mobility/bucket/100431/configuration/100431_physics.usd": "50186a101253149002317734160e6d581c86b439108c185a6b776417bb8a9295",
+        "partnet_mobility/bucket/100431/configuration/100431_robot.usd": "e2c0becabd1923f1d7c96c8b8d5e7be0cd89c43d770918bd646e8aec901d987f",
+        "partnet_mobility/bucket/100431/configuration/100431_sensor.usd": "088b4fb7ef5e4f3330938e3491b584f22c3348908f9cb58bc2bf043ef964e956",
+        "synthesis/Cup_B0CMD4LX4D_ForestGreen/origin/model_Cup_B0CMD4LX4D_ForestGreen_69323_base.usd": "d7a392f28b4e4e0db1f20fcfe22248d7749b1c1e71472b54a2b6f96f16ebc95b",
+        "synthesis/Cup_B0CMD4LX4D_ForestGreen/resource/v_69323/link_0.usd": "bc506602422c41cc299379770774557571a56b4ba243ed2063bc9c444a9dc558",
+        "synthesis/cup_holder/model_woodenstand3__rigid_collapsed.usd": "55bf0e52961d98fd4b565286103b32a01d1a665ee7fab53c070edadce00371ed",
+        "synthesis/cup_holder/resource/v_69323/link_0.usd": "b302619c38a465833ff13ad973d97abb15c09f3e3e711a1f655a1d92fb961e01"
+      },
+      "license": "DexVerse CC BY 4.0. Underlying PartNet-Mobility 100431 and YCB terms apply. See NOTICE and docs/ASSET_CATALOG.md.",
+      "processing": "Reference the packaged hammer, keep the nail passive in the fixed board and repair the displayed board extent. Flatten bucket collisions at 0.225 scale with a free base and a passive handle hinge. Keep the convex collision shapes of the free cup and stand, disable cup sleep for contact sampling, and remove visual meshes from the collision layer. Reference the packaged YCB 035 drill at 1.3 scale and its fixed board.",
+      "restore": "Restore cup_hang, hammer, lift_bucket and power_drill scene and physics pairs from the v17 selection. Keep relative references under revobench/."
+    },
     {
       "id": "self_collision",
       "acquisition": "Prepared RevoBench robot physics layers and grasp poses.",

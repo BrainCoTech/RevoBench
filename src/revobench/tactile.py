@@ -245,12 +245,25 @@ class Touch:
         self.reset()
 
     def reset(self):
-        self.menu.clear()
         self.targets = {
             p.GetName(): p for p in self.stage.GetPrimAtPath("/World/Objects").GetChildren()
         }
         # Bind moving parts in their own rigid frame so the surface follows each joint.
         for name, parts in {
+            "bucket": {"handle": "link_0", "bucket": "base"},
+            "electric_screwdriver": {
+                "electric_screwdriver": "body",
+                "power_button": "power_button",
+                "spindle": "spindle",
+            },
+            "workpiece": {"screw": "screw"},
+            "object_0_flat_folder": {"cover": "E_envelope_2", "folder": "E_body_1"},
+            "object_0_glasses": {
+                "frame": "body_8",
+                "right temple": "leg1_7",
+                "left temple": "leg2_6",
+            },
+            "micropipette": {"micropipette": "body", "plunger": "plunger_button"},
             "kettle": {"kettle": "link_0", "kettle_base": "base"},
             "pot": {"pot": "link_0", "pot_base": "base"},
             "stapler": {
@@ -275,15 +288,33 @@ class Touch:
         if "keyboard" in self.targets:
             keys = self.targets["keyboard"].GetChild("Model").GetChildren()
             self.targets.update((p.GetName(), p) for p in keys if p.GetName().startswith("key_"))
-        if "die_a" in self.targets and "die_b" in self.targets:
-            pair = (self.targets["die_a"], self.targets["die_b"])
-            self.targets = {"Both dice": pair, **self.targets}
-        with self.menu:
-            self.combo = ui.ComboBox(0, *self.targets, identifier="target")
+        # Each pair follows the object under the left and right hands respectively.
+        pairs = {}
+        for label, left, right in (
+            ("Both dice", "die_a", "die_b"),
+            ("Both temples", "left temple", "right temple"),
+            ("Both bars", "burr_x1", "burr_x0"),
+            ("Frame + post", "burr_x1", "burr_z1"),
+            ("Cover + pen", "cover", "object_1_insert_pen_pen"),
+            ("Camera + 50mm", "dslr_body", "lens_prime"),
+            ("Camera + 85mm", "dslr_body", "lens_tele"),
+        ):
+            if left in self.targets and right in self.targets:
+                pairs[label] = (self.targets[left], self.targets[right])
+        self.targets = {**pairs, **self.targets}
+        self.build_menu(0)
         self.bound = None
 
+    def build_menu(self, index):
+        # Kit can keep the old caption when a skill changes the model off focus.
+        self.menu.clear()
+        with self.menu:
+            self.combo = ui.ComboBox(index, *self.targets, identifier="target")
+
     def select(self, name):
-        self.combo.model.get_item_value_model().set_value(list(self.targets).index(name))
+        index = list(self.targets).index(name)
+        if index != self.combo.model.get_item_value_model().as_int:
+            self.build_menu(index)
 
     def update(self):
         if self.sensor is None:

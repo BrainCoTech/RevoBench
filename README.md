@@ -30,7 +30,7 @@ revobench visualize
 
 The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-The viewer opens `install_dimm_power_on` by default. The **Scene** menu lists scenes marked `(with skills)` first, followed by the remaining scenes. Each group is sorted alphabetically. You can also list scene IDs or open a specific scene from the command line.
+The viewer opens `install_dimm_power_on` by default. Every bundled scene has interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly.
 
 ```bash
 revobench visualize --list
@@ -56,7 +56,7 @@ Scene objects stay fixed during manual control and do not block hand motion. Use
 
 ## Skills
 
-Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. The robot holds its pose between steps. You can take over with the mouse or use **Reset** to restore the scene and retry. Scenes without skills display **None**.
+Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. The robot holds its pose between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
 
 | Scene | Controls | What the robot does |
 | --- | --- | --- |
@@ -69,6 +69,21 @@ Choose an action under **Skills** below the **Viewport**. For multi-step skills,
 | Install DIMM Power On | Install DIMM → Power On | Seats a memory module with both hands, then presses the power button with the right index finger. The lights and fans turn on. |
 | Lift Carton | Refresh Target, Move Carton | Carries the carton to the target with both hands. Refresh the target to change its position and orientation. |
 | Stack Blocks | Stack Cube → Add Cylinder | Stacks a cube, then places a cylinder on top. |
+| Pull Jenga Block | Probe → Extract → Stack | Tests blocks with the right index finger. The left hand pulls out the loose block and stands it on end on top of the tower. |
+| Hammer | Pick Up Hammer → Drive Nail | Grips the hammer, lines up the head and drives the nail into the block. |
+| Fasten Screw | Pick Up → Fasten → Dock | Lifts the driver, presses the switch to seat the screw, then returns the driver to its stand. |
+| Fold Glasses | Fold Temples → Lift & Place | Folds both temples with the index fingers, lifts the frame and sets it down. |
+| Folder Store Pen | Lift Pen → Open → Store Pen → Close | Holds the pen in the right hand while the left opens the folder, then stores the pen and closes the cover. |
+| Real2Sim Desk Tidy | Clear Paper → Dock Phone → Hang Headphones | Drops two paper balls into the bin, docks the phone and hangs the headphones on their stand. |
+| Solve Burr Puzzle | Brace → Pull Key → Park Key → Lift Post | Braces the frame, extracts the horizontal key and vertical locking post, and parks each in its tray slot. The sequence ends after disassembly. |
+| SOP Lab Pipetting | Pick Up → Press → Dock | Lifts an empty tool, presses and releases its spring-loaded button, then returns it to the stand. No fluid is simulated. |
+| Swap DSLR Lens | Remove 50mm → Mount 85mm | Braces the camera, twists the 50 mm lens free and parks it, then fits and turns the 85 mm lens into place. |
+| Wooden Labyrinth | Lift Board → Guide Marble → Set Down | Tilts the board with both hands to guide the marble to the goal, then lowers the board onto the table. |
+| Power Drill | Pick Up Drill → Align → Put Back | Holds the drill bit above the board, then returns the drill to the table and releases it. |
+| Cup Hang | Hang Cup | Lifts the cup, turns its opening toward the rack and lets go once the rack supports it. |
+| Lift Bucket | Carry Bucket | Raises the hinged handle, carries the bucket and sets it down upright. |
+| Insert Peg | Insert Peg | Picks up the square peg, turns it a quarter turn and slides it into the socket. |
+| Insert Pipette | Insert Pipette | Lifts the pipette from its cradle, turns it upright and holds the tip inside the glass vessel. |
 | Kitchen | Move Potato → Move Meat 1 → Move Meat 2 | Transfers a potato and two pieces of meat from the pan to a bowl. |
 | Lift Kettle Lid | Lift Lid → Lower Lid | Lifts the kettle lid, lowers it, and lets go. |
 | Open Stapler | Open → Close | Opens and closes the stapler. |

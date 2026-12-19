@@ -90,7 +90,6 @@ class Typing:
         self.keys = self.surface + model.GetParent().GetAttribute("xformOp:translate").Get()
         self.pressed = np.zeros(len(KEYS), bool)
         self.output = ""
-        self.current_key = None
         self.compose = None
         self.mesh = UsdGeom.Mesh(model.GetChild("base").GetChild("text"))
         self.last = None
@@ -127,7 +126,7 @@ class Typing:
 
     def run(self, sim, index):
         self.output = ""
-        self.current_key = None
+        self.target = "keyboard"
         self.compose = None
         above = sim.point(INDEX_PADS + [0, 0, 0.12])
         yield from sim.move(above, 92, "Approaching")
@@ -136,7 +135,7 @@ class Typing:
         for i, ch in enumerate(self.text):
             label = f"Typing {i + 1}/{len(self.text)}"
             for k, shift in strokes(ch):
-                self.current_key = f"key_{k:02d}"
+                self.target = f"key_{k:02d}"
                 a = int(self.keys[k, 0] >= 0.02)
                 b = 1 - a
                 aim = hover.copy()

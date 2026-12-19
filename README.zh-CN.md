@@ -30,7 +30,7 @@ revobench visualize
 
 当前版本只提供交互式可视化，不录制数据，也不包含示范、轨迹或评测工具。
 
-默认场景为 `install_dimm_power_on`。右侧 **Scene** 下拉菜单将带 `(with skills)` 的场景排在前面，两组内各按字母排序。也可以从命令行列出场景或指定初始场景。
+默认场景为 `install_dimm_power_on`。当前所有内置场景都支持技能。右侧 **Scene** 下拉菜单按字母排序，也可以从命令行列出场景或指定初始场景。
 
 ```bash
 revobench visualize --list
@@ -52,7 +52,7 @@ revobench visualize --task pen_spin
 
 ## 让机器人操作物体
 
-在 **Viewport** 下方的 **Skills** 点击动作。需要前置操作的按钮会在上一步成功后启用，等待时保持当前姿态。手动控制可以接管，**Reset** 恢复整个场景。任务失败时按提示重置后重试。未接入技能的场景显示 **None**。
+在 **Viewport** 下方的 **Skills** 点击动作。需要前置操作的按钮会在上一步成功后启用，等待时保持当前姿态。手动控制可以接管，**Reset** 恢复整个场景。任务失败时按提示重置后重试。
 
 | 场景 | 按钮 | 动作 |
 | --- | --- | --- |
@@ -65,6 +65,21 @@ revobench visualize --task pen_spin
 | Install DIMM Power On | Install DIMM → Power On | 双手取出内存条、对槽压入并松手。确认坐稳后，右食指按下电源键，灯带点亮、风扇启动 |
 | Lift Carton | Refresh Target、Move Carton | 刷新目标位置和朝向，双手合抱搬运 |
 | Stack Blocks | Stack Cube → Add Cylinder | 先叠方块，再把圆柱放到上层 |
+| Pull Jenga Block | Probe → Extract → Stack | 右手食指试探并推出松动的积木，左手将它抽出，竖放到塔顶 |
+| Hammer | Pick Up Hammer → Drive Nail | 握住锤柄抬起锤子，对准后把钉子敲入木块 |
+| Fasten Screw | Pick Up → Fasten → Dock | 取出电动螺丝刀，按下开关拧紧螺丝，再把工具放回支架 |
+| Fold Glasses | Fold Temples → Lift & Place | 两根食指合拢镜腿，双手夹起镜框再放回桌面 |
+| Folder Store Pen | Lift Pen → Open → Store Pen → Close | 右手夹起笔，左手打开文件夹，放入笔后合上封面 |
+| Real2Sim Desk Tidy | Clear Paper → Dock Phone → Hang Headphones | 把两个纸团放入桶中，将手机放上充电座，再把耳机挂到支架上 |
+| Solve Burr Puzzle | Brace → Pull Key → Park Key → Lift Post | 稳住框架，抽出横向锁条放进托槽，再提起竖直锁柱放入方孔。当前演示拆解，不含重新组装 |
+| SOP Lab Pipetting | Pick Up → Press → Dock | 拿起空载工具，按压并松开弹簧按钮，再放回支架。仅演示机械动作 |
+| Swap DSLR Lens | Remove 50mm → Mount 85mm | 左手扶稳相机，右手旋下 50 mm 镜头放入托座，再装入并旋紧 85 mm 镜头 |
+| Wooden Labyrinth | Lift Board → Guide Marble → Set Down | 双手托起迷宫，倾斜木板引导钢珠到达终点，再放回桌面 |
+| Power Drill | Pick Up Drill → Align → Put Back | 拿起电钻，钻头朝下对准木板悬停，再将电钻放回桌上并松手 |
+| Cup Hang | Hang Cup | 拿起杯子，将杯口套到杯架的支杆上，确认杯架承重后松手 |
+| Lift Bucket | Carry Bucket | 提起活动提手，搬动水桶，放稳后松手 |
+| Insert Peg | Insert Peg | 夹起方销，转腕 90° 后对准方孔插入 |
+| Insert Pipette | Insert Pipette | 从支架夹起移液管，转到竖直方向，插入玻璃容器并保持夹持 |
 | Kitchen | Move Potato → Move Meat 1 → Move Meat 2 | 从锅里依次取出土豆和两块肉，放进碗里 |
 | Lift Kettle Lid | Lift Lid → Lower Lid | 提起壶盖，再放下、松手 |
 | Open Stapler | Open → Close | 打开订书机，再合上 |

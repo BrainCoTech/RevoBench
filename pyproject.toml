@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "RevoBench-open"
-version = "0.15.0"
+version = "0.17.0"
 description = "Browse RevoBench scenes in Isaac Sim on Ubuntu"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
