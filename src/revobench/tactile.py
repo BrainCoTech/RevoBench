@@ -4,12 +4,13 @@ import json
 from functools import partial
 
 import numpy as np
+import torch
 from omni import ui
 from PIL import Image, ImageDraw
 from pxr import UsdGeom
 from revosim.resources import FINGERS, SIDES, sensor_paths
 
-from .contact import Contact
+from .contact import DEVICE, Contact
 
 CENTER = ui.Alignment.CENTER
 FIT = ui.IwpFillPolicy.IWP_PRESERVE_ASPECT_FIT
@@ -17,6 +18,19 @@ FIT = ui.IwpFillPolicy.IWP_PRESERVE_ASPECT_FIT
 
 def publish(provider, rgba):
     provider.set_data_array(np.asarray(rgba, dtype=np.uint8), [rgba.shape[1], rgba.shape[0]])
+
+
+class TactileImage:
+    """Keep a CUDA buffer alive for each Kit image provider."""
+
+    def __init__(self):
+        self.provider = ui.ByteImageProvider()
+
+    def update(self, rgba):
+        self.pixels = torch.tensor(rgba, device=DEVICE, dtype=torch.uint8)
+        self.provider.set_bytes_data_from_gpu(
+            self.pixels.data_ptr(), [rgba.shape[1], rgba.shape[0]]
+        )
 
 
 def color_depth(meters):
@@ -52,9 +66,9 @@ def marker_view(side, finger, rectangles):
         image = base.copy()
         draw = ImageDraw.Draw(image)
         delta = (marker[valid] @ rotation[:, :2]) * scale * 4
-        for (x, y), (dx, dy) in zip(points, delta):
-            if np.hypot(dx, dy) > 0.3:
-                draw.line((x, y, x + dx, y + dy), fill="#ffce4a", width=3)
+        visible = np.hypot(delta[:, 0], delta[:, 1]) > 0.3
+        for (x, y), (dx, dy) in zip(points[visible], delta[visible]):
+            draw.line((x, y, x + dx, y + dy), fill="#ffce4a", width=3)
         return np.asarray(image)
 
     return render
@@ -91,11 +105,11 @@ def fingertips():
             for side in SIDES:
                 if side == "right":
                     ui.Label(finger.title(), width=62, alignment=CENTER)
-                pair = ui.ByteImageProvider(), ui.ByteImageProvider()
+                pair = TactileImage(), TactileImage()
                 images[side, finger] = *pair, marker_view(side, finger, rectangles)
                 for kind, image in zip(("marker", "depth"), pair):
                     ui.ImageWithProvider(
-                        image,
+                        image.provider,
                         fill_policy=FIT,
                         identifier=f"{kind}_{side}_{finger}",
                         mouse_pressed_fn=partial(focus, side, finger),
@@ -127,8 +141,8 @@ def fingertips():
                     continue
                 else:
                     idle.add(key)
-                publish(m, draw(marker))
-                publish(d, color_depth(depth))
+                m.update(draw(marker))
+                d.update(color_depth(depth))
         caption()
 
     return update
@@ -140,7 +154,7 @@ def pressure_panel(hands):
     yz = {s: pad.centers[:, 1:] for s, pad in pads.items()}
     scale = 480 / max(np.ptp(p, axis=0).max() for p in yz.values())
     points = {s: 256 + (p - (p.max(0) + p.min(0)) / 2) * [scale, -scale] for s, p in yz.items()}
-    providers = {s: ui.ByteImageProvider() for s in SIDES}
+    providers = {s: TactileImage() for s in SIDES}
     values, backgrounds = {}, {}
     side_focus = "left"
 
@@ -170,7 +184,7 @@ def pressure_panel(hands):
             draw.ellipse((x - r, y - r, x + r, y + r), fill=color)
         x, y = points[side][i]
         draw.ellipse((x - 10, y - 10, x + 10, y + 10), outline="#fff2ad", width=3)
-        publish(providers[side], np.asarray(image))
+        providers[side].update(np.asarray(image))
 
     def choose(model):
         i = model.as_int
@@ -208,7 +222,7 @@ def pressure_panel(hands):
     with ui.HStack(spacing=5):
         images = {
             s: ui.ImageWithProvider(
-                providers[s],
+                providers[s].provider,
                 fill_policy=FIT,
                 identifier="taxels_" + s,
                 mouse_pressed_fn=partial(pick, s),

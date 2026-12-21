@@ -54,8 +54,7 @@ def main():
             # Keep the three camera textures in sync with Kit's UI on a single GPU.
             "--/exts/omni.kit.renderer.core/present/enabled=true",
             "--/app/viewport/grid/enabled=false",
-            "--/app/runLoops/main/rateLimitEnabled=true",
-            "--/app/runLoops/main/rateLimitFrequency=30",
+            "--/app/runLoops/main/rateLimitEnabled=false",
             *input_font(directory),
         ]
         app = SimulationApp({"headless": False, "multi_gpu": False, "extra_args": options})

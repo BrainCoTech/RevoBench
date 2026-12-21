@@ -1,6 +1,7 @@
 """Native Kit panel for browsing the bundled USD scenes."""
 
 from functools import partial
+from time import monotonic, sleep
 
 import omni.replicator.core as rep
 import omni.usd
@@ -279,6 +280,7 @@ def run(app, scenes, index):
         app.update()
         bar.dock_tab_bar_visible = False
         while app.is_running() and window.visible:
+            start = monotonic()
             app.update()
             if selection.as_int != index:
                 index = selection.as_int
@@ -306,6 +308,11 @@ def run(app, scenes, index):
                         product.hydra_texture.set_updates_enabled(False)
             if panels["Tactile"].visible:
                 touch.update()
+            # Kit's limiter only times app.update(). Include physics and sensors
+            # in the same 30 Hz frame budget so a slow frame never sleeps twice.
+            remaining = 1 / 30 - (monotonic() - start)
+            if remaining > 0:
+                sleep(remaining)
     finally:
         skills.close()
         bar.destroy()

@@ -6,7 +6,8 @@ import numpy as np
 import torch
 import trimesh
 import warp as wp
-from isaaclab.utils.math import quat_apply_inverse
+from isaaclab.utils.math import combine_frame_transforms, quat_apply, quat_apply_inverse
+from isaaclab.utils.warp import raycast_dynamic_meshes
 from pxr import Gf, Usd, UsdGeom, Vt
 from revosim.resources import (
     ASSETS,
@@ -82,11 +83,63 @@ class Rays(SharpaTacmapLinkSurface):
         return view.pose.split([3, 4], -1)
 
     def update(self, dt=0, force_recompute=False):
-        self._update_buffers_impl(self._ALL_INDICES)
+        # RevoSim requests each sensor separately. Object hits are already
+        # populated together for this pose. Pad references use the full caster.
+        if self.surface:
+            self._update_buffers_impl(self._ALL_INDICES)
 
     @property
     def data(self):
         return self._data
+
+
+class ObjectRays:
+    """Cast the five TacMap and five marker grids against one hand's target."""
+
+    def __init__(self, rays):
+        self.grids = [r for r in rays if not r.surface]
+        self.max_distance = self.grids[0].cfg.max_distance
+        if any(
+            r.cfg.max_distance != self.max_distance
+            or r.cfg.ray_hit_index != 1
+            or r.cfg.use_ray_hit_index_layout
+            for r in self.grids
+        ):
+            raise ValueError("Batched object grids require first hits at a common range")
+        self.sizes = [r.num_rays for r in self.grids]
+        self.starts = torch.cat([r.ray_starts_att for r in self.grids], dim=1)
+        self.directions = torch.cat([r.ray_directions_att for r in self.grids], dim=1)
+        self.offsets = torch.cat([r._offset_pos for r in self.grids])
+        self.rotations = torch.cat([r._offset_quat for r in self.grids])
+        self.slots = torch.tensor([r.slot for r in self.grids], device=DEVICE)
+        self.grid_ids = torch.arange(len(self.grids), device=DEVICE).repeat_interleave(
+            torch.tensor(self.sizes, device=DEVICE)
+        )
+
+    def cast(self, states, obj):
+        pads = states[self.slots]
+        pos, quat = combine_frame_transforms(pads[:, :3], pads[:, 3:], self.offsets, self.rotations)
+        q = quat[self.grid_ids]
+        hits, depth, *_ = raycast_dynamic_meshes(
+            quat_apply(q, self.starts) + pos[self.grid_ids],
+            quat_apply(q, self.directions),
+            mesh_ids_wp=self.grids[0]._mesh_ids_wp,
+            mesh_positions_w=obj[None, None, :3],
+            mesh_orientations_w=obj[None, None, 3:],
+            max_dist=self.max_distance,
+            return_distance=True,
+        )
+        # RevoSim consumes only the pose, world hits and raw metric depth
+        # from object grids. Preserve its zero values for missed rays.
+        finite = torch.isfinite(depth)
+        hits = torch.where((finite & (depth > 0))[..., None], hits, 0)
+        depth = torch.where(finite, depth, 0)
+        for i, (r, points, raw) in enumerate(
+            zip(self.grids, hits.split(self.sizes, 1), depth.split(self.sizes, 1))
+        ):
+            r.data.pos_w, r.data.quat_w = pos[i : i + 1], quat[i : i + 1]
+            r.ray_hits_w = points
+            r.data.output["distance_along_normal_raw"] = raw[..., None]
 
 
 class Pressure:
@@ -180,6 +233,7 @@ class Hand:
         self.rays = {
             name: Rays(c, self.links, name.endswith("_surface")) for name, c in configs.items()
         }
+        self.objects = ObjectRays(self.rays.values())
         self.pads = {}
         # The middle finger has a different rubber-link origin. Register each
         # RevoSim mesh against the identical vertices of its displayed MT pad.
@@ -220,8 +274,7 @@ class Hand:
             ray._view.pose = pad[None]
             state = pad if ray.surface else obj
             ray._mesh_positions_w, ray._mesh_orientations_w = state[None, None].split([3, 4], -1)
-            if not ray.surface:
-                ray.update()
+        self.objects.cast(states, obj)
         env.common_step_counter += 1
         depth = obs.ours_rl_tacmap_policy_obs(env, self.cfg).view(5, 240, 320)
         marker = obs.ours_rl_hydroshear_obs(env, self.cfg).view(5, 100, 3)
@@ -301,7 +354,7 @@ class Contact:
             surface = self.surfaces[side] = surfaces[prim]
             self.hands[side].bind(surface.prim, surface.mesh)
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def read(self, cache=None, sides=SIDES):
         cache = cache or UsdGeom.XformCache()
         result = {}
