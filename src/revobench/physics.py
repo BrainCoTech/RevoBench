@@ -2,9 +2,11 @@
 
 from pathlib import Path
 
+import carb
 import numpy as np
 import omni.physx
 from omni.physics import tensors
+from omni.physx.bindings._physx import SETTING_UPDATE_TO_USD
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdUtils
 from scipy.spatial.transform import Rotation
 
@@ -187,13 +189,23 @@ class Manipulation(Physics):
         command = np.empty((1, 56), np.float32)
         command[0, self.ids] = q
         self.hand.set_dof_position_targets(command, np.array([0], np.int32))
-        # Fetch each substep so the contact matrix contains the latest impulse only.
-        for _ in range(8):
-            if self.before_step:
-                self.before_step()
-            self.clock += 1
-            self.sim.simulate(STEP, self.clock * STEP)
-            self.sim.fetch_results()
+        # show() reads tensors directly. Skip writing every substep to the
+        # private stage, and restore Kit's process-wide setting before yielding.
+        settings = carb.settings.get_settings()
+        writeback = settings.get(SETTING_UPDATE_TO_USD)
+        if writeback:
+            settings.set(SETTING_UPDATE_TO_USD, False)
+        try:
+            # Fetch each substep so the contact matrix contains the latest impulse only.
+            for _ in range(8):
+                if self.before_step:
+                    self.before_step()
+                self.clock += 1
+                self.sim.simulate(STEP, self.clock * STEP)
+                self.sim.fetch_results()
+        finally:
+            if writeback:
+                settings.set(SETTING_UPDATE_TO_USD, writeback)
         return label
 
     def show_objects(self):

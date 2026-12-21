@@ -116,6 +116,12 @@ class ObjectRays:
             torch.tensor(self.sizes, device=DEVICE)
         )
 
+    def link_origins(self):
+        """Ray origins in each pad's link frame, grouped by finger slot."""
+        ids = self.grid_ids
+        starts = quat_apply(self.rotations[ids], self.starts) + self.offsets[ids]
+        return starts[0].cpu().numpy(), self.slots[ids].cpu().numpy()
+
     def cast(self, states, obj):
         pads = states[self.slots]
         pos, quat = combine_frame_transforms(pads[:, :3], pads[:, 3:], self.offsets, self.rotations)
@@ -234,11 +240,13 @@ class Hand:
             name: Rays(c, self.links, name.endswith("_surface")) for name, c in configs.items()
         }
         self.objects = ObjectRays(self.rays.values())
-        self.pads = {}
+        starts, slots = self.objects.link_origins()
+        self.pads, self.centers = {}, []
+        self.reach = np.zeros(len(self.links))
         # The middle finger has a different rubber-link origin. Register each
         # RevoSim mesh against the identical vertices of its displayed MT pad.
         ref = Usd.Stage.Open(str(ASSETS / f"hands/revo3_{side}_bionic_silver.usda"))
-        for link in self.links:
+        for i, link in enumerate(self.links):
             dip = stage.GetPrimAtPath(f"{ROBOT}/{link.replace('_rubber_link', '_Link')}")
             visible = dip.GetChild("mt_visuals").GetChild(link + "_0")
             rubber = ref.GetPrimAtPath("/Revo3/" + link)
@@ -248,6 +256,15 @@ class Hand:
                 raise ValueError(f"RevoSim pad geometry differs from {link}")
             offset = vertices.min(axis=0) - mesh.bounds[0]
             self.pads[link] = dip, Gf.Matrix4d().SetTranslate(Gf.Vec3d(*offset)), gpu_mesh(mesh)
+
+            # Enclose the rubber and both calibrated grids. Leave a full ray
+            # length beyond the pad to cover HydroShear's pre-contact history.
+            points = np.vstack((mesh.vertices, starts[slots == i]))
+            center = (points.min(0) + points.max(0)) / 2
+            self.centers.append(Gf.Vec3d(*center))
+            self.reach[i] = (
+                np.linalg.norm(points - center, axis=1).max() + self.objects.max_distance
+            )
         self.pressure = Pressure(stage, ref, side)
 
     def bind(self, target, mesh):
@@ -299,6 +316,7 @@ class Surface:
                 m = cache.GetLocalToWorldTransform(p) * base
                 parts.append(geometry(p).apply_transform(np.array(m).T))
         combined = trimesh.util.concatenate(parts)
+        self.bounds = combined.bounds
         self.mesh = gpu_mesh(combined, winding=True)
         # HydroShear samples each USD mesh separately. Use the same rigid surface
         # as Warp, so even a keyboard with hundreds of pieces is sampled once.
@@ -321,6 +339,13 @@ class Surface:
 
     def transforms(self, cache):
         return tensor(np.array([cache.GetLocalTransformation(p)[0] for p in self.pieces]))
+
+    def out_of_reach(self, hand, pads, inverse):
+        if self.pieces:
+            return False  # Turning cubelets invalidate the original bounds.
+        centers = np.array([(p * inverse).Transform(c) for p, c in zip(pads, hand.centers)])
+        nearest = np.clip(centers, *self.bounds)
+        return np.all(np.linalg.norm(centers - nearest, axis=1) > hand.reach)
 
     def track(self, points):
         # The congruent cubelets are centred at their local origins. Assign
@@ -366,16 +391,19 @@ class Contact:
                 hand = self.hands[side]
                 surface = self.surfaces[side]
                 obj = cache.GetLocalToWorldTransform(surface.target).RemoveScaleShear()
-                pads = tensor(
-                    [
-                        pose(offset * cache.GetLocalToWorldTransform(dip))
-                        for dip, offset, _ in hand.pads.values()
-                    ]
-                )
-                result[side] = (
-                    *hand.optical(pads, tensor(pose(obj))),
-                    hand.pressure.read(cache, obj.GetInverse(), surface.mesh),
-                )
+                inverse = obj.GetInverse()
+                pads = [
+                    offset * cache.GetLocalToWorldTransform(dip)
+                    for dip, offset, _ in hand.pads.values()
+                ]
+                if hand.env.common_step_counter and surface.out_of_reach(hand, pads, inverse):
+                    # RevoSim resets shear history on the next optical read.
+                    hand.env.episode_length_buf.zero_()
+                    depth = np.zeros((5, 240, 320), dtype=np.float32)
+                    marker = np.zeros((5, 100, 3), dtype=np.float32)
+                else:
+                    depth, marker = hand.optical(tensor([pose(p) for p in pads]), tensor(pose(obj)))
+                result[side] = depth, marker, hand.pressure.read(cache, inverse, surface.mesh)
                 if surface.pieces and hand.env.common_step_counter == 1:
                     samples = getattr(hand.env, "_brainco_rl_hydroshear_object_samples_l", None)
                     if samples is not None:
