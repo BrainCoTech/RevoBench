@@ -100,10 +100,11 @@ The main viewport keeps a wide view of the scene. Switching tabs changes only th
 - **Cameras** shows the head and both wrist camera feeds together.
 - **Tactile** combines optical tactile sensing at all ten fingertips with piezoresistive sensing across both hands.
   - **Fingertips.** Select a tile to inspect the peak contact depth for that finger. Yellow lines show marker displacement at 4× magnification. The depth scale spans 0–4 mm. The peak readout shows the measured value.
+    Contact can be carried by the finger bases or palm, so a stable grasp may have zero fingertip depth. Depth and Marker describe only the fingertip pads.
   - **Hands.** The dots map sensing points on the fingertips, finger pads, sides of the fingers, and palms. Both hands use the same scale and an open-hand reference pose. Cyan indicates no response. Stronger responses progress through yellow to red.
   - **Sample.** Click a dot or drag the slider to select a RevoSim sample (0–518). A ring marks the selected point. The label identifies its region and RevoBench **MT** channel (0–450). Hover over **MT** to compare channel readings, open-hand coordinates, and peak values for both hands. Spatial diffusion can produce values above 1. Do not interpret these readings as newtons or pascals.
 
-**Tactile Target** selects the contact target for each hand.
+**Tactile Target** selects the contact target for each hand. RevoSim MT pressure is unitless and is shown independently from any task controller's normal contact loads.
 
 The viewer uses the current poses of the finger segments and the target to compute tactile feedback with RevoSim MT’s TacMap, HydroShear, and WarpSDF. Switching scenes or opening the tactile panel for the first time may take a moment.
 
