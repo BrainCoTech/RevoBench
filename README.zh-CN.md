@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-[RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
+[RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [25 条任务视频（1.5 倍速）](docs/TASK_VIDEOS.md) · [发布路线图](#release-roadmap)
 
 **RevoBench 是面向具身智能体的双手灵巧操作与触觉评测基准。** 在精细操作中，手指常常会挡住相机视野，让接触细节难以看清。我们希望通过 RevoBench 研究机器人如何结合视觉和触觉，协调双手，及时调整抓握姿态。
 
@@ -28,7 +28,7 @@ python -m pip install -e .
 revobench visualize
 ```
 
-当前版本只提供交互式可视化，不录制数据，也不包含示范、轨迹或评测工具。
+查看器用于交互式可视化。你可以在 GitHub Releases 下载[预渲染的任务视频](docs/TASK_VIDEOS.md)。数据录制、轨迹数据集和评测工具均不在查看器的功能范围内。
 
 默认场景为 `install_dimm_power_on`。当前所有内置场景都支持技能。右侧 **Scene** 下拉菜单按字母排序，也可以从命令行列出场景或指定初始场景。
 

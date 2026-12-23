@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
+[Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [25 task videos at 1.5×](docs/TASK_VIDEOS.md) · [Release roadmap](#release-roadmap)
 
 **RevoBench is a benchmark for tactile dexterity and bimanual manipulation in embodied AI.** During a delicate grasp, a robot’s fingers often block the camera’s view of the contact points. RevoBench explores how robots can combine vision and touch to coordinate both hands and adjust their grip as they move.
 
@@ -38,7 +38,7 @@ revobench visualize --task cube_reorient
 revobench visualize --task pen_spin
 ```
 
-This release focuses on interactive visualization. The viewer does not record data, and the repository contains no demonstrations, trajectories, or evaluation tools.
+The viewer supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases. Data recording, trajectory datasets and evaluation tools are outside the scope of the viewer.
 
 ## Mouse controls
 
