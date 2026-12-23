@@ -1,8 +1,509 @@
 {
-  "selection": "v17.json",
-  "selection_sha256": "84885591bdaec12c7cb9e8856a63baf8084ad81d37f16d5862e98a4e9c33adf2",
-  "restore": "Restore all v17 assets from this checkout or its wheel, preserving paths under revobench/. Run python tools/asset_sources.py check from the source root.",
+  "selection": "v32.json",
+  "selection_sha256": "8030f28b88bb080e26a906b44c70ccdf19a4b1036b70f48ad47fee6ca8558c0e",
+  "restore": "Restore all v32 assets from this checkout or its wheel, preserving paths under revobench/. Run python tools/asset_sources.py check from the source root.",
   "sources": [
+    {
+      "id": "desk_organization_v1",
+      "acquisition": "Original lamp switch and lighting on the existing Real2Sim desk.",
+      "upstream": "RevoBench contributors, tools/build_desk_organization.py. Reuse RevoBench-open 6ccc43dbc190f97d5648d7c7da40c020650954ce studio, robot and real2sim_desk_tidy_physics_v1, electronic devices, lamp, paper and canister.",
+      "revision": {
+        "version": 1,
+        "platform": "Ubuntu x86_64",
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/desk_organization.usda": "c6897b7ae243020c1e136cf7cc57c29b67b346188d12e4f6ed7d53048392f299",
+          "models/desk_organization.usdc": "4d69f648bbee0ae97b972849f8b7883d0cf9aad6ac1238fc2808046d30ea1095",
+          "models/desk_organization_physics.usdc": "7d91697faf70150998a49a5c8cfeb794a94f51d7bf75a8766d5049f416c0b668"
+        },
+        "generator_sha256": "0d1fac6f6a02d59cbe164e78d84371c01c80a535be6cc7169bd75a13290f1acb",
+        "helper_sha256s": {
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for project-authored content. Existing studio and robot terms in NOTICE apply.",
+      "processing": "Add an 8 mm spring-return plunger and the bulb emission and light. Retain the original loose desk objects and their collisions.",
+      "restore": "Restore v31 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_organization.py then python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "desk_books_v1",
+      "acquisition": "Two original illustrated hardbacks and the prepared Open Book assembly.",
+      "upstream": "RevoBench contributors, tools/build_desk_books.py. Reuse RevoBench-open 6ccc43dbc190f97d5648d7c7da40c020650954ce studio, robot and open_book_v1 shelf, hardback and hinge.",
+      "revision": {
+        "version": 1,
+        "platform": "Ubuntu x86_64",
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/desk_books.usda": "2142547f6629c1e038e53d608e92dfe09388097ca8fbf148d4c023ee6e0ee87e",
+          "models/desk_books.usdc": "a29e831cc119e5f6dec0849ecea4c144a98866fefe1ef0dbb6fc35b00fc4128c",
+          "models/desk_books_physics.usdc": "97d3d9e82edc23e324df74b5601175ee57057000078410d91f53f4c329be0bca"
+        },
+        "generator_sha256": "ba6d42a6e65a4103ac1b131aa174c732e27bf6fd4399758eac471975d0e3e0ec",
+        "helper_sha256s": {
+          "book_art.py": "d4daaab0fb41c6e1c98cd05beed41657ca40ca6b7b0805489869583a474a387b",
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for project-authored content. Existing studio and robot terms in NOTICE apply.",
+      "processing": "Rest the opened volume across the two loose books. Preserve the passive spine, add rigid-body mass and collision to both other volumes and stack them on the shelf.",
+      "restore": "Restore v31 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_books.py then python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "desk_pens_v1",
+      "acquisition": "Original pen bodies and three-well caddy, plus the existing marker and cap geometry.",
+      "upstream": "RevoBench contributors, tools/build_desk_pens.py. Reuse RevoBench-open 6ccc43dbc190f97d5648d7c7da40c020650954ce studio, robot and marker_capping_v1 and the stack_blocks_physics table.",
+      "revision": {
+        "version": 1,
+        "platform": "Ubuntu x86_64",
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/desk_pens.usda": "aadb16e91ff36f3f37c5bd49abe72135e3a635a918770c82b85e465e3a3ff8f8",
+          "models/desk_pens.usdc": "4c40424e50b9f9bdbb22d76397cf7bf3c0320642e48c336d91a235740c2900b1",
+          "models/desk_pens_physics.usdc": "110622bc863e6ce59872f21ce07ed5b4b3856548127fb4958c2c34eac798a0b2"
+        },
+        "generator_sha256": "59aadd8334c7fb998ad4f75ceed54eb091c5b6cf2fd5480d70573d4fbb7da030",
+        "helper_sha256s": {
+          "build_marker_capping.py": "9ca288302c659eda9ea1e6fb54f088d0ca2fe9c715e2ded9b1f6aa4deab4c447",
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for project-authored content. Existing studio and robot terms in NOTICE apply.",
+      "processing": "Generate independent pens with different orientations and colour rings. Keep the hollow cap, cup and three-well caddy dynamic.",
+      "restore": "Restore v31 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_pens.py then python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "desk_drawer_v1",
+      "acquisition": "Original cabinet, drawer, eraser and pocket stapler. Reuse the prepared paper ball and bin.",
+      "upstream": "RevoBench contributors, tools/build_desk_drawer.py. Reuse RevoBench-open 6ccc43dbc190f97d5648d7c7da40c020650954ce studio, robot and real2sim_desk_tidy_physics_v1 and the stack_blocks_physics table.",
+      "revision": {
+        "version": 1,
+        "platform": "Ubuntu x86_64",
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/desk_drawer.usda": "9fde60666170668ab39842b3b1d3d7b0b6051f7b972c54ba7cc49daf4aa8178d",
+          "models/desk_drawer.usdc": "a412861ed70064f03bee3d2ba949499da6b3d602319b71aa1e028f6636b27345",
+          "models/desk_drawer_physics.usdc": "d0532c7247c9acb3e15ce392518cead328dcde58631ef4650407fabbd6b52a4d"
+        },
+        "generator_sha256": "c68358ed7e2f9c7c9d452378674626fd65b3787458a4617112f4725831a55d2f",
+        "helper_sha256s": {
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for project-authored content. Existing studio and robot terms in NOTICE apply.",
+      "processing": "Add a passive slide with 180 mm travel and two lined compartments. Position the loose ball in the drawer path. The pocket stapler is a single rigid prop.",
+      "restore": "Restore v31 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_drawer.py then python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "desk_glasses_v1",
+      "acquisition": "Original felt-lined case and the prepared glasses, including both hinges.",
+      "upstream": "RevoBench contributors, tools/build_desk_glasses.py. Reuse RevoBench-open 6ccc43dbc190f97d5648d7c7da40c020650954ce studio, robot and fold_glasses_physics_v1, DexVerse_release b10435d glasses003.",
+      "revision": {
+        "version": 1,
+        "platform": "Ubuntu x86_64",
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/desk_glasses.usda": "1442a44e09ac805143eb48b35ba6e10beb44dc3f27a115839fc17d5ad2ee7456",
+          "models/desk_glasses.usdc": "cc4c805459a1f5a6fc894278a74bea31a08b9a14116a449eb6b43d9f82426929",
+          "models/desk_glasses_physics.usdc": "4d5f1f8f298f51f67b131d9f3714e5e6e2da2428c7d48ea00bc729075e512bcc"
+        },
+        "generator_sha256": "ff5a6435d981c879ed395647cb056fe5dca6cb3dde7bc1b60dcff1626d5086e7",
+        "helper_sha256s": {
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for project-authored content. Existing studio and robot terms in NOTICE apply. DexVerse CC BY 4.0. Original object terms still apply. See dexverse and NOTICE.",
+      "processing": "Reuse the free frame and passive temples unchanged. Add a fixed open case with a five-degree approach ramp, matching visual and contact surfaces.",
+      "restore": "Restore v31 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_glasses.py then python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "desk_cup_v1",
+      "acquisition": "Original removable lid, scoop and divided tray plus the prepared cup and rack.",
+      "upstream": "RevoBench contributors, tools/build_desk_cup.py. Reuse RevoBench-open 6ccc43dbc190f97d5648d7c7da40c020650954ce studio, robot and cup_hang from DexVerse_release b10435d Cup_B0CMD4LX4D_ForestGreen and cup_holder.",
+      "revision": {
+        "version": 1,
+        "platform": "Ubuntu x86_64",
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/desk_cup.usda": "266277f8241031a5e775a89717f11d959c91664992ee7facb87d5754a2465202",
+          "models/desk_cup.usdc": "31c8852379a8bbb2dc4b5e448abcba3f47b6d1822bd0a19286b5b4ad74836e1e",
+          "models/desk_cup_physics.usdc": "53118045388a51d9bb39b1580679c14f25d550381cb31d650716dccf38dbc678"
+        },
+        "generator_sha256": "275bdd4a136922d4e3511f1503a1c824e9cc518d2a2dfbe20010266222d90cb4",
+        "helper_sha256s": {
+          "build_marker_capping.py": "9ca288302c659eda9ea1e6fb54f088d0ca2fe9c715e2ded9b1f6aa4deab4c447",
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for project-authored content. Existing studio and robot terms in NOTICE apply. DexVerse CC BY 4.0. Original object terms still apply. See dexverse and NOTICE.",
+      "processing": "Reference both existing layers. Rest a loose lid on the cup and place a free scoop beside it. Build separate handle, lid and tray collision shapes.",
+      "restore": "Restore v31 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_cup.py then python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "fridge_drinks_v1",
+      "acquisition": "Original tabletop fridge, handle, citrus bottles and labels. No downloaded artwork.",
+      "upstream": "RevoBench contributors, tools/build_fridge_drinks.py with tools/cooler_art.py and tools/drink_bottle.py. Reuse the studio, RevoTron and stack_blocks_physics table from RevoBench-open at 6b14a031328c67cd50598399f9fb48b71f154d5b.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/fridge_drinks.usda": "77561247a9ee15b879efe8387bf5cc15c18d218d5de0c0884958ed9e37697c7b",
+          "models/fridge_drinks.usdc": "4535daeaacce15495d750b626398e9c2222a85c681bd9e43e3a7f2a6ad2a5336",
+          "models/fridge_drinks_physics.usdc": "0ab849a14f74045a9ae5a373c8f339c6c4f64c1e9147ff18f123967c24f88810"
+        },
+        "generator_sha256": "6be9bacdf5d6bee1a0811f37e2b6bd6db5a05ecb1d61dbf66c8295f3c248aac9",
+        "helper_sha256s": {
+          "cooler_art.py": "40e49a0ed5a2b652cced1041e591f9e2b2ad8d36899ce4f796632d23b3958405",
+          "drink_bottle.py": "9ee455806d478d1ab5ced55724234c317066ece10a33dd077539672ded587330",
+          "build_open_fridge.py": "c922bc9205fcd40381852f2e68a52c1ff22c2cd842f52ec7d0e5ce0fecd31875",
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for original project content. The existing studio and robot terms in NOTICE still apply.",
+      "processing": "Build the enamel cabinet and a door with a vertical pull. Add a passive damped hinge and two freestanding 245 g drink bottles. Each bottle has a convex body and neck. The temperature display is decorative.",
+      "restore": "Restore the three pinned files under revobench/ from the v30 source or matching wheel. With usd-core 24.5 and NumPy 1.26.0, run python tools/build_fridge_drinks.py to rebuild the two models and python tools/asset_sources.py check --usd to verify."
+    },
+    {
+      "id": "make_burger_v1",
+      "acquisition": "Original procedural bun, patty, cheese, tomato, lettuce, sesame and glazed plates.",
+      "upstream": "RevoBench contributors, tools/build_make_burger.py and tools/burger_food.py. Reuse the studio, RevoTron and stack_blocks_physics table from RevoBench-open at a05328b5a748b16123fcad2f515b8380d6037179.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/make_burger.usda": "be8f7c5dc7a081e4f95f51ca9780643b0ca6991c6f62e1edbc33d18178fe9c5c",
+          "models/make_burger.usdc": "d0b8213c01d12fe0c13028d29f67bd808634418b4eaaf1711250fbcdcd368128",
+          "models/make_burger_physics.usdc": "fdfd49ff8c69412006d52e8066a1f8f3c904ff298a9070fae375fa942f6885d2"
+        },
+        "generator_sha256": "c0e51cff55cdea8206843fcb97a57d17679be2d78399bc92d898be86f7783666",
+        "helper_sha256s": {
+          "burger_food.py": "e5812c4c2f524425e101841cdb3b059ae9ce49dbbf015df2df9214afa2dea49d",
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for original project content. The existing studio and robot terms in NOTICE still apply.",
+      "processing": "Generate six food meshes with vertex colors and separate dynamic convex hulls. All seven stationary dishes use recessed collision meshes. No saved trajectories.",
+      "restore": "Restore the three pinned files under revobench/ from the v29 source or matching wheel. With usd-core 24.5 and NumPy 1.26.0, run python tools/build_make_burger.py to rebuild the two models and python tools/asset_sources.py check --usd to verify."
+    },
+    {
+      "id": "open_book_v1",
+      "acquisition": "Original shelf, books and geometric astronomy illustrations. No downloaded fonts or page images.",
+      "upstream": "RevoBench contributors, tools/build_open_book.py and tools/book_art.py. Reuse the studio, RevoTron and stack_blocks_physics table from RevoBench-open at a05328b5a748b16123fcad2f515b8380d6037179.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "numpy": "1.26.0",
+        "files": {
+          "scenes/open_book.usda": "3a9f3ba054910e84d0972014422bd5206547be66d0c938ed9d9fc3de1b40674b",
+          "models/open_book.usdc": "bd48f65e433c74e46c16cfabc49c6bf4768a00bafc79868a6ad2338ad8e14426",
+          "models/open_book_physics.usdc": "b8b214a58fc85c070a6e7b1cb275e388c694fbe2266a08abf9b702eba301bb40"
+        },
+        "generator_sha256": "751cde807dea5d7a426bdecad2bdf21b2ecefa43acbd8e5ba3252ae2999bc2d5",
+        "helper_sha256s": {
+          "book_art.py": "d4daaab0fb41c6e1c98cd05beed41657ca40ca6b7b0805489869583a474a387b",
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for original project content. The existing studio and robot terms in NOTICE still apply.",
+      "processing": "Place a free two-part hardback on the angled shelf. Join its halves at the spine with a damped revolute joint that opens through 180 degrees. The surrounding reference books stay fixed.",
+      "restore": "Restore the three pinned files under revobench/ from the v29 source or matching wheel. With usd-core 24.5 and NumPy 1.26.0, run python tools/build_open_book.py to rebuild the two models and python tools/asset_sources.py check --usd to verify."
+    },
+    {
+      "id": "assembly_bench_v1",
+      "acquisition": "Project-authored procedural board and five workpieces from RevoBench scene.assembly.v1. No external meshes or media.",
+      "upstream": "RevoBench tools/build_assembly_scene.py and configs/scenes/assembly_v1.json. Station concepts referenced https://www.appliedintuition.com/research-blog/primitive-simulation-models-for-contact-rich-rl. Reuse RevoBench-open studio, RevoTron and the stack_blocks_physics table at 0f56d8159eb987fbdc990fe6e0eb4125cb3a72f8.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "source_commit": "a5a9fc9fcb49f84825c00f083961c228790074a1",
+        "source_manifest_sha256": "f9a9deb427d1d734b242c8afb5d7bb5d0fe1f46a1926442e4ee46921b36208f9",
+        "files": {
+          "scenes/assembly_bench.usda": "33dcaf276e3512cb9bd9659529b518c4acbafeed50c6d2e52ad271bca0e11954",
+          "models/assembly_bench.usdc": "348bb188f3fd02eb32f8dfb15e9928c13cfe52c3931568dfec1c8c51cfd65d46",
+          "models/assembly_bench_physics.usdc": "56c9b6b0ecf798db12a01871c560e8e96e994af84e759b74159e63e0bbcc8302"
+        },
+        "generator_sha256": "9f3b3d84ee9fadeb3c963da098865a3413720013f31299da197d521dcaccc8d6"
+      },
+      "license": "Apache-2.0 for project-authored scene content under NOTICE. The existing studio and robot terms still apply. The referenced article and media remain with the publisher.",
+      "processing": "Split the original USD primitives into matching display and PhysX layers. Keep all 668 collision shapes and the fixed plate mount. The nut, three gears and keyed plug are free rigid bodies. Use 0.1 mm contact offset, zero rest offset, and static and dynamic friction coefficients of 1.0 to match the original sliding coefficient.",
+      "restore": "Restore the three pinned files under revobench/ from the v28 source or matching wheel. Keep the studio, robot and table. To regenerate the two models from the prepared inputs with usd-core 24.5, run python tools/build_assembly_bench.py REVOBENCH_SOURCE followed by python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "fruit_basket_v1",
+      "acquisition": "Reused the 1k Wicker Basket 01 mesh and diffuse map from RevoBench spatial_environments_v5. Downloaded the five SimReady mesh payloads and albedo maps from https://huggingface.co/datasets/nvidia/simready-assets at the pinned revision.",
+      "upstream": "Kuutti Siitonen, https://polyhaven.com/a/wicker_basket_01 and NVIDIA, https://huggingface.co/datasets/nvidia/simready-assets. Task inspiration only: https://dextutor.github.io/#tasks (Throw into a basket). Uses the Open studio, stack_blocks table and wrist pose at 4f768014fd017a04d4146168c46256b00a759288.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "numpy": "1.26.4",
+        "scipy": "1.15.3",
+        "files": {
+          "scenes/fruit_basket.usda": "8948aa73ffc4089087ae6fa0aae5280749636b39932fc87d022e7d5423dd5bd6",
+          "models/fruit_basket.usdc": "7f7218ab5038d55265567bde8085761fe0aa5011addae45e656e60b7cf2c5cab",
+          "models/fruit_basket_physics.usdc": "aaf77233a5e58882cac5b4cec550b9295a8f51b2aea40aaed5d47cd778a5dff6",
+          "notices/SimReady.LICENSE": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "textures/wicker_basket_01_diff_1k.jpg": "15156c7855d5642f6bb594edfad5bcdcfe11f87f3e109956cb9e8fdb15fef921",
+          "textures/fruit_apple.jpg": "5e67666e34e88c70eaa7410d497f4a4a56550ff5c5b004f92f0940316a7105f6",
+          "textures/fruit_lemon.jpg": "e1ea73d7ac34058174df7185ba4b5662eb3eecf3d3d0f1f72ad71852c8157077",
+          "textures/fruit_lime.jpg": "7e8067d478450939146eedc15c7c694a3246f230e63f63a696a88f5a9a5b39c9",
+          "textures/fruit_tangerine.jpg": "7ed75dc6bd134d3f1e13b4099121faa9cd5856d7b010778148392c4520998114",
+          "textures/fruit_pear.jpg": "5cc137e9775e4e6848130d4be457a9cdbd1a54cc7cdf3235d1724d1ddb15aec9"
+        },
+        "generator_sha256": "3f5f71bd3653609f17d3cf14b28609f040e753357dfc3abaa8a52cc0845081ab",
+        "helper_sha256s": {
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        },
+        "pillow": "11.3.0",
+        "nvidia_revision": "9eadae061bf3f6fcee629b3286d5593c05415b42",
+        "nvidia_sha256": {
+          "food_produce_apple_d01/simready_usd/payloads/geometries.usd": "fd99052f1cf011f681014f6dde8c45ad3cab0418bb0a5da4fc6affb569153f35",
+          "food_produce_apple_d01/simready_usd/Textures/t_apple_red_d01_alb.png": "cce4aa7b940d2438638ec2da00e9ef9ddd4797fd2f9d3629cac59b442a8f9f1d",
+          "food_produce_lemon_a01/simready_usd/payloads/geometries.usd": "9179844f67bcea5194fa1af45ebafd2a3f121d3e969ef8d67f0f2ec4fc43c94e",
+          "food_produce_lemon_a01/simready_usd/Textures/t_lemon_yellow_a01_alb.png": "0201291bc1d16082671c90986c92158127b9707efb6430556164cf5de1301234",
+          "food_produce_lime_a02/simready_usd/payloads/geometries.usd": "0da8204b9b7804dec52108b6d3a895b60828c0e25162e0ed3c4cf3d271baf185",
+          "food_produce_lime_a02/simready_usd/Textures/t_lime_a02_alb.png": "f6ea5d0b019a15a66eeb39037933822f283a23b53d70be02df57aa9c41c8cc55",
+          "food_produce_tangerine_d01/simready_usd/payloads/geometries.usd": "24a7afbe8dbc532ebf67c204b86192e306d702e45cb6d40e8b27d1a99d4e3353",
+          "food_produce_tangerine_d01/simready_usd/Textures/t_tangerine_orange_d01_alb.png": "e71e0e40e287b681169caf66f28946471905d274106fd7647a429d4c0b190e18",
+          "food_produce_pear_b01/simready_usd/payloads/geometries.usd": "dc5062b0ed3627fd4ac5074b3f2ac98552b3b4d9a01930d2ed5005167f1a8c31",
+          "food_produce_pear_b01/simready_usd/Textures/t_pear_green_b01_alb.png": "2be51ee72e958ecaa49a5d36e19b6f20e8cf9cdfa2fbeaa26575f75ae51ab897",
+          "food_produce_apple_d01/.metadata/LICENSE.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+        },
+        "basket_revision": "49f624a285b5e5dc8fe4b75ad18cf5d18d8cdca1",
+        "basket_prepared_sha256": "1c9ae20cd1f4390beb4970183aa1b1ad3afb2d2c58f39e0ed7c6035c9b8edda7",
+        "basket_sources": {
+          "https://dl.polyhaven.org/file/ph-assets/Models/usd/1k/wicker_basket_01/wicker_basket_01_1k.usdc": "823a2dd6d81f1234e5c7e51c58220df175531c560ea4386ba3b30fbf7964564c",
+          "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_diff_1k.jpg": "15156c7855d5642f6bb594edfad5bcdcfe11f87f3e109956cb9e8fdb15fef921"
+        }
+      },
+      "license": "CC0-1.0 basket. CC-BY-4.0 NVIDIA fruit, see notices/SimReady.LICENSE and NOTICE. Apache-2.0 original scene code. Existing robot and studio terms apply.",
+      "processing": "Preserve source fruit dimensions, UVs and normals. Recenter meshes, turn the pear, encode albedo as JPEG up to 768 px, generate convex collision hulls and assign masses. Rebind the basket diffuse texture and add a floor and four tapered wall colliders. The prepared and upstream basket meshes, UVs and normals are identical. All six bodies are free.",
+      "restore": "Restore the listed files from v26 or the 0.29.0 wheel. For regeneration put the listed NVIDIA files under INPUT using their repository paths. Put the Poly Haven USD under INPUT/wicker_basket_01/ and its image under INPUT/wicker_basket_01/textures/. Run python tools/build_fruit_basket.py INPUT with the recorded dependencies. Restore the matching studio and robot. Run python tools/asset_sources.py check --usd from the source root."
+    },
+    {
+      "id": "open_fridge_v1",
+      "acquisition": "Downloaded the CC0 v1 GLB from https://cdn.3dassets.dev/assets/14039/v1/model.glb. No animation tracks or task footage bundled.",
+      "upstream": "3D Assets, Freestanding fridge freezer, door open (Home Appliances and Utility Room), https://3dassets.dev/assets/home-appliances-and-utility-fridge-freezer-open-door-28760d2f. Task reference only: https://dextutor.github.io/#tasks (Open the fridge). RevoTron and studio at 4f768014fd017a04d4146168c46256b00a759288.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "numpy": "1.26.4",
+        "scipy": "1.15.3",
+        "files": {
+          "scenes/open_fridge.usda": "3341c2b2452012430e500830e3dd535fe1a926112e6fa049f7e995473baf0179",
+          "models/open_fridge.usdc": "fc1475adddf31fd9d0ad282872cc2bad6d878ff4d915e1b286463d7f242514ea",
+          "models/open_fridge_physics.usdc": "bf369322b03130de358beb0100f5f236a9d493b9df011cb08412259d16d150b9"
+        },
+        "generator_sha256": "c922bc9205fcd40381852f2e68a52c1ff22c2cd842f52ec7d0e5ce0fecd31875",
+        "helper_sha256s": {
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        },
+        "asset_id": 14039,
+        "source_version": "v1",
+        "glb_sha256": "f52ddaff33600b71d96cb614e48b3dda9735b10c2f04ceb7e31818b5e3270832"
+      },
+      "license": "CC0-1.0 refrigerator. Apache-2.0 original shelf dressing, conversion and controller. Existing robot and studio terms apply.",
+      "processing": "Decode the quantized meshes, undo the baked 106-degree opening and mirror the hinge. Open the front of the shell, remount the display, add inner trim and fixed shelf contents. Separate the 7.6 kg upper door with its handle and bins from the stationary cabinet and freezer. Passive damped Z hinge with 0 to 106 degree stops. Omit the workbench.",
+      "restore": "Restore all three files from v26 or the 0.29.0 wheel. To regenerate both model layers, verify the source GLB hash and run python tools/build_open_fridge.py INPUT.glb with the recorded dependencies. Restore the matching studio and robot. Run python tools/asset_sources.py check --usd from the source root."
+    },
+    {
+      "id": "marker_capping_v1",
+      "acquisition": "Original procedural USD authored in RevoBench-open. No external meshes, videos or policy weights included.",
+      "upstream": "Task reference only: DexTutor, https://dextutor.github.io/#real (cap1_h.mp4). RevoBench-open studio, RevoTron, table from stack_blocks_physics.usdc, geometry helpers and Insert Pen grasp at 5191f8b0affa8c0dd96dd55553f47a300c47df06.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "files": {
+          "scenes/marker_capping.usda": "8320cb18347be946d78f8a57d4a769c19c5b7a72142b55314fbc6ad5e89a4460",
+          "models/marker_capping.usdc": "9b0b884e0e384ce59784a27158d5d1303b0039b8bef350a3d139f8611e08daa1",
+          "models/marker_capping_physics.usdc": "74a8521902019920eb7ffab80cf2f564cca1d9a42231afd19494042633e01020"
+        },
+        "generator_sha256": "9ca288302c659eda9ea1e6fb54f088d0ca2fe9c715e2ded9b1f6aa4deab4c447",
+        "helper_sha256s": {
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for the original marker, cap, pen cup and scene. Existing robot and studio terms apply.",
+      "processing": "Build display and collision layers with tools/build_marker_capping.py. The 22 g marker, 6 g cap and 248 g pen cup are free rigid bodies. Convex sectors model the open bore and cup interior.",
+      "restore": "Restore the three pinned files from v25 source or the RevoBench-open 0.28.0 wheel under revobench/. Keep the matching studio and table. To rebuild both models run python tools/build_marker_capping.py with usd-core 24.5. Run python tools/asset_sources.py check --usd in the source tree."
+    },
+    {
+      "id": "bakery_tongs_v1",
+      "acquisition": "Original procedural USD in RevoBench-open. No external meshes, videos or policies acquired.",
+      "upstream": "RevoBench-open studio, RevoTron, existing table from stack_blocks_physics.usdc, pipette hand pose and procedural geometry helpers at d8337d08c36bff0d6b3f1c4c960efed53549ef58.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "files": {
+          "scenes/bakery_tongs.usda": "de2b38e0b38addee3f99ab61ab009fbf42b5e50f1ca00718c00f757d12048f9e",
+          "models/bakery_tongs.usdc": "314845ae39550d00e99ad8a06a5c93fde41cdb7d2117f131b7816bc67b9b19e9",
+          "models/bakery_tongs_physics.usdc": "821322685786cd7ac3279cdb4096210be8f9b1f29418ff07b76f19bc3ce8d4e7"
+        },
+        "generator_sha256": "b170621a236c776a821bc1b37e98402bc435c0ec77cb079a3d78b01c89365f03",
+        "helper_sha256s": {
+          "build_bun_weighing.py": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+          "build_precision_weighing.py": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+        }
+      },
+      "license": "Apache-2.0 for the original bread, tongs, stand, board, tray and scene. Existing robot and studio terms apply.",
+      "processing": "Generate display and collision layers with tools/build_bakery_tongs.py. The two 57 g arms share a passive spring hinge. The 38 g rigid loaves use convex hulls with scored crusts and sesame in the display layer.",
+      "restore": "Restore the three pinned files from v23 source or the RevoBench-open 0.25.0 wheel under revobench/. Keep the matching studio and table. To rebuild the two models, run python tools/build_bakery_tongs.py with usd-core 24.5. Run python tools/asset_sources.py check --usd in the source tree."
+    },
+    {
+      "id": "bun_weighing_v1",
+      "acquisition": "Original procedural USD in RevoBench-open. No external models, demonstrations or trained policies acquired.",
+      "upstream": "RevoBench-open studio, RevoTron, table from stack_blocks_physics.usdc, pipette grasp and precision weighing helpers at e4b3f602a7c2c406c944dae64cdcf233db5235b6.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "files": {
+          "scenes/bun_weighing.usda": "216d5a282508305538961bd9a7d62e110e84852e4ebd6ef94de396054e98237b",
+          "models/bun_weighing.usdc": "69353b09efb0e7159db2043bc590e80a971fc1c3a47d4dcfc65de4f25f83b8ae",
+          "models/bun_weighing_physics.usdc": "280aaf58b6b2c890abcd8fc5fc6bdf404bda878c07c22379761f62ffa35d2a61"
+        },
+        "generator_sha256": "ae75bf9e4a00ef9a6fa9767c7a7c39c61b6cc19f0837e7f6c6e6f641a61bd22b",
+        "helper_sha256": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+      },
+      "license": "Apache-2.0 for the original kitchen scale, tongs, plate, steamed buns and scene. Existing robot and studio terms apply.",
+      "processing": "Generate visual and collision layers with tools/build_bun_weighing.py. A free tool has two spring-loaded pivot joints and a sliding thumb press. Four dynamic buns weigh 12, 12, 12 and 14 g. A flat tared pan uses a 120 N/m spring.",
+      "restore": "Restore the three pinned files from v21 source or the RevoBench-open 0.22.0 wheel under revobench/. Keep the matching studio and table. Run python tools/asset_sources.py check --usd in the source tree."
+    },
+    {
+      "id": "beanbag_toss_v4",
+      "acquisition": "Restore the original RevoBench-open 0.21.0 DAgger student from the v20 selection. The scene and physics are unchanged.",
+      "upstream": "BrainCoTech/brainco-description https://github.com/BrainCoTech/brainco-description, RevoBench obj.beanbag.round@v1 and the RevoBench-open studio. RevoSim supplies the optional tactile display.",
+      "revision": {
+        "brainco_description": "d93f418a5d915bd4a976cfc7c42b6ec2424ae023",
+        "urdf_sha256": "e89593ca8e82c906107b6c169c18ee52926c6848f5b8e5b3aa1c1cc718c86052",
+        "mujoco": "3.17.0",
+        "actor_condition": "G0V0T1",
+        "run_id": "beanbag_open_G0V0T1_20261220_K4DvOV",
+        "files": {
+          "scenes/beanbag_toss.usda": "3e329c2f9ed0b89510400fd50a4fff3223a94aaec9514fb5c3d8640b4de37d9e",
+          "models/beanbag_toss.mjb.xz": "e6c4585e851bacda2cfc1236c9d0194933da354e2297ed4ff1a8e23fa1e2ae87",
+          "policies/beanbag_toss/student.npz": "93d9da0ebf407db68121b26d89b61aca04126eda95b50193924d6155483f31a7"
+        },
+        "revosim": "c862db29a964422721e231533a80078181d381a5",
+        "student_inputs": [
+          "head_rgb_256x192",
+          "normal_N_right_6",
+          "normal_N_left_6"
+        ],
+        "student_commit": "2985d073f77b7c06e649fbd703a649706caf8e14"
+      },
+      "license": "Apache-2.0 for the original scene and policy. Existing model, calibration and CAD terms apply. See NOTICE and notices/brainco-description.LICENSE.",
+      "processing": "Reuse the exact student.npz and policy encoder from 0.21.0. Feed pre-command head RGB and twelve normal loads at 60 Hz. The UI offers both throwing directions, pickup with either hand and six alternating catches. One student retains its command history across handoffs.",
+      "restore": "Restore the three listed files and the matching runtime from v27 source or the RevoBench-open 0.30.0 wheel. Preserve package paths. Run python tools/asset_sources.py check --usd from the source root. To restore the previous MT-input student use v26 with the 0.29.0 runtime."
+    },
+    {
+      "id": "precision_weighing_v1",
+      "acquisition": "Original procedural USD, authored in RevoBench-open. The weighing goal was inspired by https://dextutor.github.io/#tasks. No external assets, demonstrations or policies acquired.",
+      "upstream": "RevoBench-open studio, RevoTron and table from stack_blocks_physics.usdc at 01dd5d7b36cd4c31fd5ac21f813c52e0c8ccfaf0.",
+      "revision": {
+        "version": 1,
+        "usd_core": "24.5",
+        "files": {
+          "scenes/precision_weighing.usda": "2a8238a42aba438c297dda43283757e2a99c04aacacf5f6cc6401e02c91c6d90",
+          "models/precision_weighing.usdc": "30e68291bc38a746a7cb0d0efa4e32cbf6260bca169778857a3b4633bb03ca65",
+          "models/precision_weighing_physics.usdc": "8e7e1f4476c70f63a29ddf7062b203e45133e6fb55eb20a7f9ecdd7efc016d95"
+        },
+        "generator_sha256": "86a605b0ac684366e75a2d10de64adbc8a8b1fa55ff549d5db49c0001c4d3f3e"
+      },
+      "license": "Original dosing station and scene under Apache-2.0. Existing RevoTron and studio terms unchanged.",
+      "processing": "Generate visual and collision layers with tools/build_precision_weighing.py. Two sliding pockets carry eight or one free 1 g beads over a tared 120 N/m spring pan. Reuse the bundled table collider.",
+      "restore": "Restore the three pinned precision_weighing files from the v19 source distribution or RevoBench-open 0.20.0 wheel. Preserve the paths under revobench/. Run python tools/asset_sources.py check --usd from source."
+    },
+    {
+      "id": "coin_chain_roll_v1",
+      "acquisition": "Project-authored continuation rolls from measured index-finger catches, using Xiaomi robot demonstration annotations and simulated poses and contact forces.",
+      "upstream": "RevoBench-open coin_roll_physx_v1, MT hands and Xiaomi robot https://www.xiaohongshu.com/explore/6ae15bde0000000028028ef4 (reference only).",
+      "revision": {
+        "isaac_sim": "5.1.0",
+        "base_commit": "6eed79ece647946ee726ed46d622e80eeffbe495",
+        "actor_condition": "G1V1T1",
+        "run_id": "coin_chain_roll_20261219_01",
+        "reference_sha256": "0443269cb7090138f0fd107f0499d5f4eec8d0d578c4600987741d667cd295f2",
+        "files": {
+          "policies/coin_chain/return_roll_left_left.npz": "344f3256602bbaec21c72f531e91b3d7bbf1efe3be4d635fea4edca8c3a6b128",
+          "policies/coin_chain/return_roll_right_right.npz": "7c8af3b83dea78dabcefc74eec6c35f21b8e8e7667cb06fe049012f79e52b4fc"
+        }
+      },
+      "license": "Original coin, overrides and targets under Apache-2.0. The existing RevoTron and MT CAD terms apply unchanged. No footage is redistributed.",
+      "processing": "Optimize two index-to-little rolls after opposite-hand catches. Verify three flips and four ordered supports under PhysX at 480 Hz. Store 60 Hz joint targets and run metadata only.",
+      "restore": "Restore scenes/coin_roll.usda, models/coin_roll_physics.usdc, models/revotron_physics.usdc, policies/coin_physx/roll_*.npz and policies/coin_chain/ together from v18 or the 0.19.0 wheel. Check with python tools/asset_sources.py check --usd and run python tests/run_coin_skills.py in Isaac Sim 5.1.0."
+    },
+    {
+      "id": "coin_chain_toss_v1",
+      "acquisition": "Project-authored bilateral throws planned from the final finger support using geometry, simulated poses, velocities and coin contacts. No demonstration.",
+      "upstream": "RevoBench-open coin_roll_physx_v1 physical scene and measured end states on the index or little finger.",
+      "revision": {
+        "isaac_sim": "5.1.0",
+        "base_commit": "6eed79ece647946ee726ed46d622e80eeffbe495",
+        "actor_condition": "G1V0T1",
+        "run_id": "coin_chain_toss_20261219_01",
+        "files": {
+          "policies/coin_chain/return_toss_left_left.npz": "f369409abe70fca3c4f73e097c70f0eaa0a10531f2a9340eb0e94b3d7a1282ed",
+          "policies/coin_chain/return_toss_right_right.npz": "e3cca96a93252bacac278352aa386f351a7016b915d78cf5dfcf3ae552aad9a2",
+          "policies/coin_chain/toss_after_left_left.npz": "a26a75298f4768a946d78914156fb5539ddc00108611169bc401092a6629eb88",
+          "policies/coin_chain/toss_after_left_right.npz": "3b32884c1d61b4ddae5b9aa5f50bc6b21e80e914800cc27dddccf368d27faf3b",
+          "policies/coin_chain/toss_after_right_left.npz": "9e322d0d0b930c304c3fbf98cf7737c7ab049f331ab6770d48b84f84e9a2f5eb",
+          "policies/coin_chain/toss_after_right_right.npz": "d72f6bb4bc818905bc750c61ce215ea9671ebbd7639b90383e6f643c6bde1783"
+        }
+      },
+      "license": "Original coin, overrides and targets under Apache-2.0. The existing RevoTron and MT CAD terms apply unchanged. No footage is redistributed.",
+      "processing": "Plan four outbound and two return throws at 60 Hz. Check finger-only release, uninterrupted free flight and stable finger support at 480 Hz in the same PhysX scene. Store joint targets and run metadata only.",
+      "restore": "Restore scenes/coin_roll.usda, models/coin_roll_physics.usdc, models/revotron_physics.usdc, policies/coin_physx/roll_*.npz and policies/coin_chain/ together from v18 or the 0.19.0 wheel. Check with python tools/asset_sources.py check --usd and run python tests/run_coin_skills.py in Isaac Sim 5.1.0."
+    },
+    {
+      "id": "coin_roll_physx_v1",
+      "acquisition": "RevoBench-open v16 RevoTron and two-tone coin, prior coin_roll_v2 joint seeds and Xiaomi robot demonstration annotations. Independent PhysX searches for both hands and both directions.",
+      "upstream": "BrainCoTech/brainco-description, RevoBench robot_support_20261104_manifest.json, coin_roll_v2 seeds and https://www.xiaohongshu.com/explore/6ae15bde0000000028028ef4 (reference only).",
+      "revision": {
+        "isaac_sim": "5.1.0",
+        "revotron_physics.usdc": "51dc53e9c1a907496efcefca0e43d49919a94553cb1c8ea77e6db4be3e64af61",
+        "coin_roll_physics.usdc": "78b7b5649789b05195737ac6a48b95a59971c8280cc4582338d95c6e35de3720",
+        "actor_condition": "G1V1T1",
+        "run_id": "coin_physx_roll_20261219_01",
+        "seed_sha256": "93bb6bad7efc7c28b0c277befbe946409fcd8e1a2446c244f727e9fafe17d767",
+        "reference_sha256": "0443269cb7090138f0fd107f0499d5f4eec8d0d578c4600987741d667cd295f2"
+      },
+      "license": "Original coin, overrides and targets under Apache-2.0. The existing RevoTron and MT CAD terms apply unchanged. No footage is redistributed.",
+      "processing": "Compose revotron_physics with a free 10 g, 32 x 2.4 mm convex coin. Zero the negative MCP and PIP rest offsets in this layer only. Relax both thumbs, search 60 Hz bimanual targets using pose and contact feedback, verify support order and flips at 480 Hz. Save only resets, targets and run metadata.",
+      "restore": "Restore scenes/coin_roll.usda, models/revotron_physics.usdc, models/coin_*_physics.usdc and policies/coin_physx/ from RevoBench-open commit 6eed79ece647946ee726ed46d622e80eeffbe495 (v17) or the 0.18.0 wheel. Run python tools/asset_sources.py check --usd from source and python tests/run_coin_skills.py in the Isaac Sim environment."
+    },
+    {
+      "id": "coin_toss_physx_v1",
+      "acquisition": "RevoBench hand-to-hand trajectory planning from MT geometry, poses, velocities and simulated coin contacts. No demonstration or roll trajectory.",
+      "upstream": "RevoBench-open revotron_physics.usdc and the coin_roll_physx_v1 rigid body layer.",
+      "revision": {
+        "isaac_sim": "5.1.0",
+        "revotron_physics.usdc": "51dc53e9c1a907496efcefca0e43d49919a94553cb1c8ea77e6db4be3e64af61",
+        "coin_roll_physics.usdc": "78b7b5649789b05195737ac6a48b95a59971c8280cc4582338d95c6e35de3720",
+        "actor_condition": "G1V0T1",
+        "run_id": "coin_physx_toss_20261219_01"
+      },
+      "license": "Original coin, overrides and targets under Apache-2.0. The existing RevoTron and MT CAD terms apply unchanged. No footage is redistributed.",
+      "processing": "Override the back shell and LED cap rest offsets in the toss layer only. Plan bilateral arm movements at 60 Hz, verify release, contact-free flight and support on the opposite hand at 480 Hz. Save only resets, targets and run metadata.",
+      "restore": "Restore scenes/coin_roll.usda, models/revotron_physics.usdc, models/coin_*_physics.usdc and policies/coin_physx/ from RevoBench-open commit 6eed79ece647946ee726ed46d622e80eeffbe495 (v17) or the 0.18.0 wheel. Run python tools/asset_sources.py check --usd from source and python tests/run_coin_skills.py in the Isaac Sim environment."
+    },
     {
       "id": "fasten_screw_physics_v1",
       "acquisition": "Prepared RevoBench procedural USD objects. Reuse /Table from models/insert_pen_physics.usdc.",
@@ -15,7 +516,7 @@
       },
       "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
       "processing": "Remove display geometry. Keep the switch and spindle articulation, stand and two-axis screw. Convert angular damping to USD units. Couple axial travel to measured screw rotation at a 6 mm pitch.",
-      "restore": "Restore scenes/fasten_screw.usda and models/fasten_screw_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/fasten_screw.usda and models/fasten_screw_physics.usdc together from the v16 selection in this checkout or wheel."
     },
     {
       "id": "fold_glasses_physics_v1",
@@ -27,7 +528,7 @@
       },
       "license": "DexVerse CC BY 4.0. Underlying object terms still apply. See dexverse and NOTICE.",
       "processing": "Match the 1.2 scale of the visual layer and initialize the two passive hinge angles in both layers. Keep the free frame and update the frame and temples separately.",
-      "restore": "Restore scenes/fold_glasses.usda and models/fold_glasses_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/fold_glasses.usda and models/fold_glasses_physics.usdc together from the v16 selection in this checkout or wheel."
     },
     {
       "id": "folder_store_pen_physics_v1",
@@ -41,7 +542,7 @@
       },
       "license": "DexVerse CC BY 4.0. Underlying object terms still apply. See dexverse and NOTICE.",
       "processing": "Keep the 1.2 scale, fixed base and passive cover hinge. Reuse the free pen from the insert_pen physics layer.",
-      "restore": "Restore scenes/folder_store_pen.usda and models/folder_store_pen_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/folder_store_pen.usda and models/folder_store_pen_physics.usdc together from the v16 selection in this checkout or wheel."
     },
     {
       "id": "real2sim_desk_tidy_physics_v1",
@@ -64,7 +565,7 @@
       },
       "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
       "processing": "Combine desk fixtures with two paper balls, a phone, a lamp and headphones. Keep the original collision geometry and body parameters, report headphone contacts with the stand and hand, and omit display-only meshes.",
-      "restore": "Restore scenes/real2sim_desk_tidy.usda and models/real2sim_desk_tidy_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/real2sim_desk_tidy.usda and models/real2sim_desk_tidy_physics.usdc together from the v16 selection in this checkout or wheel."
     },
     {
       "id": "solve_burr_puzzle_physics_v1",
@@ -82,7 +583,7 @@
       },
       "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
       "processing": "Keep the workbench and six separate notched rigid bars. Remove render geometry and textures from the physics layer and use measured orientations for display.",
-      "restore": "Restore scenes/solve_burr_puzzle.usda and models/solve_burr_puzzle_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/solve_burr_puzzle.usda and models/solve_burr_puzzle_physics.usdc together from the v16 selection in this checkout or wheel."
     },
     {
       "id": "sop_lab_pipetting_physics_v1",
@@ -99,7 +600,7 @@
       },
       "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
       "processing": "Retain the empty handheld prop, spring-loaded button and bench fixtures with their collision bodies. Display button travel in the moving handle frame. Only mechanical interactions are simulated.",
-      "restore": "Restore scenes/sop_lab_pipetting.usda and models/sop_lab_pipetting_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/sop_lab_pipetting.usda and models/sop_lab_pipetting_physics.usdc together from the v16 selection in this checkout or wheel."
     },
     {
       "id": "swap_dslr_lens_physics_v1",
@@ -114,7 +615,7 @@
       },
       "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
       "processing": "Reuse the v2 collision layers of the mat, body and two lenses. Keep independent rigid bodies and the bayonet geometry. Omit visual meshes and textures from the physics layer.",
-      "restore": "Restore scenes/swap_dslr_lens.usda and models/swap_dslr_lens_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/swap_dslr_lens.usda and models/swap_dslr_lens_physics.usdc together from the v16 selection in this checkout or wheel."
     },
     {
       "id": "wooden_labyrinth_physics_v1",
@@ -127,7 +628,23 @@
       },
       "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
       "processing": "Use the original board, rails and free steel marble. Strip visual-only primitives and bind each visible object to its own rigid pose.",
-      "restore": "Restore scenes/wooden_labyrinth.usda and models/wooden_labyrinth_physics.usdc together from the v17 selection in this checkout or wheel."
+      "restore": "Restore scenes/wooden_labyrinth.usda and models/wooden_labyrinth_physics.usdc together from the v16 selection in this checkout or wheel."
+    },
+    {
+      "id": "coin_roll_v2",
+      "acquisition": "RevoBench MT hand workbenches and joint targets from coin_G1V1T1_20261219_02. The demonstration is Xiaomi robot footage, analyzed for roll order and turnover events.",
+      "upstream": "BrainCoTech/brainco-description, RevoBench robot_support_20261104_manifest.json, coin_roll_v1 seed and https://www.xiaohongshu.com/explore/6ae15bde0000000028028ef4 (reference only).",
+      "revision": {
+        "revo3_left_mt.urdf": "c4ed7ab4d1d22fb7ebb034c64bdd5618a2f74d779cd0e0c9625c501f422c97f1",
+        "revo3_right_mt.urdf": "cac625fb8eb1263ccc5ff6a3f06ce6b643d186d9a6fa57fba5d503e1ec3360c2",
+        "mujoco": "3.17.0",
+        "actor_condition": "G1V1T1",
+        "reference_sha256": "0443269cb7090138f0fd107f0499d5f4eec8d0d578c4600987741d667cd295f2",
+        "seed_sha256": "5af8dc793503dc3c34d55b04a643b1fe6ba37afc49588f60df8b6cb988948e11"
+      },
+      "license": "Project-authored joint targets and coin under Apache-2.0. The original MT robot CAD terms apply to the compiled meshes. No reference footage is distributed.",
+      "processing": "Compile each fixed-wrist MT hand with its own collision meshes, 80/8 gains and a free 10 g coin. Strip hand display geometry, save MuJoCo MJB and compress with xz. Optimize 60 Hz absolute joint targets with CMA-ES and simulated coin pose and contact force feedback. Verify four separate starts at 480 Hz for Linux x86-64 and macOS arm64. Store only resets, joint names, commands and run metadata.",
+      "restore": "For the historical v16 selection use RevoBench-open commit 08ace0d591b8676ea126fce5cd583029ff599392 and its pinned dependencies. Restore scenes/coin_roll.usda and policies/coin_roll_v2/ together from that checkout or the 0.17.0 wheel. Install the pinned MuJoCo and run python tools/asset_sources.py check followed by python -m unittest discover -s tests -p \"test_coin_roll*.py\" with the project and OpenUSD installed."
     },
     {
       "id": "jenga_physics_v1",
@@ -140,7 +657,7 @@
       },
       "license": "Project-authored geometry under the project license.",
       "processing": "Retain 21 independent convex bodies, original masses, centres of mass and inertia. Omit decorative grain from collision geometry. Use the 20.4 mm, 85 g loose variant at b_3_1 and the 21 mm, 100 g variants elsewhere. Match display rotations with quaternions.",
-      "restore": "Restore scenes/pull_jenga_block.usda and models/pull_jenga_block_physics.usdc from the v17 selection."
+      "restore": "Restore scenes/pull_jenga_block.usda and models/pull_jenga_block_physics.usdc from the v14 selection."
     },
     {
       "id": "insertion_physics_v1",
@@ -154,7 +671,7 @@
       },
       "license": "DexVerse CC BY 4.0 for the peg and socket. No separate redistribution grant identified for the prepared pipette and vessel.",
       "processing": "Rebuild the peg and socket colliders from the prepared dimensions. Retain collision geometry for the pipette and vessel, with cradle supports matching the scene. Use free tools, fixed fixtures and quaternion display rotations.",
-      "restore": "Restore both scenes and matching models/insert_*_physics.usdc from the v17 selection."
+      "restore": "Restore both scenes and matching models/insert_*_physics.usdc from the v14 selection."
     },
     {
       "id": "dexverse_contact_v1",
@@ -173,7 +690,21 @@
       },
       "license": "DexVerse CC BY 4.0. Underlying PartNet-Mobility 100431 and YCB terms apply. See NOTICE and docs/ASSET_CATALOG.md.",
       "processing": "Reference the packaged hammer, keep the nail passive in the fixed board and repair the displayed board extent. Flatten bucket collisions at 0.225 scale with a free base and a passive handle hinge. Keep the convex collision shapes of the free cup and stand, disable cup sleep for contact sampling, and remove visual meshes from the collision layer. Reference the packaged YCB 035 drill at 1.3 scale and its fixed board.",
-      "restore": "Restore cup_hang, hammer, lift_bucket and power_drill scene and physics pairs from the v17 selection. Keep relative references under revobench/."
+      "restore": "Restore cup_hang, hammer, lift_bucket and power_drill scene and physics pairs from the v14 selection. Keep relative references under revobench/."
+    },
+    {
+      "id": "coin_roll_v1",
+      "acquisition": "Project-authored scene and original Revo 3 MT coin-roll simulation. The reference video was used for motion analysis only.",
+      "upstream": "RevoBench coin_roll, run coin_G1V1T1_20261219_01. Reference https://www.xiaohongshu.com/explore/6ae15bde0000000028028ef4 (not bundled).",
+      "revision": {
+        "mujoco": "3.17.0",
+        "actor_condition": "G1V1T1",
+        "targets_sha256": "5af8dc793503dc3c34d55b04a643b1fe6ba37afc49588f60df8b6cb988948e11",
+        "reference_sha256": "0443269cb7090138f0fd107f0499d5f4eec8d0d578c4600987741d667cd295f2"
+      },
+      "license": "Project-authored scene and simulation motion under Apache-2.0. Original robot terms apply. No rights to the video are granted.",
+      "processing": "Export named link and free coin poses from a verified 480 Hz simulation at 60 Hz. Split at sample 146, map to the selected MT hand, and reflect both coordinate bases for left-hand playback. No runtime video or policy download.",
+      "restore": "The scene is still active. Restore the archived display-only roll.npz from commit 552a2f4 or the 0.15.1 wheel and check it against v13.json."
     },
     {
       "id": "self_collision",
@@ -471,6 +1002,37 @@
       "license": "ManiTwin-100K data card: CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/.",
       "processing": "Convert the USDZ to a display mesh with local textures and a separate collision model.",
       "restore": "Prepared files are bundled. Original: https://huggingface.co/datasets/ManiTwin/ManiTwin-100K/resolve/525bc931c201988806a17fe3b5f96646a00de6ff/ManiTwin-100K/cereal_bowl/000/base_rescaled.usdz"
+    },
+    {
+      "id": "assembly_grasps_v1",
+      "acquisition": "Project-authored grasp seeds, finger spline knots and PGPE residuals for the assembly fixture.",
+      "upstream": "RevoBench assembly_bench tripod.json, finger_start.npz (kinematic basis only), finger_policy.json and transfer_policy.json. The G1V1T1 gesture design referenced human demonstrations. No demonstration media or saved world states are bundled.",
+      "revision": {
+        "source_commit": "7c6f234f90853ad71350d752e888d114b2fe3f3d",
+        "files": {
+          "policies/assembly_bench/parameters.json": "b39e4d5134d9ba34d5b339883cf57ce678a1f6dc9e77e70b1f58fa8352a518e4"
+        }
+      },
+      "license": "Apache-2.0 for the project-authored parameters. No rights in the source demonstrations are conveyed.",
+      "processing": "Re-solve the wrist targets on the viewer arm chain and fit bounded finger angles to the opposing fingertip contacts at the three grasps and five roll knots. Reorder both hands to thumb, index, middle, ring, little. Retain one wrist transform for all five knots.",
+      "restore": "Recover policies/assembly_bench/parameters.json from the matching source revision or wheel. Verify the file digest against configs/assets/v28.json before use."
+    },
+    {
+      "id": "assembly_grasps_v2",
+      "acquisition": "Project-authored PhysX calibration of the three assembly gestures. The G1V1T1 design uses the same human motion references as assembly_grasps_v1. No media included.",
+      "upstream": "RevoBench-open assembly_grasps_v1 and RevoTron MT on scene assembly_bench_v1. Source actions and human references from RevoBench configs/assets/assembly_human_refs_v1.json.",
+      "revision": {
+        "version": 2,
+        "source_commit": "a7c1b32a7cc950ced914cd9e9bd0a5742757d32f",
+        "source_sha256": "b39e4d5134d9ba34d5b339883cf57ce678a1f6dc9e77e70b1f58fa8352a518e4",
+        "actor_condition": "G1V1T1",
+        "files": {
+          "policies/assembly_bench/parameters_v2.json": "0e51f07d9d09929fd3ccdd270e7c0c8ecc909b81fe7e7e779a1eef7cc916954d"
+        }
+      },
+      "license": "Apache-2.0 for the project-authored parameters. No rights in the source demonstrations are conveyed.",
+      "processing": "Solve a shared wrist pose and five thumb/index configurations around opposing hex faces under the public joint limits. Fit radial pad displacements and calibrate independent MT preload feedback with Isaac Sim 5.1. Adjust ring and little finger clearance for the 40-tooth gear. Keep the gear and plug carry residuals.",
+      "restore": "Restore the v2 parameter file from the v32 source selection or matching wheel and verify with python tools/asset_sources.py check. The original v1 file remains available for previous controllers."
     }
   ]
 }

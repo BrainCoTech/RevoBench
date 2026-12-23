@@ -1,12 +1,94 @@
 # 场景、策略与许可
 
-[v17 清单](../configs/assets/v17.json) 固定了全部 239 个随包文件，含 32 个场景、114 个模型、83 张纹理、3 个策略文件和 7 份上游声明。保留 [v12 清单](../configs/assets/v12.json)供旧版本校验。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+[v32 清单](../configs/assets/v32.json) 固定了全部 313 个随包文件，含 50 个场景、148 个模型、89 张纹理、6 个其他策略文件、12 个硬币指令文件和 8 份上游声明。保留 [v31 清单](../configs/assets/v31.json) 和[更早版本](../configs/assets/)供旧版本校验。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+
+## 桌面整理与收纳
+
+六个场景按物品分开，每个场景有独立的显示层和物理层。各场景的动作顺序见[技能表](../README.zh-CN.md#让机器人操作物体)。
+
+- [工作桌](../src/revobench/scenes/desk_organization.usda)复用 Real2Sim 桌面，在灯泡上加发光材质和光源。左手食指压下弹簧开关超过 4 毫米并产生接触力时关灯，松手后按键回弹。
+- [书架](../src/revobench/scenes/desk_books.usda)沿用 Open Book 的被动书脊和低书架，增加两本带插图的独立精装书。[文具](../src/revobench/scenes/desk_pens.usda)沿用记号笔和中空笔帽，增加三支笔和分色收纳架。
+- [抽屉](../src/revobench/scenes/desk_drawer.usda)复用 Real2Sim 的纸团和垃圾桶。抽屉沿被动滑轨移动 180 毫米，橡皮和订书机分别占用一个隔间。订书机作为单个刚体参与收纳。
+- [眼镜](../src/revobench/scenes/desk_glasses.usda)保留原有两侧铰链，浅盒入口有 5° 斜面。[茶具](../src/revobench/scenes/desk_cup.usda)增加茶勺、可取下的杯盖和分格托盘。眼镜、杯子和杯架沿用 DexVerse 的资产与许可，见 [NOTICE](../NOTICE)。
+
+保留相对路径，从 v31 源码或 0.33.0 wheel 恢复全部依赖。若需复现清单中的二进制文件，请在 Ubuntu x86_64 使用 usd-core 24.5 和 NumPy 1.26.0，保留已有的 Open Book 等基础模型。
+
+```bash
+for task in organization books pens drawer glasses cup; do
+    python "tools/build_desk_${task}.py"
+done
+python tools/asset_sources.py check --usd
+```
+
+## 桌面冰箱取饮料
+
+[桌面冰箱](../src/revobench/scenes/fridge_drinks.usda)和两瓶饮料由项目自制，复用已有的机器人、摄影棚和桌面。箱体固定，带把手的门绕被动铰链转动。两瓶饮料各重 245 克，是独立的密封刚体。瓶身图案由网格颜色绘制，温度显示为装饰。可从 v30 源码或 wheel 恢复，或用 usd-core 24.5 和 NumPy 1.26.0 运行 `python tools/build_fridge_drinks.py` 重建模型，再用 `python tools/asset_sources.py check --usd` 校验。
+
+## 制作汉堡与取书
+
+[制作汉堡](../src/revobench/scenes/make_burger.usda)使用六个独立的食材刚体和七只浅盘。食材的显示网格保留了芝麻、菜叶褶皱和烤痕，碰撞计算使用平底凸包。[取书](../src/revobench/scenes/open_book.usda)使用斜放的桌面书架和一本精装书。书脊是被动铰链，书的上下两半可摊平。封面和内页插图由几何图形绘制。
+
+两个场景都由项目自制，随 v29 源码和 wheel 分发，复用已有的机器人、摄影棚和桌面。使用 usd-core 24.5 和 NumPy 1.26.0 分别运行 `python tools/build_make_burger.py` 和 `python tools/build_open_book.py` 可重建显示与物理模型。用 `python tools/asset_sources.py check --usd` 校验文件和引用。
+
+## 三工位装配
+
+[装配板](../src/revobench/scenes/assembly_bench.usda)使用 RevoBench 自制的 `scene.assembly.v1` 几何，工位类型参考 [Applied Intuition 的研究文章](https://www.appliedintuition.com/research-blog/primitive-simulation-models-for-contact-rich-rl)。原始几何和工位布局由[来源清单](../configs/assets/source_catalog.json)中的 `assembly_bench_v1` 固定。装配板固定在桌面，螺母、60 齿、40 齿、20 齿齿轮和插头分别为 72、160、85、28 和 42 克的自由刚体。PhysX 层沿用 668 个碰撞形状，包括 4 毫米导程的内外螺纹。接触偏移量为 0.1 毫米，静止偏移量为零，静摩擦和动摩擦系数均取原场景的滑动摩擦系数 1.0。
+
+装配技能使用 [v2 参数](../src/revobench/policies/assembly_bench/parameters_v2.json)。五个搓转控制点共用一个腕姿，按六角螺母相对两面与指腹法向拟合。拇指和食指分别依据 MT 实测值微调闭合量。齿轮抓取时为无名指和小指留出桌面间隙。[原版参数](../src/revobench/policies/assembly_bench/parameters.json) 随旧版本保留。文件只含动作参数，不含示范视频和已保存的物理状态。
+
+从 v28 源码或对应 wheel 恢复 `scenes/assembly_bench.usda`、`models/assembly_bench.usdc` 和 `models/assembly_bench_physics.usdc`，同时保留随包的机器人、摄影棚与桌面。若已准备原始 RevoBench 工件及 `configs/assets/assembly_v1_manifest.json`，可在安装 usd-core 24.5 后执行 `python tools/build_assembly_bench.py REVOBENCH_SOURCE` 重建两份模型，再执行 `python tools/asset_sources.py check --usd`。
+
+## 双手装水果与开冰箱门
+
+[双手装水果](../src/revobench/scenes/fruit_basket.usda)复用空间场景 v5 中 Kuutti Siitonen 的 [Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01)（CC0）。保留藤篮的原始网格和漫反射贴图，为 350 克的篮子加入底板和四片斜壁。苹果、柠檬、青柠、橘子和梨取自 [NVIDIA SimReady 固定版本](https://huggingface.co/datasets/nvidia/simready-assets/tree/9eadae061bf3f6fcee629b3286d5593c05415b42)，按 [CC BY 4.0](../src/revobench/notices/SimReady.LICENSE) 使用。保留原尺寸，调整网格原点和梨的朝向，缩小贴图并转为 JPEG，按各自网格构建凸包碰撞体。
+
+[开冰箱门](../src/revobench/scenes/open_fridge.usda)使用 [3D Assets 的落地双门冰箱](https://3dassets.dev/assets/home-appliances-and-utility-fridge-freezer-open-door-28760d2f)（CC0，[14039 v1 原始 GLB](https://cdn.3dassets.dev/assets/14039/v1/model.glb)）。转换时将预先打开的上门转回关闭位置，镜像为右铰链，去掉挡住内腔的外壳前面，重装显示屏并添加内衬与固定陈列物。上门含把手和门架，合计 7.6 千克，铰链带阻尼，限位 0° 至 106°。柜体和冷冻门固定。场景中移除了桌面及其碰撞体。
+
+从 v26 对应源码或 0.29.0 wheel 恢复两个场景的 `scenes/`、`models/`、`textures/` 和 `notices/` 文件，保留目录结构。重建模型使用 usd-core 24.5、NumPy 1.26.4、SciPy 1.15.3、Pillow 11.3.0。[来源清单](../configs/assets/source_catalog.json)列出下载地址、文件名和 SHA-256。将 NVIDIA 文件按原目录放在 `INPUT` 下，藤篮 USD 与纹理分别放入 `INPUT/wicker_basket_01/` 和其 `textures/` 子目录。再运行以下命令。
+
+```bash
+python tools/build_fruit_basket.py INPUT
+python tools/build_open_fridge.py INPUT/model.glb
+python tools/asset_sources.py check --usd
+```
+
+## 盖笔帽并收纳
+
+[盖笔帽并收纳](../src/revobench/scenes/marker_capping.usda)沿用 RevoTron、工作台及 Insert Pen 的双指捏取姿势。双手盖笔帽的动作参考 [DexTutor 的实机演示](https://dextutor.github.io/#real)，之后加入将笔收入笔筒的步骤。22 克记号笔、6 克中空笔盖和 248 克笔筒均为项目自制的自由刚体，按 Apache-2.0 提供。盖腔与筒壁用分段凸包保留开口。演示视频和第三方模型未打包。
+
+从 v25 对应源码或 0.28.0 wheel 恢复 `scenes/marker_capping.usda`、`models/marker_capping.usdc` 和 `models/marker_capping_physics.usdc`。保留配套工作台和相对路径。用 usd-core 24.5 运行[构建脚本](../tools/build_marker_capping.py)可重建两个模型。运行 `python tools/asset_sources.py check --usd` 校验。
+
+## 夹面包
+
+[夹面包场景](../src/revobench/scenes/bakery_tongs.usda)复用现有 RevoTron、工作台和移液器的右手起始姿态。项目自制面包夹、夹架、木板、取餐托盘和两条 38 克刚体面包，适用 Apache-2.0。两条夹臂各重 57 克，尾部用一个带扭簧的转动关节连接。手指直接捏合夹臂。面包碰撞体采用凸包，割纹和芝麻仅用于显示。
+
+从 v23 对应源码或 0.25.0 wheel 恢复 `scenes/bakery_tongs.usda`、`models/bakery_tongs.usdc` 和 `models/bakery_tongs_physics.usdc`，保留配套工作台和相对路径。使用 usd-core 24.5 运行[构建脚本](../tools/build_bakery_tongs.py)可重建两个模型。运行 `python tools/asset_sources.py check --usd` 校验。
+
+## 夹馒头称重
+
+[夹馒头称重场景](../src/revobench/scenes/bun_weighing.usda)复用 RevoTron、工作台、移液器的右手握姿与称重读数模块。项目自制平板秤、托盘、四个刚体馒头、支架和带回弹铰链的手持夹，适用 Apache-2.0。夹子的两条夹臂各有一个转动关节，拇指推杆的直线行程为 10 毫米。秤面由刚度 120 N/m 的弹簧支撑。
+
+从 v21 对应源码或 0.22.0 wheel 配套恢复 `scenes/bun_weighing.usda`、`models/bun_weighing.usdc` 和 `models/bun_weighing_physics.usdc`。使用 usd-core 24.5 运行[构建脚本](../tools/build_bun_weighing.py)可以重新生成两个模型。运行 `python tools/asset_sources.py check --usd` 校验文件和引用。[执行与判定](../README.zh-CN.md#夹馒头称重)
+
+## 双手沙包抛接
+
+[沙包场景](../src/revobench/scenes/beanbag_toss.usda)和共用的 [DAgger 学生](../src/revobench/policies/beanbag_toss/student.npz)由 RevoBench 制作，适用 Apache-2.0。MuJoCo 3.17.0 模型包含 80 克、半径 36 毫米的自由刚体沙包，使用 [brainco-description 的 d93f418 版本](https://github.com/BrainCoTech/brainco-description/tree/d93f418a5d915bd4a976cfc7c42b6ec2424ae023)的 189 个碰撞网格。原有 CAD 和标定条款继续适用。训练教师可用物体几何信息。学生使用头部 RGB 与双手各六个法向载荷，保留自身输出历史。RevoSim 触觉供界面查看。
+
+v27 从 0.21.0 的提交 `2985d07` 恢复原始 `student.npz` 和输入编码，权重与 [v20](../configs/assets/v20.json) 的哈希一致。场景与动力学保持不变。前一版使用 MT 压力输入的学生可从 v26 和对应的 0.29.0 运行代码恢复。
+
+从 v27 对应源码或 0.30.0 wheel 恢复 `scenes/beanbag_toss.usda`、`models/beanbag_toss.mjb.xz` 和 `policies/beanbag_toss/student.npz`，保留包内路径和对应运行代码。运行 `python tools/asset_sources.py check --usd` 验证文件和引用。
+
+## 精准称重
+
+[精准称重场景](../src/revobench/scenes/precision_weighing.usda)复用工作台和原有 RevoTron，新增两把弹簧复位量勺、117 颗独立的 1 克刚体珠和弹簧秤盘。量勺由手指接触驱动。秤按去皮后的弹簧位移计算净重，刚度为 120 N/m。任务灵感来自 [DexTutor 定量称重](https://dextutor.github.io/#tasks)，装置和控制器由本项目独立制作。
+
+从 v19 对应源码或 0.20.0 wheel 配套恢复 `scenes/precision_weighing.usda`、`models/precision_weighing.usdc` 和 `models/precision_weighing_physics.usdc`。模型生成过程见[构建脚本](../tools/build_precision_weighing.py)。运行 `python tools/asset_sources.py check --usd` 校验文件和引用。[执行与判定](../README.zh-CN.md#精准称重)
 
 ## 物理交互
 
-v17 为 `fasten_screw`、`fold_glasses`、`folder_store_pen`、`real2sim_desk_tidy`、`solve_burr_puzzle`、`sop_lab_pipetting`、`swap_dslr_lens` 和 `wooden_labyrinth` 增加独立的物理模型。眼镜和文件夹取自 DexVerse，保留被动铰链。桌面物件、锁条、镜头和钢珠按刚体接触运动。空载工具保留弹簧按钮，电动螺丝刀由拇指触发，螺丝沿轴的位移根据实测转角和 6 毫米螺距计算。
+v16 为 `fasten_screw`、`fold_glasses`、`folder_store_pen`、`real2sim_desk_tidy`、`solve_burr_puzzle`、`sop_lab_pipetting`、`swap_dslr_lens` 和 `wooden_labyrinth` 增加独立的物理模型。眼镜和文件夹取自 DexVerse，保留被动铰链。桌面物件、锁条、镜头和钢珠按刚体接触运动。空载工具保留弹簧按钮，电动螺丝刀由拇指触发，螺丝沿轴的位移根据实测转角和 6 毫米螺距计算。
 
-本次更新也为 `cup_hang`、`hammer`、`insert_peg`、`insert_pipette`、`lift_bucket`、`power_drill` 和 `pull_jenga_block` 增加碰撞与关节模型。请配套恢复同一版本的 `scenes/<任务>.usda` 和 `models/<任务>_physics.usdc`。这七个场景使用包内几何和控制器实时仿真，无需下载轨迹。移液管和玻璃容器已固定到加工文件的 SHA-256，更早的来源及再分发许可仍待确认。
+v14 为 `cup_hang`、`hammer`、`insert_peg`、`insert_pipette`、`lift_bucket`、`power_drill` 和 `pull_jenga_block` 增加碰撞与关节模型。请配套恢复同一版本的 `scenes/<任务>.usda` 和 `models/<任务>_physics.usdc`。这七个场景使用包内几何和控制器实时仿真，无需下载轨迹。移液管和玻璃容器已固定到加工文件的 SHA-256，更早的来源及再分发许可仍待确认。
 
 在已安装本版本的 Ubuntu Isaac Sim 环境中运行 `python tests/run_skills.py`，可依次执行上面两批场景的所有动作，检查关节目标范围、显示层更新和各步骤的物理结果。
 
@@ -28,6 +110,19 @@ python3.11 -m venv /tmp/revobench-usd-check
 /tmp/revobench-usd-check/bin/python -m pip install usd-core==24.5
 /tmp/revobench-usd-check/bin/python tools/asset_sources.py check --usd
 ```
+
+## 指背翻币与双手抛接
+
+[硬币场景](../src/revobench/scenes/coin_roll.usda) 复用工作台的双臂、MT 手和三路相机。硬币直径 32 mm、厚 2.4 mm、质量 10 g，触觉目标为 `coin`。金蓝两面和币边共用一张闭合显示网格。
+
+翻币和抛接共用[同一物理层](../src/revobench/models/coin_roll_physics.usdc)。它引用原有 RevoTron 模型，加入 48 边凸包硬币。为防止薄币沉入表面，该层将 MCP、PIP 碰撞体的负静止偏移设为零。机器人几何、关节增益和其他场景保持原样。
+
+[四个起步文件](../src/revobench/policies/coin_physx)含初始关节角和硬币初始位姿。[八个续接文件](../src/revobench/policies/coin_chain)仅含每秒 60 帧的绝对关节目标角（弧度）、实验组和运行编号。文件名末尾的两个方向始终表示起手和第一次翻币方向。指令按机器人左手、右手排列，每侧依次为 7 个臂关节和 21 个手关节，顺序见 [joint_names](../src/revobench/physics.py)。
+
+- `coin_physx_roll_20261219_01` 和 `coin_chain_roll_20261219_01`（G1V1T1）分别提供四种起步和两种接币后的翻币轨迹。参考小米机器人视频中的换指顺序和翻面时机。四指依次或逆序承托，硬币翻面三次，最后一指独立承托至少 0.25 秒。
+- `coin_chain_toss_20261219_01`（G1V0T1）提供四种首次抛接和两种回抛，均未使用示范。硬币从食指或小指背起抛，连续无接触飞行至少 0.20 秒，对侧手指接稳至少 0.25 秒。两组均使用几何先验和仿真法向接触力，后者与 MT 的 451 路压力读数含义不同。
+
+从 0.19.0 源码或 wheel 配套恢复上述场景、机器人、物理层和十二份指令。Isaac Sim 5.1.0 的 PhysX 以 480 Hz 连续求解，换段时只切换关节指令。固定起点指令对引擎和平台敏感。在安装了本版本的 Ubuntu Isaac Sim 环境中运行 `python tests/run_coin_skills.py`，检查四条路线、两个往返、衔接处状态和失去支撑时的自由落体。独立抛接版本可从提交 `6eed79e` 按 v17 清单恢复，旧版固定腕模型及指令可从提交 `08ace0d` 按 v16 清单恢复。
 
 ## 随包推理权重
 

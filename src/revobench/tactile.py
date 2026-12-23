@@ -62,18 +62,25 @@ def marker_view(side, finger, rectangles):
 
 def fingertips():
     images, peak, idle = {}, {}, set()
-    key = ("left", "index")
+    pinned = None
+    follow = False
     rectangles = json.loads(
         (sensor_paths("right")["vtac"] / "camera_ray_rectangles_320x240.json").read_text()
     )["rectangles"]
 
     def caption():
+        key = pinned or ("left", "index")
+        if follow and pinned is None and peak:
+            key = max(peak, key=peak.get)
+            if not peak[key]:
+                selected.text = "No fingertip contact   /   0.000 mm"
+                return
         name = " ".join(key).title()
         selected.text = f"{name}   /   {peak.get(key, 0) * 1000:.3f} mm"
 
     def focus(side, finger, *_):
-        nonlocal key
-        key = side, finger
+        nonlocal pinned
+        pinned = None if follow and pinned == (side, finger) else (side, finger)
         caption()
 
     with ui.HStack(height=18):
@@ -115,7 +122,9 @@ def fingertips():
         ui.Label("4 mm", width=42, alignment=CENTER)
     caption()
 
-    def update(readings):
+    def update(readings, *, follow_contact=False):
+        nonlocal follow
+        follow = follow_contact
         for side, (depths, markers, _) in readings.items():
             for finger, depth, marker in zip(FINGERS, depths, markers):
                 key = side, finger
@@ -316,16 +325,21 @@ class Touch:
         if index != self.combo.model.get_item_value_model().as_int:
             self.build_menu(index)
 
-    def update(self):
+    def bind(self, *, reset=False):
+        """Share the selected RevoSim target with a skill even when this tab is hidden."""
         if self.sensor is None:
             self.sensor = Contact(self.stage)
             with self.pressure_frame, ui.VStack(spacing=4):
                 self.show_pressure = pressure_panel(self.sensor.hands)
         target = list(self.targets.values())[self.combo.model.get_item_value_model().as_int]
-        cache = UsdGeom.XformCache()
-        if target != self.bound:
+        if reset or target != self.bound:
             self.sensor.bind(target)
             self.bound, self.last = target, {}
+        return self.sensor
+
+    def update(self):
+        self.bind()
+        cache = UsdGeom.XformCache()
         # Moving one hand leaves the other hand's samples and marker history intact.
         changed = []
         for side, hand in self.sensor.hands.items():
@@ -337,5 +351,5 @@ class Touch:
                 changed.append(side)
         if changed:
             readings = self.sensor.read(cache, changed)
-            self.show_tips(readings)
+            self.show_tips(readings, follow_contact="beanbag" in self.targets)
             self.show_pressure(readings)

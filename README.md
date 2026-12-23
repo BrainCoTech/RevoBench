@@ -2,13 +2,18 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [25 task videos at 1.5×](docs/TASK_VIDEOS.md) · [Release roadmap](#release-roadmap)
+[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-50%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![Website](https://img.shields.io/badge/Project-Website-2EA44F?style=for-the-badge)](https://braincotech.github.io/revobench-web/)
+[![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
+
+[Tasks & Skills Catalog (50 scenes)](docs/TASKS.md) · [25 task videos at 1.5×](docs/TASK_VIDEOS.md) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 
 **RevoBench is a benchmark for tactile dexterity and bimanual manipulation in embodied AI.** During a delicate grasp, a robot’s fingers often block the camera’s view of the contact points. RevoBench explores how robots can combine vision and touch to coordinate both hands and adjust their grip as they move.
 
 This repository contains an interactive viewer built on Isaac Sim. Run `revobench visualize` on Ubuntu to control RevoTron’s arms and fingers with your mouse or run a built-in skill. Watch the motion from the head and wrist cameras, then switch to the tactile panel to see where the fingertips make contact and how pressure shifts across the fingers and palms.
 
-We’re adding new scenes and skills. Browse the [task catalog](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
+Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 50 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
 
 [![RevoTron holding a cube in its right hand, with fingertip and palm readings on the right and motion controls below](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
@@ -30,15 +35,14 @@ revobench visualize
 
 The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-The viewer opens `install_dimm_power_on` by default. Every bundled scene has interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly.
+The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **50 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 50 task IDs & screenshots](docs/TASKS.md)):
 
 ```bash
 revobench visualize --list
 revobench visualize --task cube_reorient
-revobench visualize --task pen_spin
+revobench visualize --task assembly_bench
+revobench visualize --task make_burger
 ```
-
-The viewer supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases. Data recording, trajectory datasets and evaluation tools are outside the scope of the viewer.
 
 ## Mouse controls
 
@@ -56,42 +60,64 @@ Scene objects stay fixed during manual control and do not block hand motion. Use
 
 ## Skills
 
-Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. The robot holds its pose between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
+[![Browse all 50 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2050%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
 
-| Scene | Controls | What the robot does |
+Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. Scenes with **Run All** / **Finish All** can chain all remaining steps continuously while preserving physical state between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
+
+Click any task below to jump to its screenshot, launch command, skill controls, and detailed notes in [**docs/TASKS.md**](docs/TASKS.md):
+
+| Scene | Task ID | Controls |
 | --- | --- | --- |
-| Cube · Single Hand | Scramble → Solve | Reorients the cube in the right palm and turns individual layers to solve it while both arms move naturally. |
-| Double Dice Reorient | Left, Right → Turn | Rotates each die to the selected face and checks which face is on top. |
-| Type Text | Text field → Type | Types with both hands. Each keystroke appears on the simulated monitor. |
-| Coffee Handle Turn | Turn Handle → Return Handle | Grips the handle with the right hand, turns it about 30°, then turns it back and releases it. |
-| DJ Turntable | DJ Set | Scratches the record with the left hand and taps four drum pads with the right. |
-| Lift Pot Lid | Lift Lid → Lower Lid | Lifts the lid with the right hand and places it back on the pot. |
-| Install DIMM Power On | Install DIMM → Power On | Seats a memory module with both hands, then presses the power button with the right index finger. The lights and fans turn on. |
-| Lift Carton | Refresh Target, Move Carton | Carries the carton to the target with both hands. Refresh the target to change its position and orientation. |
-| Stack Blocks | Stack Cube → Add Cylinder | Stacks a cube, then places a cylinder on top. |
-| Pull Jenga Block | Probe → Extract → Stack | Tests blocks with the right index finger. The left hand pulls out the loose block and stands it on end on top of the tower. |
-| Hammer | Pick Up Hammer → Drive Nail | Grips the hammer, lines up the head and drives the nail into the block. |
-| Fasten Screw | Pick Up → Fasten → Dock | Lifts the driver, presses the switch to seat the screw, then returns the driver to its stand. |
-| Fold Glasses | Fold Temples → Lift & Place | Folds both temples with the index fingers, lifts the frame and sets it down. |
-| Folder Store Pen | Lift Pen → Open → Store Pen → Close | Holds the pen in the right hand while the left opens the folder, then stores the pen and closes the cover. |
-| Real2Sim Desk Tidy | Clear Paper → Dock Phone → Hang Headphones | Drops two paper balls into the bin, docks the phone and hangs the headphones on their stand. |
-| Solve Burr Puzzle | Brace → Pull Key → Park Key → Lift Post | Braces the frame, extracts the horizontal key and vertical locking post, and parks each in its tray slot. The sequence ends after disassembly. |
-| SOP Lab Pipetting | Pick Up → Press → Dock | Lifts an empty tool, presses and releases its spring-loaded button, then returns it to the stand. No fluid is simulated. |
-| Swap DSLR Lens | Remove 50mm → Mount 85mm | Braces the camera, twists the 50 mm lens free and parks it, then fits and turns the 85 mm lens into place. |
-| Wooden Labyrinth | Lift Board → Guide Marble → Set Down | Tilts the board with both hands to guide the marble to the goal, then lowers the board onto the table. |
-| Power Drill | Pick Up Drill → Align → Put Back | Holds the drill bit above the board, then returns the drill to the table and releases it. |
-| Cup Hang | Hang Cup | Lifts the cup, turns its opening toward the rack and lets go once the rack supports it. |
-| Lift Bucket | Carry Bucket | Raises the hinged handle, carries the bucket and sets it down upright. |
-| Insert Peg | Insert Peg | Picks up the square peg, turns it a quarter turn and slides it into the socket. |
-| Insert Pipette | Insert Pipette | Lifts the pipette from its cradle, turns it upright and holds the tip inside the glass vessel. |
-| Kitchen | Move Potato → Move Meat 1 → Move Meat 2 | Transfers a potato and two pieces of meat from the pan to a bowl. |
-| Lift Kettle Lid | Lift Lid → Lower Lid | Lifts the kettle lid, lowers it, and lets go. |
-| Open Stapler | Open → Close | Opens and closes the stapler. |
-| Carry Dutch Oven | Carry Pot | Grasps both handles and moves the pot forward and to the right. |
-| Rotate Knob | Turn Knob | Turns the knob and lets the spring return it to its starting position. |
-| Plug Charger | Plug In | Aligns the plug with the socket and inserts it with the left hand. |
-| Insert Pen | Insert Pen | Picks up a pen and places it in the pen holder. |
-| Pen Spin | Grasp & Start, Forward, Reverse, Stop | Starts spinning the pen in the right hand, changes direction, and brakes. |
+| [Assembly Bench](docs/TASKS.md#assembly_bench) | `assembly_bench` | Thread Nut, Mesh Gear, Insert Plug |
+| [Bakery Tongs](docs/TASKS.md#bakery_tongs) | `bakery_tongs` | Pick Up Tongs → First Loaf → Second Loaf → Return Tongs |
+| [Beanbag Toss](docs/TASKS.md#beanbag_toss) | `beanbag_toss` | Continuous Toss, Left → Right, Right → Left, Pick Up L / R |
+| [Bun Weighing](docs/TASKS.md#bun_weighing) | `bun_weighing` | Target (g) → Execute, Add One, Remove One |
+| [Carry Dutch Oven](docs/TASKS.md#carry_dutch_oven) | `carry_dutch_oven` | Carry Pot |
+| [Coffee Handle Turn](docs/TASKS.md#coffee_handle_turn) | `coffee_handle_turn` | Turn Handle → Return Handle |
+| [Coin Roll](docs/TASKS.md#coin_roll) | `coin_roll` | Left/Right Hand + Roll Left, Roll Right, Toss to L, Toss to R |
+| [Cube · Single Hand](docs/TASKS.md#cube_reorient) | `cube_reorient` | Scramble → Solve |
+| [Cup Hang](docs/TASKS.md#cup_hang) | `cup_hang` | Hang Cup |
+| [Desk Books](docs/TASKS.md#desk_books) | `desk_books` | Run All · Close Book → Shelve Orbit → Shelve Atlas → Shelve Alpine |
+| [Desk Cup](docs/TASKS.md#desk_cup) | `desk_cup` | Run All · Store Scoop → Remove Lid → Hang Cup |
+| [Desk Drawer](docs/TASKS.md#desk_drawer) | `desk_drawer` | Run All · Clear Paper → Open Drawer → Store Eraser → Store Stapler → Close Drawer |
+| [Desk Glasses](docs/TASKS.md#desk_glasses) | `desk_glasses` | Run All · Fold Temples → Store Glasses |
+| [Desk Organization](docs/TASKS.md#desk_organization) | `desk_organization` | Run All · Paper 1 → Paper 2 → Phone → Headphones → Light Off |
+| [Desk Pens](docs/TASKS.md#desk_pens) | `desk_pens` | Run All · Cap & Store → Blue Pen → Amber Pen → Green Pen |
+| [DJ Turntable](docs/TASKS.md#dj_turntable) | `dj_turntable` | DJ Set |
+| [Double Dice Reorient](docs/TASKS.md#double_dice_reorient) | `double_dice_reorient` | Left, Right → Turn |
+| [Fasten Screw](docs/TASKS.md#fasten_screw) | `fasten_screw` | Pick Up → Fasten → Dock |
+| [Fold Glasses](docs/TASKS.md#fold_glasses) | `fold_glasses` | Fold Temples → Lift & Place |
+| [Folder Store Pen](docs/TASKS.md#folder_store_pen) | `folder_store_pen` | Lift Pen → Open → Store Pen → Close |
+| [Fridge Drinks](docs/TASKS.md#fridge_drinks) | `fridge_drinks` | Open Door → Take Orange → Take Lime → Close Door |
+| [Fruit Basket](docs/TASKS.md#fruit_basket) | `fruit_basket` | Fill Basket |
+| [Hammer](docs/TASKS.md#hammer) | `hammer` | Pick Up Hammer → Drive Nail |
+| [Insert Peg](docs/TASKS.md#insert_peg) | `insert_peg` | Insert Peg |
+| [Insert Pen](docs/TASKS.md#insert_pen) | `insert_pen` | Insert Pen |
+| [Insert Pipette](docs/TASKS.md#insert_pipette) | `insert_pipette` | Insert Pipette |
+| [Install DIMM Power On](docs/TASKS.md#install_dimm_power_on) | `install_dimm_power_on` | Install DIMM → Power On |
+| [Kitchen](docs/TASKS.md#kitchen) | `kitchen` | Move Potato → Move Meat 1 → Move Meat 2 |
+| [Lift Bucket](docs/TASKS.md#lift_bucket) | `lift_bucket` | Carry Bucket |
+| [Lift Carton](docs/TASKS.md#lift_carton) | `lift_carton` | Refresh Target, Move Carton |
+| [Lift Kettle Lid](docs/TASKS.md#lift_kettle_lid) | `lift_kettle_lid` | Lift Lid → Lower Lid |
+| [Lift Pot Lid](docs/TASKS.md#lift_pot_lid) | `lift_pot_lid` | Lift Lid → Lower Lid |
+| [Make Burger](docs/TASKS.md#make_burger) | `make_burger` | Run All · Base → Patty → Cheese → Tomato → Lettuce → Top |
+| [Marker Capping](docs/TASKS.md#marker_capping) | `marker_capping` | Cap & Store |
+| [Open Book](docs/TASKS.md#open_book) | `open_book` | Take Book → Set Down → Open |
+| [Open Fridge](docs/TASKS.md#open_fridge) | `open_fridge` | Open Fridge |
+| [Open Stapler](docs/TASKS.md#open_stapler) | `open_stapler` | Open → Close |
+| [Pen Spin](docs/TASKS.md#pen_spin) | `pen_spin` | Grasp & Start, Forward, Reverse, Stop |
+| [Plug Charger](docs/TASKS.md#plug_charger) | `plug_charger` | Plug In |
+| [Power Drill](docs/TASKS.md#power_drill) | `power_drill` | Pick Up Drill → Align → Put Back |
+| [Precision Weighing](docs/TASKS.md#precision_weighing) | `precision_weighing` | Target (g) → Execute |
+| [Pull Jenga Block](docs/TASKS.md#pull_jenga_block) | `pull_jenga_block` | Probe → Extract → Stack |
+| [Real2Sim Desk Tidy](docs/TASKS.md#real2sim_desk_tidy) | `real2sim_desk_tidy` | Clear Paper → Dock Phone → Hang Headphones |
+| [Rotate Knob](docs/TASKS.md#rotate_knob) | `rotate_knob` | Turn Knob |
+| [Solve Burr Puzzle](docs/TASKS.md#solve_burr_puzzle) | `solve_burr_puzzle` | Brace → Pull Key → Park Key → Lift Post |
+| [SOP Lab Pipetting](docs/TASKS.md#sop_lab_pipetting) | `sop_lab_pipetting` | Pick Up → Press → Dock |
+| [Stack Blocks](docs/TASKS.md#stack_blocks) | `stack_blocks` | Stack Cube → Add Cylinder |
+| [Swap DSLR Lens](docs/TASKS.md#swap_dslr_lens) | `swap_dslr_lens` | Remove 50mm → Mount 85mm |
+| [Type Text](docs/TASKS.md#type_text) | `type_text` | Text field → Type |
+| [Wooden Labyrinth](docs/TASKS.md#wooden_labyrinth) | `wooden_labyrinth` | Lift Board → Guide Marble → Set Down |
 
 ## Cameras and touch
 

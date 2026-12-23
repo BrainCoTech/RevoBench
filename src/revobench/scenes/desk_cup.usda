@@ -1,0 +1,22 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.48, 1.51, 1.77)
+                double3 target = (0.065, 0.485, 1.032)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    subLayers = [@./cup_hang.usda@]
+)
+
+def Xform "World" (
+    prepend references = @../models/desk_cup.usdc@
+)
+{
+}

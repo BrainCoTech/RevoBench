@@ -8,7 +8,7 @@ from omni.physics import tensors
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdUtils
 from scipy.spatial.transform import Rotation
 
-from .contact import ROBOT
+from . import ROBOT
 from .motion import forward, reach
 
 STEP = 1 / 480

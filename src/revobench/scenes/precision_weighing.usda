@@ -1,0 +1,33 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.18, 1.325, 2.095)
+                double3 target = (0, 0.464, 1.039)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = [
+        @../models/studio.usdc@,
+        @../models/precision_weighing.usdc@
+    ]
+)
+{
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9616351819630126, 0.2743315089649085, 0, 0), (-0.2379621030482596, -0.8341467268143293, 0.49756735791025297, 0), (0.1364984041072024, 0.4784782767628815, 0.867425342229641, -0), (0.09300000000000001, 0.8589999999999999, 1.5349999999999995, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

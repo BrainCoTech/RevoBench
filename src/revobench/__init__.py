@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+ROBOT = "/World/Robot/Model"
+
 
 def input_font(directory):
     # Kit builds the glyph atlas at startup, before any scene is selected.

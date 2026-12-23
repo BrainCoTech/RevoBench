@@ -10,6 +10,45 @@ _RAISED = [1.964507, -1.291237, -1.224647, -2.408899, 0.695727, 0.650733, -0.179
 _RELEASE = [1.10, 0.04, 0.05, 0.05, 0.04] + [0, 0.08, 0.08, 0.06] * 4
 
 
+def discard_paper(s, paper, force, grasp_offset):
+    """Grasp a loose ball and carry it to the desk canister."""
+
+    def pos():
+        return paper.get_transforms()[0, :3].astype(float)
+
+    q = s.home.copy()
+    q[1, :7] = [1.743935, -1.074801, -0.941216, -2.003639, 1.143092, 0.529968, -0.359263]
+    q[1, 7:] = [1.15, 0.1, 0.15, 0.15, 0.1] + [
+        v for a in [0.04, 0, -0.03, -0.05] for v in [a, 0.25, 0.35, 0.25]
+    ]
+    offset = pos() + grasp_offset - [0.125, 0.365, 0.8495]
+    q = s.shift(q, [_STILL, offset])
+    yield from s.move(s.shift(q, [_STILL, [0, 0, 0.075]]), 95, "Approach")
+    yield from s.move(q, 45, "Lower")
+    grip = q.copy()
+    grip[1, 7:] = [1.4, 0.8, 0.8, 0.7, 0.55] + [
+        v for a in [0.04, 0, -0.03, -0.05] for v in [a, 1.3, 1.3, 0.88]
+    ]
+    yield from s.move(grip, 34, "Grip")
+    lift = grip.copy()
+    lift[1, :7] = _RAISED
+    lift = s.shift(lift, [_STILL, offset])
+    yield from s.move(lift, 75, "Lift")
+    yield from s.move(lift, 10, "Wait")
+    if pos()[2] < 0.963 or force() < 0.03:
+        raise RuntimeError("Paper slipped")
+    yield from s.translate([_STILL, [0.435, 0.455, 1.0975] - pos()], 117, "Carry")
+    yield from s.move(s.target, 14, "Steady")
+    if pos()[2] < 0.963 or force() < 0.03:
+        raise RuntimeError("Paper slipped")
+    release = s.target.copy()
+    release[1, 7:] = _RELEASE
+    yield from s.move(release, 30, "Release")
+    yield from s.move(release, 20, "Settle")
+    yield from s.move(s.shift(release, [_STILL, [-0.04, 0.05, 0.04]]), 45, "Clear")
+    yield from s.move(s.home, 80, "Return")
+
+
 class DeskTidy:
     actions = ("Clear Paper", "Dock Phone", "Hang Headphones")
     target = "paper_ball_2"
@@ -55,38 +94,10 @@ class DeskTidy:
             return
         for i in range(2):
             self.target = self.names[i]
-            q = s.home.copy()
-            q[1, :7] = [1.743935, -1.074801, -0.941216, -2.003639, 1.143092, 0.529968, -0.359263]
-            q[1, 7:] = [1.15, 0.1, 0.15, 0.15, 0.1] + [
-                v for a in [0.04, 0, -0.03, -0.05] for v in [a, 0.25, 0.35, 0.25]
-            ]
             # Approach the far ball off-centre to leave room for the fingertips.
-            offset = self.pos(i) + [0, i * 0.021, 0] - [0.125, 0.365, 0.8495]
-            q = s.shift(q, [_STILL, offset])
-            yield from s.move(s.shift(q, [_STILL, [0, 0, 0.075]]), 95, "Approach")
-            yield from s.move(q, 45, "Lower")
-            grip = q.copy()
-            grip[1, 7:] = [1.4, 0.8, 0.8, 0.7, 0.55] + [
-                v for a in [0.04, 0, -0.03, -0.05] for v in [a, 1.3, 1.3, 0.88]
-            ]
-            yield from s.move(grip, 34, "Grip")
-            lift = grip.copy()
-            lift[1, :7] = _RAISED
-            lift = s.shift(lift, [_STILL, offset])
-            yield from s.move(lift, 75, "Lift")
-            yield from s.move(lift, 10, "Wait")
-            if self.pos(i)[2] < 0.963 or self.force()[i] < 0.03:
-                raise RuntimeError("Paper slipped")
-            yield from s.translate([_STILL, [0.435, 0.455, 1.0975] - self.pos(i)], 117, "Carry")
-            yield from s.move(s.target, 14, "Steady")
-            if self.pos(i)[2] < 0.963 or self.force()[i] < 0.03:
-                raise RuntimeError("Paper slipped")
-            release = s.target.copy()
-            release[1, 7:] = _RELEASE
-            yield from s.move(release, 30, "Release")
-            yield from s.move(release, 20, "Settle")
-            yield from s.move(s.shift(release, [_STILL, [-0.04, 0.05, 0.04]]), 45, "Clear")
-            yield from s.move(s.home, 80, "Return")
+            yield from discard_paper(
+                s, self.items[i], lambda i=i: self.force()[i], [0, i * 0.021, 0]
+            )
             if not all(self.in_bin(j) for j in range(i + 1)):
                 raise RuntimeError("Missed bin")
 

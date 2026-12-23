@@ -2,9 +2,10 @@
 
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdGeom
+from scipy.interpolate import BSpline
 from scipy.spatial.transform import Rotation
 
-from .contact import ROBOT
+from . import ROBOT
 
 AXES = ("X", "Y", "Z", "Rx", "Ry", "Rz")
 # Local flexion axes in the pinned RevoTron MT model. Right hands mirror X and Z.
@@ -15,6 +16,20 @@ FLEX = {
     "Ring": (0.0191009, 0.9996087, -0.0204333),
     "Little": (0.0571897, 0.9964829, -0.0612461),
 }
+
+
+def joint_spline(start, *waypoints):
+    """Sample one command per tick, rounding corners and resting at the two ends."""
+    durations, goals = zip(*waypoints)
+    times = np.cumsum((0, *durations))
+    q = np.stack((start, *goals))
+    # Triple inner knots give a C2 quintic. Control points stay between joint limits.
+    controls = np.repeat(q[:, None], 3, axis=1)
+    controls[1:-1, 0] += 0.36 * (q[:-2] - q[1:-1])
+    controls[1:-1, 2] += 0.36 * (q[2:] - q[1:-1])
+    knots = np.repeat(np.r_[0, times, times[-1]], 3)
+    path = BSpline(knots, controls.reshape(-1, *q.shape[1:]), 5)
+    return path(np.arange(1, times[-1] + 1))
 
 
 def forward(links, axes, delta):

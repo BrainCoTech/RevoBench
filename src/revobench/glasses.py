@@ -90,7 +90,7 @@ class Glasses:
         ):
             raise RuntimeError("A temple was missed")
 
-    def lift(self, sim):
+    def grip(self, sim):
         # The two ends rest at different heights on the folded temples.
         outside = sim.shift(PINCH, [[-0.036, 0, -0.011], [0.036, 0, -0.004]])
         yield from sim.move(sim.shift(outside, [0, 0, 0.085]), 125, "Approaching")
@@ -99,6 +99,10 @@ class Glasses:
         yield from sim.translate(inward, 68, "Gripping frame")
         if self.forces[0].min() < 0.1:
             raise RuntimeError("Grip missed")
+        return inward
+
+    def lift(self, sim):
+        inward = yield from self.grip(sim)
         yield from sim.translate([0, 0, 0.065], 70, "Lifting")
         for _ in range(28):
             yield sim.step(sim.target, "Holding")

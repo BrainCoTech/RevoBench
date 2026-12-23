@@ -27,7 +27,8 @@ from revosim.tactile.backends.utils import _triangulate_faces, create_primitive_
 from revosim.tactile.backends.warp_sdf_tactile_sensor import mesh_distance_kernel
 from revosim.tactile.tactile_sensor import _Scene
 
-ROBOT = "/World/Robot/Model"
+from . import ROBOT
+
 DEVICE = "cuda:0"
 
 
@@ -301,8 +302,15 @@ class Contact:
             surface = self.surfaces[side] = surfaces[prim]
             self.hands[side].bind(surface.prim, surface.mesh)
 
-    @torch.no_grad()
     def read(self, cache=None, sides=SIDES):
+        return self._read(cache, sides, optical=True)
+
+    def pressure(self, cache=None, sides=SIDES):
+        """Read 451 MT channels per hand without advancing optical marker history."""
+        return self._read(cache, sides, optical=False)
+
+    @torch.no_grad()
+    def _read(self, cache, sides, *, optical):
         cache = cache or UsdGeom.XformCache()
         result = {}
         with wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream())):
@@ -313,16 +321,17 @@ class Contact:
                 hand = self.hands[side]
                 surface = self.surfaces[side]
                 obj = cache.GetLocalToWorldTransform(surface.target).RemoveScaleShear()
+                pressure = hand.pressure.read(cache, obj.GetInverse(), surface.mesh)
+                if not optical:
+                    result[side] = pressure
+                    continue
                 pads = tensor(
                     [
                         pose(offset * cache.GetLocalToWorldTransform(dip))
                         for dip, offset, _ in hand.pads.values()
                     ]
                 )
-                result[side] = (
-                    *hand.optical(pads, tensor(pose(obj))),
-                    hand.pressure.read(cache, obj.GetInverse(), surface.mesh),
-                )
+                result[side] = (*hand.optical(pads, tensor(pose(obj))), pressure)
                 if surface.pieces and hand.env.common_step_counter == 1:
                     samples = getattr(hand.env, "_brainco_rl_hydroshear_object_samples_l", None)
                     if samples is not None:
