@@ -6,7 +6,8 @@ import numpy as np
 import torch
 import trimesh
 import warp as wp
-from isaaclab.utils.math import quat_apply_inverse
+from isaaclab.utils.math import combine_frame_transforms, quat_apply, quat_apply_inverse
+from isaaclab.utils.warp import raycast_dynamic_meshes
 from pxr import Gf, Usd, UsdGeom, Vt
 from revosim.resources import (
     ASSETS,
@@ -83,11 +84,69 @@ class Rays(SharpaTacmapLinkSurface):
         return view.pose.split([3, 4], -1)
 
     def update(self, dt=0, force_recompute=False):
-        self._update_buffers_impl(self._ALL_INDICES)
+        # RevoSim requests each sensor separately. Object hits are already
+        # populated together for this pose. Pad references use the full caster.
+        if self.surface:
+            self._update_buffers_impl(self._ALL_INDICES)
 
     @property
     def data(self):
         return self._data
+
+
+class ObjectRays:
+    """Cast the five TacMap and five marker grids against one hand's target."""
+
+    def __init__(self, rays):
+        self.grids = [r for r in rays if not r.surface]
+        self.max_distance = self.grids[0].cfg.max_distance
+        if any(
+            r.cfg.max_distance != self.max_distance
+            or r.cfg.ray_hit_index != 1
+            or r.cfg.use_ray_hit_index_layout
+            for r in self.grids
+        ):
+            raise ValueError("Batched object grids require first hits at a common range")
+        self.sizes = [r.num_rays for r in self.grids]
+        self.starts = torch.cat([r.ray_starts_att for r in self.grids], dim=1)
+        self.directions = torch.cat([r.ray_directions_att for r in self.grids], dim=1)
+        self.offsets = torch.cat([r._offset_pos for r in self.grids])
+        self.rotations = torch.cat([r._offset_quat for r in self.grids])
+        self.slots = torch.tensor([r.slot for r in self.grids], device=DEVICE)
+        self.grid_ids = torch.arange(len(self.grids), device=DEVICE).repeat_interleave(
+            torch.tensor(self.sizes, device=DEVICE)
+        )
+
+    def link_origins(self):
+        """Ray origins in each pad's link frame, grouped by finger slot."""
+        ids = self.grid_ids
+        starts = quat_apply(self.rotations[ids], self.starts) + self.offsets[ids]
+        return starts[0].cpu().numpy(), self.slots[ids].cpu().numpy()
+
+    def cast(self, states, obj):
+        pads = states[self.slots]
+        pos, quat = combine_frame_transforms(pads[:, :3], pads[:, 3:], self.offsets, self.rotations)
+        q = quat[self.grid_ids]
+        hits, depth, *_ = raycast_dynamic_meshes(
+            quat_apply(q, self.starts) + pos[self.grid_ids],
+            quat_apply(q, self.directions),
+            mesh_ids_wp=self.grids[0]._mesh_ids_wp,
+            mesh_positions_w=obj[None, None, :3],
+            mesh_orientations_w=obj[None, None, 3:],
+            max_dist=self.max_distance,
+            return_distance=True,
+        )
+        # RevoSim consumes only the pose, world hits and raw metric depth
+        # from object grids. Preserve its zero values for missed rays.
+        finite = torch.isfinite(depth)
+        hits = torch.where((finite & (depth > 0))[..., None], hits, 0)
+        depth = torch.where(finite, depth, 0)
+        for i, (r, points, raw) in enumerate(
+            zip(self.grids, hits.split(self.sizes, 1), depth.split(self.sizes, 1))
+        ):
+            r.data.pos_w, r.data.quat_w = pos[i : i + 1], quat[i : i + 1]
+            r.ray_hits_w = points
+            r.data.output["distance_along_normal_raw"] = raw[..., None]
 
 
 class Pressure:
@@ -181,11 +240,14 @@ class Hand:
         self.rays = {
             name: Rays(c, self.links, name.endswith("_surface")) for name, c in configs.items()
         }
-        self.pads = {}
+        self.objects = ObjectRays(self.rays.values())
+        starts, slots = self.objects.link_origins()
+        self.pads, self.centers = {}, []
+        self.reach = np.zeros(len(self.links))
         # The middle finger has a different rubber-link origin. Register each
         # RevoSim mesh against the identical vertices of its displayed MT pad.
         ref = Usd.Stage.Open(str(ASSETS / f"hands/revo3_{side}_bionic_silver.usda"))
-        for link in self.links:
+        for i, link in enumerate(self.links):
             dip = stage.GetPrimAtPath(f"{ROBOT}/{link.replace('_rubber_link', '_Link')}")
             visible = dip.GetChild("mt_visuals").GetChild(link + "_0")
             rubber = ref.GetPrimAtPath("/Revo3/" + link)
@@ -195,6 +257,15 @@ class Hand:
                 raise ValueError(f"RevoSim pad geometry differs from {link}")
             offset = vertices.min(axis=0) - mesh.bounds[0]
             self.pads[link] = dip, Gf.Matrix4d().SetTranslate(Gf.Vec3d(*offset)), gpu_mesh(mesh)
+
+            # Enclose the rubber and both calibrated grids. Leave a full ray
+            # length beyond the pad to cover HydroShear's pre-contact history.
+            points = np.vstack((mesh.vertices, starts[slots == i]))
+            center = (points.min(0) + points.max(0)) / 2
+            self.centers.append(Gf.Vec3d(*center))
+            self.reach[i] = (
+                np.linalg.norm(points - center, axis=1).max() + self.objects.max_distance
+            )
         self.pressure = Pressure(stage, ref, side)
 
     def bind(self, target, mesh):
@@ -211,6 +282,171 @@ class Hand:
         for ray in self.rays.values():
             ray.bind(self.pads[self.links[ray.slot]][2] if ray.surface else mesh)
 
+    def _adaptive_local_tacmap(self, env):
+        """Build all active fingertip ROIs and cast their object rays once."""
+        cfg = self.cfg
+        object_names = tuple(str(name) for name in cfg.get("tacmap_sensor_names", ()))
+        surface_names = tuple(
+            str(name) for name in cfg.get("tacmap_surface_sensor_names", ())
+        )
+        finger_names = tuple(
+            str(name) for name in cfg.get("hydroshear_marker_finger_link_names", ())
+        )
+        sensor_count = len(self.links)
+        max_distance_m = float(cfg.get("local_tacmap_max_distance_m", 0.05))
+        if not (
+            len(object_names) == len(surface_names) == len(finger_names) == sensor_count
+        ):
+            raise RuntimeError(
+                "Tactile TacMap sensor configuration does not cover all fingers"
+            )
+
+        obs.tacmap_rl_obs(
+            env,
+            tacmap_sensor_names=object_names,
+            tacmap_surface_sensor_names=surface_names,
+            tacmap_rows=int(cfg.get("tacmap_rows", 32)),
+            tacmap_cols=int(cfg.get("tacmap_cols", 24)),
+            cache_aux_fields=True,
+            contact_shell_m=float(cfg.get("tacmap_contact_shell_m", 0.0)),
+        )
+        reset_epoch = int(getattr(env, "_rl_ours_tactile_reset_epoch", 0))
+        env._rl_ours_tacmap_cache_epoch = reset_epoch
+        coarse = env._rl_tacmap_penetration_m
+
+        local_rows = int(cfg.get("local_tacmap_rows", 25))
+        local_cols = int(cfg.get("local_tacmap_cols", 40))
+        reference = obs._initialize_local_tacmap_reference(
+            env,
+            tacmap_surface_sensor_names=surface_names,
+            finger_link_names=finger_names,
+            marker_layout_path=cfg["hydroshear_marker_layout_path"],
+            coarse_rows=int(cfg.get("tacmap_rows", 32)),
+            coarse_cols=int(cfg.get("tacmap_cols", 24)),
+            reference_rows=int(cfg.get("local_tacmap_reference_rows", 240)),
+            reference_cols=int(cfg.get("local_tacmap_reference_cols", 320)),
+            max_distance_m=max_distance_m,
+        )
+
+        local_depth = torch.zeros(
+            (env.num_envs, sensor_count, local_rows, local_cols),
+            device=env.device,
+            dtype=torch.float32,
+        )
+        local_roi = torch.zeros(
+            (env.num_envs, sensor_count, 4),
+            device=env.device,
+            dtype=torch.float32,
+        )
+        local_active = torch.zeros(
+            (env.num_envs, sensor_count), device=env.device, dtype=torch.bool
+        )
+        pixel_indices = torch.zeros(
+            (env.num_envs, sensor_count, local_rows, local_cols),
+            device=env.device,
+            dtype=torch.long,
+        )
+
+        # The coarse TacMap already contains the calibrated surface/object
+        # distance difference. Transfer only five booleans to choose the
+        # compact ray batch. The output tensors stay fixed-size on the GPU.
+        roi_data = {}
+        for finger_index in range(sensor_count):
+            roi_bounds, roi_norm, active = obs._local_tacmap_contact_roi_batched(
+                coarse[:, finger_index],
+                reference["coarse_xy_camera_m"][finger_index],
+                reference["full_camera_bounds_m"][finger_index],
+                contact_threshold_m=float(
+                    cfg.get("local_tacmap_contact_threshold_m", 0.02e-3)
+                ),
+                roi_margin_m=float(cfg.get("local_tacmap_roi_margin_m", 1.0e-3)),
+            )
+            local_roi[:, finger_index] = roi_norm
+            local_active[:, finger_index] = active
+            roi_data[finger_index] = (roi_bounds, active)
+        active_ids = np.flatnonzero(local_active[0].detach().cpu().numpy()).tolist()
+
+        ray_batches = []
+        ray_counts = []
+        for finger_index in active_ids:
+            object_sensor = env.scene.sensors[object_names[finger_index]]
+            starts_l, directions_l, surface_depth, surface_valid, indices = (
+                obs._sample_local_tacmap_reference_batched(
+                    reference,
+                    finger_index,
+                    roi_data[finger_index][0],
+                    local_rows=local_rows,
+                    local_cols=local_cols,
+                )
+            )
+            starts_w, directions_w = obs._local_tacmap_rays_to_world(
+                object_sensor, starts_l, directions_l
+            )
+            ray_batches.append(
+                (finger_index, surface_depth, surface_valid, starts_w, directions_w)
+            )
+            ray_counts.append(int(starts_w.shape[1]))
+            pixel_indices[:, finger_index] = indices.reshape(
+                env.num_envs, local_rows, local_cols
+            )
+
+        if ray_batches:
+            object_sensor = env.scene.sensors[object_names[ray_batches[0][0]]]
+            starts_w = torch.cat([item[3] for item in ray_batches], dim=1)
+            directions_w = torch.cat([item[4] for item in ray_batches], dim=1)
+            _, object_distance, *_ = raycast_dynamic_meshes(
+                starts_w,
+                directions_w,
+                mesh_ids_wp=object_sensor._mesh_ids_wp,
+                max_dist=max_distance_m,
+                mesh_positions_w=object_sensor._mesh_positions_w[: env.num_envs],
+                mesh_orientations_w=object_sensor._mesh_orientations_w[: env.num_envs],
+                return_distance=True,
+                return_normal=False,
+                return_mesh_id=False,
+            )
+            if object_distance is None:
+                raise RuntimeError(
+                    "Batched adaptive TacMap raycast did not return distances"
+                )
+            valid = (
+                torch.isfinite(object_distance)
+                & (object_distance > 0.0)
+                & (object_distance <= max_distance_m)
+            )
+            object_distance = torch.where(
+                valid, object_distance, torch.zeros_like(object_distance)
+            )
+            cursor = 0
+            for (finger_index, surface_depth, surface_valid, _, _), count in zip(
+                ray_batches, ray_counts, strict=True
+            ):
+                object_depth = object_distance[:, cursor : cursor + count]
+                cursor += count
+                penetration = torch.where(
+                    surface_valid & valid[:, cursor - count : cursor],
+                    torch.clamp(surface_depth - object_depth, min=0.0),
+                    torch.zeros_like(surface_depth),
+                )
+                penetration = torch.where(
+                    penetration
+                    > float(cfg.get("local_tacmap_penetration_deadband_m", 1.0e-6)),
+                    penetration,
+                    torch.zeros_like(penetration),
+                )
+                local_depth[:, finger_index] = penetration.reshape(
+                    env.num_envs, local_rows, local_cols
+                )
+
+        current_step = int(getattr(env, "common_step_counter", -1))
+        env._rl_local_tacmap_depth_m = local_depth
+        env._rl_local_tacmap_roi_norm = local_roi
+        env._rl_local_tacmap_active = local_active
+        env._rl_local_tacmap_pixel_indices = pixel_indices
+        env._rl_local_tacmap_cache_step = current_step
+        env._rl_ours_local_tacmap_cache_epoch = reset_epoch
+        return local_depth
+
     def optical(self, states, obj):
         env = self.env
         env.scene["robot"].data.body_link_state_w = states[None]
@@ -221,9 +457,9 @@ class Hand:
             ray._view.pose = pad[None]
             state = pad if ray.surface else obj
             ray._mesh_positions_w, ray._mesh_orientations_w = state[None, None].split([3, 4], -1)
-            if not ray.surface:
-                ray.update()
+        self.objects.cast(states, obj)
         env.common_step_counter += 1
+        self._adaptive_local_tacmap(env)
         depth = obs.ours_rl_tacmap_policy_obs(env, self.cfg).view(5, 240, 320)
         marker = obs.ours_rl_hydroshear_obs(env, self.cfg).view(5, 100, 3)
         env.episode_length_buf.fill_(1)
@@ -247,6 +483,7 @@ class Surface:
                 m = cache.GetLocalToWorldTransform(p) * base
                 parts.append(geometry(p).apply_transform(np.array(m).T))
         combined = trimesh.util.concatenate(parts)
+        self.bounds = combined.bounds
         self.mesh = gpu_mesh(combined, winding=True)
         # HydroShear samples each USD mesh separately. Use the same rigid surface
         # as Warp, so even a keyboard with hundreds of pieces is sampled once.
@@ -269,6 +506,13 @@ class Surface:
 
     def transforms(self, cache):
         return tensor(np.array([cache.GetLocalTransformation(p)[0] for p in self.pieces]))
+
+    def out_of_reach(self, hand, pads, inverse):
+        if self.pieces:
+            return False  # Turning cubelets invalidate the original bounds.
+        centers = np.array([(p * inverse).Transform(c) for p, c in zip(pads, hand.centers)])
+        nearest = np.clip(centers, *self.bounds)
+        return np.all(np.linalg.norm(centers - nearest, axis=1) > hand.reach)
 
     def track(self, points):
         # The congruent cubelets are centred at their local origins. Assign
@@ -309,7 +553,7 @@ class Contact:
         """Read 451 MT channels per hand without advancing optical marker history."""
         return self._read(cache, sides, optical=False)
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def _read(self, cache, sides, *, optical):
         cache = cache or UsdGeom.XformCache()
         result = {}
@@ -321,17 +565,23 @@ class Contact:
                 hand = self.hands[side]
                 surface = self.surfaces[side]
                 obj = cache.GetLocalToWorldTransform(surface.target).RemoveScaleShear()
-                pressure = hand.pressure.read(cache, obj.GetInverse(), surface.mesh)
+                inverse = obj.GetInverse()
+                pressure = hand.pressure.read(cache, inverse, surface.mesh)
                 if not optical:
                     result[side] = pressure
                     continue
-                pads = tensor(
-                    [
-                        pose(offset * cache.GetLocalToWorldTransform(dip))
-                        for dip, offset, _ in hand.pads.values()
-                    ]
-                )
-                result[side] = (*hand.optical(pads, tensor(pose(obj))), pressure)
+                pads = [
+                    offset * cache.GetLocalToWorldTransform(dip)
+                    for dip, offset, _ in hand.pads.values()
+                ]
+                if hand.env.common_step_counter and surface.out_of_reach(hand, pads, inverse):
+                    # RevoSim resets shear history on the next optical read.
+                    hand.env.episode_length_buf.zero_()
+                    depth = np.zeros((5, 240, 320), dtype=np.float32)
+                    marker = np.zeros((5, 100, 3), dtype=np.float32)
+                else:
+                    depth, marker = hand.optical(tensor([pose(p) for p in pads]), tensor(pose(obj)))
+                result[side] = depth, marker, pressure
                 if surface.pieces and hand.env.common_step_counter == 1:
                     samples = getattr(hand.env, "_brainco_rl_hydroshear_object_samples_l", None)
                     if samples is not None:
