@@ -121,7 +121,7 @@ class Skills:
         self.buttons = {}
         self.run_all = None
         self.scene = ""
-        ui.Label("Skills", name="title", height=21)
+        ui.Label("Skills", name="title", height=26)
         self.frame = ui.Frame()
 
     def select(self, scene):
@@ -136,10 +136,14 @@ class Skills:
             if not has_skills(scene):
                 ui.Label("None", identifier="no_skills")
                 return
+            actions = self.controller.actions if self.controller else ()
+            # Longer sequences need two rows to keep every step clickable on a small display.
+            two_rows = len(actions) > 4
+            self.frame.height = ui.Pixel(92 if two_rows else 58)
             with ui.VStack(spacing=3):
-                if scene in DESK_TASKS or self.controller is Burger:
-                    with ui.HStack(height=17, spacing=5):
-                        self.status = ui.Label("", identifier="skill_status")
+                with ui.HStack(height=26 if scene == "coin_roll" else 20, spacing=5):
+                    self.status = ui.Label("", identifier="skill_status", elided_text=True)
+                    if scene in DESK_TASKS or self.controller is Burger:
                         self.run_all = ui.Button(
                             "Run All",
                             name="skill",
@@ -147,9 +151,7 @@ class Skills:
                             identifier="skill_run_all",
                             clicked_fn=self.run_remaining,
                         )
-                elif scene == "beanbag_toss":
-                    with ui.HStack(height=17, spacing=5):
-                        self.status = ui.Label("", identifier="skill_status")
+                    elif scene == "beanbag_toss":
                         for hand in ("left", "right"):
                             self._beanbag_button(
                                 f"pickup_{hand}",
@@ -157,9 +159,22 @@ class Skills:
                                 width=74,
                                 tooltip=f"Start on the table and pick up with the {hand} hand",
                             )
-                else:
-                    self.status = ui.Label("", height=17, identifier="skill_status")
-                with ui.HStack(spacing=5):
+                    elif scene == "coin_roll":
+                        self.inputs.append(
+                            ui.ComboBox(
+                                1,
+                                "Left Hand",
+                                "Right Hand",
+                                identifier="coin_hand",
+                                width=118,
+                                tooltip="Hand for Roll Left and Roll Right",
+                            )
+                        )
+                with (
+                    ui.VGrid(column_count=3, row_height=32, spacing=5)
+                    if two_rows
+                    else ui.HStack(spacing=5)
+                ):
                     if self.controller is Typing:
                         self.inputs.append(
                             ui.StringField(
@@ -197,10 +212,12 @@ class Skills:
                                 )
                             )
                     if self.controller:
-                        for i, title in enumerate(self.controller.actions):
+                        for i, title in enumerate(actions):
+                            weight = max(1, len(title) / 9) if 3 <= len(actions) <= 4 else 1
                             self.buttons[i] = ui.Button(
                                 title,
                                 name="skill",
+                                width=ui.Fraction(weight),
                                 identifier="skill_" + title.lower().replace(" ", "_"),
                                 clicked_fn=partial(self.start, i),
                             )
@@ -221,16 +238,6 @@ class Skills:
                             "or start on the right",
                         )
                     elif scene == "coin_roll":
-                        self.inputs.append(
-                            ui.ComboBox(
-                                1,
-                                "Left Hand",
-                                "Right Hand",
-                                identifier="coin_hand",
-                                width=ui.Fraction(1.45),
-                                tooltip="Hand for Roll Left and Roll Right",
-                            )
-                        )
                         for direction in ("left", "right"):
                             self.buttons[direction] = ui.Button(
                                 "Roll " + direction.title(),
@@ -292,6 +299,8 @@ class Skills:
             widget.enabled = True
         for key, button in self.buttons.items():
             button.checked = False
+            if self.controller:
+                button.name = "skill"
             button.enabled = self.controller in (None, Carton) or key == 0
         if self.controller is AssemblyBench:
             self.touch.combo.enabled = True
@@ -382,6 +391,7 @@ class Skills:
             self.next_tick = monotonic()
             for key, button in self.buttons.items():
                 button.checked = key == index
+                button.name = "running" if key == index else "skill"
                 button.enabled = self.controller is SingleCube and key == 0 and index == 1
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             self.error(exc)
@@ -402,6 +412,7 @@ class Skills:
             self.status.text = f"{title}  /  {label}"
             return
         self.buttons[self.index].checked = False
+        self.buttons[self.index].name = "skill"
         self.running = False
         self.sequence = None
         if self.controller is AssemblyBench:

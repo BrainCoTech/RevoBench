@@ -36,6 +36,43 @@ def check_writeback(sim):
     print("PASS PhysX writeback restored after normal and interrupted steps")
 
 
+def check_curves(stage, edits):
+    import numpy as np
+
+    from revobench.joints import begin_stroke, joint_angles, joint_model
+    from revobench.motion import begin_drag
+
+    initial = {s: joint_angles(stage, s) for s in ("left", "right")}
+    for side, other in (("left", "right"), ("right", "left")):
+        low, high = joint_model(side).bounds.T
+        goal = initial[side].copy()
+        # Curl three index joints, then adjust only the tip past its limit.
+        draw = begin_stroke(stage, edits, side, hand=True)
+        assert draw([6, 7, 8], [0.4, 0.5, 0.3])
+        goal[13:16] = low[13:16] + (high - low)[13:16] * [0.4, 0.5, 0.3]
+        np.testing.assert_allclose(joint_angles(stage, side), goal, atol=1e-4)
+        assert draw([8], [1.1])
+        goal[15] = high[15]
+
+        # Wrist changes must transport the hand rigidly, preserving its curls.
+        arm = begin_stroke(stage, edits, side, hand=False)
+        goal[[0, 6]] += [2, -3]
+        assert arm([0, 6], ((goal - low) / (high - low))[[0, 6]])
+        np.testing.assert_allclose(joint_angles(stage, side), goal, atol=1e-4)
+        np.testing.assert_array_equal(joint_angles(stage, other), initial[other])
+        with patch("revobench.self_collision.SelfCollision.sweep", return_value=None):
+            assert not arm([3], [0.5])
+        np.testing.assert_allclose(joint_angles(stage, side), goal, atol=1e-4)
+
+        # A relative jog after drawing starts at the accepted pose.
+        assert begin_drag(stage, edits, side, "Index")(-2)
+        goal[13:16] -= 2
+        np.testing.assert_allclose(joint_angles(stage, side), goal, atol=1e-4)
+        edits.Clear()
+        np.testing.assert_array_equal(joint_angles(stage, side), initial[side])
+    print("PASS joint strokes, limits, blocked edits, relative jogs and reset")
+
+
 def run():
     import numpy as np
     import omni.usd
@@ -43,6 +80,7 @@ def run():
 
     from revobench.contact import Contact, Surface
     from revobench.desktop import Desktop
+    from revobench.joints import joint_angles
     from revobench.physics import Manipulation
 
     folder = Path(revobench.__file__).with_name("scenes")
@@ -50,6 +88,7 @@ def run():
     edits = Sdf.Layer.CreateAnonymous("motion")
     name = "install_dimm_power_on"
     stage.GetSessionLayer().subLayerPaths = [edits.identifier, str(folder / f"{name}.usda")]
+    check_curves(stage, edits)
     sim = Manipulation(stage, edits, name, Desktop)
     try:
         # Freeze the visible scene during a two-handed grip.
@@ -57,6 +96,10 @@ def run():
         for _ in range(280):
             next(steps)
         sim.show()
+        measured = sim.hand.get_dof_positions()[0, sim.ids]
+        for side, angles in zip(("left", "right"), measured, strict=True):
+            np.testing.assert_allclose(joint_angles(stage, side), np.degrees(angles), atol=1e-3)
+        print("PASS all 56 displayed angles match measured PhysX positions")
         check_writeback(sim)
     finally:
         sim.close()

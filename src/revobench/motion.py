@@ -108,8 +108,6 @@ def finger_solver(links, rotations, sign, key):
 
 def begin_drag(stage, layer, side, key):
     """Snapshot the selected chain once. Every drag offset is relative to this pose."""
-    from .self_collision import SelfCollision
-
     robot = stage.GetPrimAtPath(ROBOT)
     sign = 1 if side == "left" else -1
     if key in AXES:
@@ -134,16 +132,22 @@ def begin_drag(stage, layer, side, key):
         solve = arm_solver(links, rotations, np.linalg.inv(world[n]) @ world[n + 1 :], sign, key)
     else:
         solve = finger_solver(links, rotations, sign, key)
+    step = 3 if key in AXES[:3] else 1
+    return checked_drag(stage, layer, robot, cache, moved, n, solve, 0.0, step)
+
+
+def checked_drag(stage, layer, robot, cache, moved, n, solve, previous, step):
+    """Sweep a scalar jog or vector of joint angles before committing the edit."""
+    from .self_collision import SelfCollision
+
     inverse = np.asarray(cache.GetLocalToWorldTransform(robot).GetInverse()).T
     attrs = [p.GetAttribute("xformOp:transform") for p in moved]
     collision = SelfCollision(robot, cache, moved, n)
-    previous = 0.0
 
     def apply(value):
         nonlocal previous
         # Subdivide mouse jumps so the hand cannot skip through another link.
-        step = 3 if key in AXES[:3] else 1
-        count = max(1, int(np.ceil(abs(value - previous) / step)))
+        count = max(1, int(np.ceil(np.max(np.abs(value - previous)) / step)))
         poses = collision.sweep(solve, np.linspace(previous, value, count + 1)[1:])
         if poses is None:
             return False
