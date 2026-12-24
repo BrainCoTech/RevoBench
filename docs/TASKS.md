@@ -189,6 +189,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 [![Desk Books](images/tasks/desk_books.jpg)](images/tasks/desk_books.jpg)
 
 - **Launch**: `revobench visualize --task desk_books`
+- [Download full task recording · 0:59.1](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_books.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine`
 - **What it does**: Closes an open hardback resting across two other books, then bimanually lifts and stacks all three books flat onto the low desk shelf.
 - **Good to know**: Part of the six composable **Desk** cleanup scenes; supports one-click **Run All**, step-by-step execution, or **Finish All** mid-way, carrying over physical state between steps. Tactile target switches across `cover`, `book`, `atlas`, and `alpine`.
@@ -202,6 +203,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 [![Desk Cup](images/tasks/desk_cup.jpg)](images/tasks/desk_cup.jpg)
 
 - **Launch**: `revobench visualize --task desk_cup`
+- [Download full task recording · 1:25.7](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_cup.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Store Scoop` → `Remove Lid` → `Hang Cup`
 - **What it does**: Places the tea scoop and loose cup lid into separate tray compartments, then lifts, turns, and hangs the mug on the tabletop cup rack.
 - **Good to know**: Composable **Desk** scene with step-by-step and **Run All** / **Finish All** modes; each step inherits the previous physical state and tracks `scoop`, `lid`, and the cup in the tactile panel.
@@ -215,6 +217,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 [![Desk Drawer](images/tasks/desk_drawer.jpg)](images/tasks/desk_drawer.jpg)
 
 - **Launch**: `revobench visualize --task desk_drawer`
+- [Download full task recording · 0:45.2](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_drawer.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer`
 - **What it does**: Clears a paper ball blocking the desk drawer, pulls the drawer open, stores the eraser (left hand) and pocket stapler (right hand) inside, then pushes the drawer shut.
 - **Good to know**: Five-step composable **Desk** scene with passive sliding drawer physics, **Run All** / **Finish All** chaining, and automatic tactile target switching across all objects.
@@ -228,6 +231,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 [![Desk Glasses](images/tasks/desk_glasses.jpg)](images/tasks/desk_glasses.jpg)
 
 - **Launch**: `revobench visualize --task desk_glasses`
+- [Download full task recording · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_glasses.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Fold Temples` → `Store Glasses`
 - **What it does**: Folds both articulated eyeglass temples inward, grips the frame at both ends bimanually, and lowers the folded glasses into an open shallow case.
 - **Good to know**: Composable **Desk** scene with passive temple hinges and contact-verified placement inside the case; supports **Run All** and **Finish All**.
@@ -254,6 +258,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 [![Desk Pens](images/tasks/desk_pens.jpg)](images/tasks/desk_pens.jpg)
 
 - **Launch**: `revobench visualize --task desk_pens`
+- [Download full task recording · 1:22.5](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_pens.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen`
 - **What it does**: Bimanually caps a loose marker and stores it in the cup, then picks up three scattered pens and inserts each into its color-matched organizer well.
 - **Good to know**: Four-step composable **Desk** scene combining bimanual capping with color-sorted insertion; supports **Run All** / **Finish All** and tracks each pen in the tactile panel.

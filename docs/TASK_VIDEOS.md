@@ -1,8 +1,32 @@
-# RevoTron in 25 scenes · 25 个任务视频
+# RevoTron task videos · RevoTron 任务视频
+
+[Desk skills · 桌面收纳](#desk-skills) · [25 Blender videos · 25 条 Blender 视频](#blender-25)
+
+<a id="desk-skills"></a>
+
+## Five desk tasks · 五项桌面收纳
+
+**[Download the full recording · 下载完整合辑（5:02.8）](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_skills_full.mp4)** · [GitHub Release](https://github.com/BrainCoTech/RevoBench/releases/tag/desk-skills-20261224) · [SHA-256 · 校验值](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/SHA256SUMS.txt)
+
+The Isaac Sim viewer shows all 18 steps with the Skills controls and tactile panel. Use the chapter times to jump to a task, or select a thumbnail or duration to download its MP4.
+
+合辑保留 Isaac Sim 查看器中的全部 18 个动作、技能按钮和触觉面板。可按章节起点跳转，也可点击缩略图或时长下载对应任务的完整录像。
+
+| Preview / 预览 | Task / 任务 | Chapter start / 章节起点 | MP4 |
+|:--|:--|--:|--:|
+| <a href="https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_drawer.mp4"><img src="images/tasks/desk_drawer.jpg" width="150" alt="Desk Drawer"></a> | [Desk Drawer](TASKS.md#desk_drawer) · [抽屉收纳](TASKS.zh-CN.md#desk_drawer) | 0:00.0 | [0:45.2](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_drawer.mp4) |
+| <a href="https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_books.mp4"><img src="images/tasks/desk_books.jpg" width="150" alt="Desk Books"></a> | [Desk Books](TASKS.md#desk_books) · [书本整理](TASKS.zh-CN.md#desk_books) | 0:45.2 | [0:59.1](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_books.mp4) |
+| <a href="https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_pens.mp4"><img src="images/tasks/desk_pens.jpg" width="150" alt="Desk Pens"></a> | [Desk Pens](TASKS.md#desk_pens) · [文具整理](TASKS.zh-CN.md#desk_pens) | 1:44.3 | [1:22.5](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_pens.mp4) |
+| <a href="https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_glasses.mp4"><img src="images/tasks/desk_glasses.jpg" width="150" alt="Desk Glasses"></a> | [Desk Glasses](TASKS.md#desk_glasses) · [眼镜收纳](TASKS.zh-CN.md#desk_glasses) | 3:06.8 | [0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_glasses.mp4) |
+| <a href="https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_cup.mp4"><img src="images/tasks/desk_cup.jpg" width="150" alt="Desk Cup"></a> | [Desk Cup](TASKS.md#desk_cup) · [茶具整理](TASKS.zh-CN.md#desk_cup) | 3:37.1 | [1:25.7](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_cup.mp4) |
+
+<a id="blender-25"></a>
+
+## RevoTron in 25 scenes · 25 个任务视频
 
 Each video plays at **1.5×** with the player set to **1×**. Blender rendered all 47,791 frames at 960 × 720. Playback shows 90 frames per second, preserving the order of the original 60 Hz motion samples.
 
-全部视频已统一为 **1.5 倍速**。播放器保持 **1×** 即可。点击缩略图或时长下载单条 MP4。
+以下 25 条视频均为 **1.5 倍速**。播放器保持 **1×** 即可。点击缩略图或时长下载单条 MP4。
 
 [Download all 25 · 整包下载 (73.3 MB)](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/RevoBench_25_Blender.zip) · [SHA-256 and durations · 校验值与时长](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/manifest_25_blender.json)
 

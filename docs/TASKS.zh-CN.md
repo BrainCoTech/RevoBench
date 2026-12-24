@@ -189,6 +189,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 [![合书并整理书架](images/tasks/desk_books.jpg)](images/tasks/desk_books.jpg)
 
 - **启动命令**：`revobench visualize --task desk_books`
+- [下载本任务完整录像 · 0:59.1](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_books.mp4) · [五项收纳合辑](TASK_VIDEOS.md#desk-skills)
 - **Skills**：`Run All` / `Finish All` 或 `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine`
 - **任务内容**：先合上横跨在另外两本书上的敞开精装书，再用双手依次将三本书平放叠进低书架。
 - **关键说明**：六个可组合 **Desk** 整理场景之一；支持 **Run All** 连续完成、按步单独执行或中途点 **Finish All** 续跑，每步继承上一步物理状态，触觉目标依次切换至 `cover`、`book`、`atlas`、`alpine`。
@@ -202,6 +203,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 [![收纳茶具并挂杯](images/tasks/desk_cup.jpg)](images/tasks/desk_cup.jpg)
 
 - **启动命令**：`revobench visualize --task desk_cup`
+- [下载本任务完整录像 · 1:25.7](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_cup.mp4) · [五项收纳合辑](TASK_VIDEOS.md#desk-skills)
 - **Skills**：`Run All` / `Finish All` 或 `Store Scoop` → `Remove Lid` → `Hang Cup`
 - **任务内容**：依次将茶勺和杯盖放入托盘的两个收纳格，再拿起杯子翻转并挂上桌面杯架。
 - **关键说明**：可组合 **Desk** 场景，支持分步及 **Run All** / **Finish All** 连续执行，步间延续真实物理状态，触觉目标按步切换至茶勺、杯盖和杯子。
@@ -215,6 +217,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 [![开抽屉收纳文具](images/tasks/desk_drawer.jpg)](images/tasks/desk_drawer.jpg)
 
 - **启动命令**：`revobench visualize --task desk_drawer`
+- [下载本任务完整录像 · 0:45.2](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_drawer.mp4) · [五项收纳合辑](TASK_VIDEOS.md#desk-skills)
 - **Skills**：`Run All` / `Finish All` 或 `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer`
 - **任务内容**：清走挡在抽屉前的纸团，拉开抽屉，左手放入橡皮、右手放入小型订书机，最后推回抽屉关紧。
 - **关键说明**：五步可组合 **Desk** 场景，抽屉为真实滑动副，支持 **Run All** / **Finish All** 衔接执行，并自动切换触觉跟踪目标。
@@ -228,6 +231,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 [![折眼镜并入盒](images/tasks/desk_glasses.jpg)](images/tasks/desk_glasses.jpg)
 
 - **启动命令**：`revobench visualize --task desk_glasses`
+- [下载本任务完整录像 · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_glasses.mp4) · [五项收纳合辑](TASK_VIDEOS.md#desk-skills)
 - **Skills**：`Run All` / `Finish All` 或 `Fold Temples` → `Store Glasses`
 - **任务内容**：折起眼镜两侧镜腿，双手夹住镜框两端，将折叠好的眼镜平稳放入敞开的浅眼镜盒中。
 - **关键说明**：可组合 **Desk** 场景，镜腿带真实铰链，校验眼镜稳妥落盒，支持 **Run All** / **Finish All**。
@@ -254,6 +258,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 [![盖笔帽并分类插笔](images/tasks/desk_pens.jpg)](images/tasks/desk_pens.jpg)
 
 - **启动命令**：`revobench visualize --task desk_pens`
+- [下载本任务完整录像 · 1:22.5](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_pens.mp4) · [五项收纳合辑](TASK_VIDEOS.md#desk-skills)
 - **Skills**：`Run All` / `Finish All` 或 `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen`
 - **任务内容**：先用双手给散落的记号笔盖上笔帽并放入笔筒，再将蓝、琥珀、绿三支散落的笔依次插进对应颜色的收纳格。
 - **关键说明**：四步可组合 **Desk** 场景，融合双手盖帽与分色插笔，支持 **Run All** / **Finish All** 并按步跟踪每支笔的触觉。
