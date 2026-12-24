@@ -11,6 +11,8 @@ from pxr import UsdGeom
 from revosim.resources import FINGERS, SIDES, sensor_paths
 
 from .contact import DEVICE, Contact
+from .viewer_style import BOLD, LINE
+from .viewer_style import FINGERS as FINGER_COLORS
 
 CENTER = ui.Alignment.CENTER
 FIT = ui.IwpFillPolicy.IWP_PRESERVE_ASPECT_FIT
@@ -111,7 +113,12 @@ def fingertips():
         with ui.HStack(height=ui.Fraction(1), spacing=3):
             for side in SIDES:
                 if side == "right":
-                    ui.Label(finger.title(), width=62, alignment=CENTER)
+                    ui.Label(
+                        finger.title(),
+                        width=62,
+                        alignment=CENTER,
+                        style={"color": FINGER_COLORS[finger.title()].text, "font": BOLD},
+                    )
                 pair = TactileImage(), TactileImage()
                 images[side, finger] = *pair, marker_view(side, finger, rectangles)
                 for kind, image in zip(("marker", "depth"), pair):
@@ -263,7 +270,7 @@ class Touch:
             ui.Label("Tactile Target", width=112, alignment=CENTER)
             self.menu = ui.Frame()
         self.show_tips = fingertips()
-        ui.Separator(height=4)
+        ui.Rectangle(height=1, style={"background_color": LINE})
         self.pressure_frame = ui.Frame(height=ui.Fraction(4.5))
         self.reset()
 

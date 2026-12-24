@@ -4,7 +4,7 @@
 
 RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均配有内置 **Skills**，并支持头部/双腕相机与 RevoSim MT 实时触觉反馈。
 
-> **使用说明**：运行 `revobench visualize --task <task_id>`，或在查看器右侧按字母排序的 **Scene** 下拉菜单中选择场景。多步技能会在上一步成功后自动启用下一步按钮；支持 **Run All** / **Finish All** 的场景可一键连续完成或中途续跑。随时可用鼠标 **Direct Control** 接管，或点击 **Reset** 恢复初始布局。除 `beanbag_toss` 由 MuJoCo 以 480 Hz 求解接触并在 Isaac Sim 中显示外，其余所有场景均在本地 Isaac Sim 5.1.0 PhysX 中运行。
+> **使用说明**：运行 `revobench visualize --task <task_id>`，或在查看器顶部按字母排序的 **Scene** 下拉菜单中选择场景。多步技能会在上一步成功后自动启用下一步按钮；支持 **Run All** / **Finish All** 的场景可一键连续完成或中途续跑。随时可用鼠标 **Direct Control** 接管，或点击 **Reset scene** 恢复初始布局。除 `beanbag_toss` 由 MuJoCo 以 480 Hz 求解接触并在 Isaac Sim 中显示外，其余所有场景均在本地 Isaac Sim 5.1.0 PhysX 中运行。
 
 ## 任务索引
 
@@ -74,7 +74,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 - **启动命令**：`revobench visualize --task assembly_bench`
 - **Skills**：`Thread Nut`、`Mesh Gear`、`Insert Plug`（可任意顺序）
 - **任务内容**：同一张装配台上的三个可组合工位：**Thread Nut** 用左手拇指和食指分两段搓转螺母（每段内手臂指令固定），**Mesh Gear** 和 **Insert Plug** 用右手拇指对握依次装入 40 齿中间齿轮和带键槽插头。
-- **关键说明**：在 Isaac Sim 5.1.0 PhysX（480 Hz 子步、60 Hz 闭环控制）中运行；每步完成后已装工件保留在场景中，其余未完成按钮重新启用，双手 RevoSim MT 触觉自动切换至当前工件（`nut` / `gear40` / `plug`）。在固定布局下已通过 3 个单项、6 种双项和 6 种三项组合校验（连续三项约 49.3 秒，螺母旋入约 5.36 圈、下降 21.5 毫米）。按 **Reset** 恢复全部工位。
+- **关键说明**：在 Isaac Sim 5.1.0 PhysX（480 Hz 子步、60 Hz 闭环控制）中运行；每步完成后已装工件保留在场景中，其余未完成按钮重新启用，双手 RevoSim MT 触觉自动切换至当前工件（`nut` / `gear40` / `plug`）。在固定布局下已通过 3 个单项、6 种双项和 6 种三项组合校验（连续三项约 49.3 秒，螺母旋入约 5.36 圈、下降 21.5 毫米）。按 **Reset scene** 恢复全部工位。
 
 ---
 
@@ -100,7 +100,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 - **启动命令**：`revobench visualize --task beanbag_toss`
 - **Skills**：`Continuous Toss`、`Left → Right`、`Right → Left`、`Pick Up L`、`Pick Up R`
 - **任务内容**：在机器人左右掌间单次抛接沙包、从桌面左右固定点拾起并翻腕托稳，或点击 **Continuous Toss** 从当前持包手（初次从右手）连续换手抛接 6 次。左右均以机器人自身为准。
-- **关键说明**：五个按钮共用同一个 60 Hz 视触觉 DAgger 学生策略，输入仅为头部 256×192 RGB 图像、双手各 6 路法向载荷（五指与掌心，单位 N）及自身历史指令，不接收物体真值、实测关节角、按钮或示范视频。接触由 MuJoCo 以 480 Hz 求解、Isaac Sim 实时显示；连续点击时保留沙包状态与策略记忆，掉包后点 **Reset** 重置。
+- **关键说明**：五个按钮共用同一个 60 Hz 视触觉 DAgger 学生策略，输入仅为头部 256×192 RGB 图像、双手各 6 路法向载荷（五指与掌心，单位 N）及自身历史指令，不接收物体真值、实测关节角、按钮或示范视频。接触由 MuJoCo 以 480 Hz 求解、Isaac Sim 实时显示；连续点击时保留沙包状态与策略记忆，掉包后点 **Reset scene** 重置。
 
 ---
 
@@ -152,7 +152,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 - **启动命令**：`revobench visualize --task coin_roll`
 - **Skills**：`Left Hand` / `Right Hand` + `Roll Left`、`Roll Right`、`Toss to L`、`Toss to R`
 - **任务内容**：让硬币沿四指指背连续翻面三次，并直接抛给对侧手接稳与回抛。可直接点 **Toss to L** / **Toss to R**（字母指接币手）完成往返，也可先选 **Left Hand** / **Right Hand** 再点 **Roll Left** / **Roll Right** 自由组合，翻币途中可预约抛接。
-- **关键说明**：在 Isaac Sim 5.1.0 PhysX（480 Hz 接触、60 Hz 固定起点离线开环规划，非 RL）中运行，查看器实时校验指背承托顺序、翻面、腾空与接稳，衔接动作沿用同一枚自由刚体硬币。食指抛出后支持回抛，小指抛出接稳即止；掉币后点 **Reset** 重试。
+- **关键说明**：在 Isaac Sim 5.1.0 PhysX（480 Hz 接触、60 Hz 固定起点离线开环规划，非 RL）中运行，查看器实时校验指背承托顺序、翻面、腾空与接稳，衔接动作沿用同一枚自由刚体硬币。食指抛出后支持回抛，小指抛出接稳即止；掉币后点 **Reset scene** 重试。
 
 ---
 
@@ -534,7 +534,7 @@ RevoBench 当前共内置 **50 个 Isaac Sim 交互式场景**，每个场景均
 - **启动命令**：`revobench visualize --task open_fridge`
 - **Skills**：`Open Fridge`
 - **任务内容**：机器人正面面向落地双门冰箱，右手手指勾住竖把手后方，沿圆弧将上层冷藏门拉开约 60° 后松手，下层冷冻门保持关闭。
-- **关键说明**：带被动阻尼铰链的 PhysX 接触技能；执行期间校验多指与把手接触，撤臂后门须停稳在至少 50° 开度，点 **Reset** 恢复关门状态。
+- **关键说明**：带被动阻尼铰链的 PhysX 接触技能；执行期间校验多指与把手接触，撤臂后门须停稳在至少 50° 开度，点 **Reset scene** 恢复关门状态。
 
 ---
 

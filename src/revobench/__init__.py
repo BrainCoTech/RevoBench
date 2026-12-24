@@ -56,6 +56,7 @@ def main():
             # Keep the three camera textures in sync with Kit's UI on a single GPU.
             "--/exts/omni.kit.renderer.core/present/enabled=true",
             "--/app/viewport/grid/enabled=false",
+            "--/ext/omni.kit.mainwindow/backgroundColor=0xFFF2E7DF",
             "--/app/runLoops/main/rateLimitEnabled=false",
             *input_font(directory),
         ]

@@ -4,7 +4,7 @@
 
 RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with built-in **Skills** and live camera & RevoSim MT tactile feedback.
 
-> **How to use**: Run `revobench visualize --task <task_id>` or pick any scene from the alphabetical **Scene** dropdown. Multi-step skills unlock the next button once the previous step succeeds; scenes with **Run All** / **Finish All** can chain all steps continuously. You can take over with mouse **Direct Control** at any time, or press **Reset** to restore the initial layout. All scenes run locally in Isaac Sim 5.1.0 PhysX (except `beanbag_toss`, which resolves contacts in MuJoCo at 480 Hz and renders in Isaac Sim).
+> **How to use**: Run `revobench visualize --task <task_id>` or pick any scene from the alphabetical **Scene** dropdown. Multi-step skills unlock the next button once the previous step succeeds; scenes with **Run All** / **Finish All** can chain all steps continuously. You can take over with mouse **Direct Control** at any time, or press **Reset scene** to restore the initial layout. All scenes run locally in Isaac Sim 5.1.0 PhysX (except `beanbag_toss`, which resolves contacts in MuJoCo at 480 Hz and renders in Isaac Sim).
 
 ## Quick Index
 
@@ -74,7 +74,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 - **Launch**: `revobench visualize --task assembly_bench`
 - **Skills**: `Thread Nut`, `Mesh Gear`, `Insert Plug` (any order)
 - **What it does**: Three composable manipulation stations on one workbench: **Thread Nut** rolls a nut onto a threaded bolt using two bursts of left thumb-and-index strokes (constant arm target per burst), while **Mesh Gear** and **Insert Plug** seat the 40-tooth center gear and keyed plug with an opposing right thumb.
-- **Good to know**: Runs in Isaac Sim 5.1.0 PhysX at 480 Hz with 60 Hz closed-loop joint targets; completed parts remain in the same scene while remaining station buttons re-enable, and both hands track the active workpiece via RevoSim MT (`nut`, `gear40`, `plug`). Verified across all 3 singles, 6 pairs, and 6 full three-step permutations (~49.3 s simulation time; nut turns ~5.36 revolutions / 21.5 mm advance). **Reset** restores all three stations.
+- **Good to know**: Runs in Isaac Sim 5.1.0 PhysX at 480 Hz with 60 Hz closed-loop joint targets; completed parts remain in the same scene while remaining station buttons re-enable, and both hands track the active workpiece via RevoSim MT (`nut`, `gear40`, `plug`). Verified across all 3 singles, 6 pairs, and 6 full three-step permutations (~49.3 s simulation time; nut turns ~5.36 revolutions / 21.5 mm advance). **Reset scene** restores all three stations.
 
 ---
 
@@ -100,7 +100,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 - **Launch**: `revobench visualize --task beanbag_toss`
 - **Skills**: `Continuous Toss`, `Left → Right`, `Right → Left`, `Pick Up L`, `Pick Up R`
 - **What it does**: Throws a beanbag between the robot's left and right palms, picks it up from fixed left or right tabletop spots with palm-up recovery, or chains six alternating catches with **Continuous Toss**.
-- **Good to know**: All five buttons share a vision-and-touch DAgger student policy (60 Hz) taking 256×192 head RGB, six normal loads per hand (five fingers + palm, in N), and its own command history—no privileged object state, measured joint angles, button IDs, or demo videos. Contacts are resolved in MuJoCo at 480 Hz and rendered in Isaac Sim; physical state and policy memory persist across chained buttons. Use **Reset** after a drop.
+- **Good to know**: All five buttons share a vision-and-touch DAgger student policy (60 Hz) taking 256×192 head RGB, six normal loads per hand (five fingers + palm, in N), and its own command history—no privileged object state, measured joint angles, button IDs, or demo videos. Contacts are resolved in MuJoCo at 480 Hz and rendered in Isaac Sim; physical state and policy memory persist across chained buttons. Use **Reset scene** after a drop.
 
 ---
 
@@ -152,7 +152,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 - **Launch**: `revobench visualize --task coin_roll`
 - **Skills**: `Left Hand` / `Right Hand` + `Roll Left`, `Roll Right`, `Toss to L`, `Toss to R`
 - **What it does**: Rolls a free coin across four finger backs (three flips per roll) and tosses it directly to the opposite hand for a catch and optional return toss. **Toss to L** / **Toss to R** runs a direct roll-and-throw to the named receiving hand.
-- **Good to know**: Runs locally in Isaac Sim 5.1.0 PhysX at 480 Hz with 60 Hz offline open-loop joint trajectories (no RL; does not adapt to arbitrary mid-air disturbances). The viewer checks support order, flips, free flight, and stable catch, and carries over the same free rigid coin across chained actions. Index launches allow a return toss; little-finger launches end on catch. Click **Reset** after a drop.
+- **Good to know**: Runs locally in Isaac Sim 5.1.0 PhysX at 480 Hz with 60 Hz offline open-loop joint trajectories (no RL; does not adapt to arbitrary mid-air disturbances). The viewer checks support order, flips, free flight, and stable catch, and carries over the same free rigid coin across chained actions. Index launches allow a return toss; little-finger launches end on catch. Click **Reset scene** after a drop.
 
 ---
 
@@ -534,7 +534,7 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 - **Launch**: `revobench visualize --task open_fridge`
 - **Skills**: `Open Fridge`
 - **What it does**: RevoTron faces a freestanding fridge-freezer; the right fingertips hook behind the vertical handle and sweep along an arc to open the upper refrigerator door roughly 60° while the lower freezer stays shut.
-- **Good to know**: Contact-driven PhysX skill on a passively damped door hinge. Checks multi-finger contact on the handle during the pull and verifies that the door remains settled at ≥ 50° open after withdrawal. **Reset** closes the door.
+- **Good to know**: Contact-driven PhysX skill on a passively damped door hinge. Checks multi-finger contact on the handle during the pull and verifies that the door remains settled at ≥ 50° open after withdrawal. **Reset scene** closes the door.
 
 ---
 

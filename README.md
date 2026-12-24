@@ -35,7 +35,7 @@ revobench visualize
 
 The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **50 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 50 task IDs & screenshots](docs/TASKS.md)):
+The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **50 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu at the top or use the command line to list scene IDs and open one directly (see [all 50 task IDs & screenshots](docs/TASKS.md)):
 
 ```bash
 revobench visualize --list
@@ -46,7 +46,15 @@ revobench visualize --task make_burger
 
 ## Mouse controls
 
-In **Direct Control** below the **Viewport**, select **L** or **R**. The right hand is selected by default. Drag an axis or finger button to the left to decrease its value or to the right to increase it. Release to hold the pose. For a single step, click the left or right half of the button.
+Select **Left** or **Right** in **Direct Control** below the viewport. The right side is selected by default. One curve shows the seven arm angles and the other shows 21 finger angles grouped by finger. The numbers are degrees. Each rail spans its joint’s own range, and the curves follow the simulated motion during skills.
+
+[![Arm and finger controls below the RevoTron viewport, with live head and wrist views on the right](docs/images/direct-control.png)](docs/images/direct-control.png)
+
+Click a rail or drag vertically to set one joint. Sweep across several rails to draw a pose in one stroke. For finer adjustments, click a joint label and use **−1°** or **+1°**. Editing an angle takes manual control of that side.
+
+The sidebar opens on **Cameras**. Switch to **Tactile** to watch contact feedback as you edit, or **Pose** for a taller view of the same joints.
+
+Drag an axis or finger button below the curves to the left to decrease its value or to the right to increase it. Release to hold the pose. For a single step, click the left or right half of the button.
 
 | Control | Motion | Step per click |
 | --- | --- | --- |
@@ -56,13 +64,13 @@ In **Direct Control** below the **Viewport**, select **L** or **R**. The right h
 
 The viewer checks the robot’s link meshes along the drag path. If a motion would cause a new self-collision or exceed the arm’s reach, the control bar shows **Limit** and the robot holds the last valid pose.
 
-Scene objects stay fixed during manual control and do not block hand motion. Use **Skills** to grasp and move objects. **Reset** stops the active skill and restores the initial pose. Switching scenes also clears manual adjustments.
+Scene objects stay fixed during manual control and do not block hand motion. Use **Skills** to grasp and move objects. **Reset scene** stops the active skill and restores the initial pose. Switching scenes also clears manual adjustments.
 
 ## Skills
 
 [![Browse all 50 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2050%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
 
-Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. Scenes with **Run All** / **Finish All** can chain all remaining steps continuously while preserving physical state between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
+Choose an action under **Skills** at the bottom right. For multi-step skills, the next button becomes available when the previous step succeeds. Scenes with **Run All** / **Finish All** can chain all remaining steps continuously while preserving physical state between steps. You can take over with the mouse or use **Reset scene** to restore the scene and retry.
 
 Click any task below to jump to its screenshot, launch command, skill controls, and detailed notes in [**docs/TASKS.md**](docs/TASKS.md):
 
@@ -121,7 +129,7 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 
 ## Cameras and touch
 
-The main viewport keeps a wide view of the scene. Switching tabs changes only the panel on the right.
+Choose **Overview** for the full scene or **Detail** for a closer look at the task. Switching tabs on the right preserves the main view. **Kit tools** brings back the Isaac Sim menus and toolbar.
 
 - **Cameras** shows the head and both wrist camera feeds together.
 - **Tactile** combines optical tactile sensing at all ten fingertips with piezoresistive sensing across both hands.
