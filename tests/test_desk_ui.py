@@ -8,14 +8,23 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, call, patch
 
 ROOT = Path(__file__).resolve().parents[1] / "src/revobench"
+DESK_TARGETS = {
+    "desk_books": ("cover", "book", "atlas", "alpine"),
+    "desk_cup": ("scoop", "lid", "cup_forest_green"),
+    "desk_drawer": ("paper_ball_2", "drawer", "eraser", "pocket_stapler", "drawer"),
+    "desk_glasses": ("Both temples", "frame"),
+    "desk_pens": ("marker", "blue_pen", "amber_pen", "green_pen"),
+}
 
 
 class DeskUI(unittest.TestCase):
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
+        # Load the shipped actions and tactile targets, including the inherited ones.
         modules = {
             "revobench." + p.stem: MagicMock()
             for p in ROOT.glob("*.py")
-            if p.stem not in ("skills", "__init__")
+            if p.stem not in ("skills", "__init__", "cup", "glasses", *DESK_TARGETS)
         }
         ui = MagicMock()
         ui.Button.side_effect = lambda title, **kw: SimpleNamespace(text=title, **kw)
@@ -24,16 +33,17 @@ class DeskUI(unittest.TestCase):
             spec = importlib.util.spec_from_file_location("revobench.skills", ROOT / "skills.py")
             panel = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(panel)
-        self.create = panel.Manipulation
+        cls.panel = panel
         panel.Burger.actions = ("Base", "Patty", "Cheese", "Tomato", "Lettuce", "Top")
         panel.monotonic = MagicMock(return_value=0)
-        ctrl = panel.DESK_TASKS["desk_books"]
-        ctrl.actions = ("Close Book", "Shelve Orbit", "Shelve Atlas")
+
+    def setUp(self):
+        self.create = self.panel.Manipulation = MagicMock()
         self.session = self.create.return_value
         self.task = self.session.task
-        self.task.targets = ("cover", "book", "atlas")
+        self.task.targets = self.panel.DESK_TASKS["desk_books"].targets
         self.task.run.side_effect = lambda *_: iter(["Moving"])
-        self.skills = panel.Skills(MagicMock(), MagicMock(), MagicMock(), MagicMock())
+        self.skills = self.panel.Skills(MagicMock(), MagicMock(), MagicMock(), MagicMock())
         self.skills.select("desk_books")
 
     def finish_step(self):
@@ -41,22 +51,40 @@ class DeskUI(unittest.TestCase):
             self.skills.next_tick = 0
             self.skills.update()
 
-    def test_finish_all_after_an_individual_step(self):
+    def test_desk_skill_sequences(self):
+        for scene, targets in DESK_TARGETS.items():
+            # Run All, one step then Finish All, and all individual buttons.
+            for manual in (0, 1, len(targets)):
+                with self.subTest(scene=scene, manual=manual):
+                    self.check_sequence(scene, targets, manual)
+
+    def check_sequence(self, scene, targets, manual):
+        count = len(targets)
         s = self.skills
-        s.buttons[0].clicked_fn()
-        self.finish_step()
-        self.assertFalse(s.running)
-        self.assertEqual(s.run_all.text, "Finish All")
-        self.assertEqual([b.enabled for b in s.buttons.values()], [False, True, False])
-        s.run_all.clicked_fn()
-        self.finish_step()
-        self.assertTrue(s.running)
-        self.session.close.assert_not_called()
-        self.finish_step()
-        self.create.assert_called_once()
-        self.assertEqual(self.task.run.call_args_list, [call(self.session, i) for i in range(3)])
-        self.assertEqual(s.touch.select.call_args_list, [call(n) for n in self.task.targets])
+        s.select(scene)
+        self.create.reset_mock()
+        s.touch.reset_mock()
+        self.assertEqual(len(s.buttons), count)
+        self.assertEqual(tuple(b.text for b in s.buttons.values()), s.controller.actions)
+        self.task.targets = s.controller.targets
+        self.assertEqual(self.task.targets, targets)
+        for i in range(count):
+            if i <= manual:
+                self.assertFalse(s.running)
+                self.assertEqual([j for j, b in s.buttons.items() if b.enabled], [i])
+                self.assertTrue(s.run_all.enabled)
+                self.assertEqual(s.run_all.text, "Finish All" if i else "Run All")
+                button = s.buttons[i] if i < manual else s.run_all
+                button.clicked_fn()
+            self.assertTrue(s.running)
+            self.assertFalse(s.run_all.enabled)
+            self.session.close.assert_not_called()
+            self.finish_step()
+        self.create.assert_called_once_with(s.stage, s.edits, scene, s.controller)
+        self.assertEqual(self.task.run.call_args_list, [call(self.session, i) for i in range(count)])
+        self.assertEqual(s.touch.select.call_args_list, [call(n) for n in targets])
         self.session.close.assert_called_once()
+        self.assertFalse(s.running)
         self.assertFalse(s.run_all.enabled)
         self.assertIn("Reset to repeat", s.status.text)
 
