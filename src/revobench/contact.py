@@ -471,17 +471,22 @@ class Surface:
     """One identified object, in the frame used by the three contact sensors."""
 
     def __init__(self, target, slot):
-        self.target = target
+        # A hand can grasp a housing while operating one of its moving parts.
+        # Use one real object grid, keeping all the meshes in the first body's frame.
+        self.bodies = target if isinstance(target, tuple) else (target,)
+        self.target = target = self.bodies[0]
         cache = UsdGeom.XformCache()
         base = cache.GetLocalToWorldTransform(target).RemoveScaleShear().GetInverse()
-        parts = []
-        for p in Usd.PrimRange(target):
-            # Some keyboard legends are empty Mesh prims without faces.
-            if p.IsA(UsdGeom.Mesh) and not p.GetAttribute("faceVertexCounts").Get():
-                continue
-            if p.IsA(UsdGeom.Gprim):
-                m = cache.GetLocalToWorldTransform(p) * base
-                parts.append(geometry(p).apply_transform(np.array(m).T))
+        parts, owners = [], []
+        for slot_id, body in enumerate(self.bodies):
+            for p in Usd.PrimRange(body):
+                # Some keyboard legends are empty Mesh prims without faces.
+                if p.IsA(UsdGeom.Mesh) and not p.GetAttribute("faceVertexCounts").Get():
+                    continue
+                if p.IsA(UsdGeom.Gprim):
+                    m = cache.GetLocalToWorldTransform(p) * base
+                    parts.append(geometry(p).apply_transform(np.array(m).T))
+                    owners.append(slot_id)
         combined = trimesh.util.concatenate(parts)
         self.bounds = combined.bounds
         self.mesh = gpu_mesh(combined, winding=True)
@@ -498,13 +503,34 @@ class Surface:
             surface.CreateFaceVertexCountsAttr(Vt.IntArray(len(combined.faces), 3))
         self.prim = surface.GetPrim()
         self.pieces = []
-        if target.GetName() == "cube_right":
+        if len(self.bodies) > 1:
+            self.pieces = list(self.bodies)
+            self.initial = self.transforms(cache)
+            self.samples = []
+            # Mesh vertices have exact ownership. HydroShear samples are
+            # assigned by nearest triangle at bind time, not by link origins.
+            self.reference = [
+                gpu_mesh(
+                    trimesh.util.concatenate(
+                        [mesh for mesh, index in zip(parts, owners) if index == i]
+                    )
+                )
+                for i in range(len(self.bodies))
+            ]
+            indices = np.repeat(owners, [len(mesh.vertices) for mesh in parts])
+            self.track(wp.to_torch(self.mesh.points), torch.as_tensor(indices, device=DEVICE))
+        elif target.GetName() == "cube_right":
             self.pieces = [p for p in target.GetChildren() if p.GetChild("mesh")]
             self.initial = self.transforms(cache)
             self.samples = []
             self.track(wp.to_torch(self.mesh.points))
 
     def transforms(self, cache):
+        if len(self.bodies) > 1:
+            # Geometry already includes the USD scale. Move it rigidly exactly once.
+            frames = [cache.GetLocalToWorldTransform(p).RemoveScaleShear() for p in self.pieces]
+            base = frames[0].GetInverse()
+            return tensor(np.array([frame * base for frame in frames]))
         return tensor(np.array([cache.GetLocalTransformation(p)[0] for p in self.pieces]))
 
     def out_of_reach(self, hand, pads, inverse):
@@ -514,10 +540,30 @@ class Surface:
         nearest = np.clip(centers, *self.bounds)
         return np.all(np.linalg.norm(centers - nearest, axis=1) > hand.reach)
 
-    def track(self, points):
-        # The congruent cubelets are centred at their local origins. Assign
-        # samples once, keeping each one on the same piece through every turn.
-        owner = torch.cdist(points, self.initial[:, 3, :3]).argmin(dim=1)
+    def track(self, points, owner=None):
+        if owner is None and len(self.bodies) > 1:
+            # Reuse RevoSim's unsigned distance query on each initial mesh.
+            distances = points.new_empty((len(self.reference), len(points)))
+            for mesh, dst in zip(self.reference, distances):
+                wp.launch(
+                    mesh_distance_kernel,
+                    dim=len(points),
+                    device=DEVICE,
+                    inputs=[
+                        wp.from_torch(points, dtype=wp.vec3),
+                        mesh.id,
+                        mesh.indices,
+                        mesh.points,
+                        0.2,
+                        0,
+                        0,
+                        wp.from_torch(dst),
+                    ],
+                )
+            owner = distances.argmin(dim=0)
+        if owner is None:
+            # The congruent cubelets are centred at their local origins.
+            owner = torch.cdist(points, self.initial[:, 3, :3]).argmin(dim=1)
         frame = self.initial[owner]
         local = torch.bmm(frame[:, :3, :3], (points - frame[:, 3, :3]).unsqueeze(2))
         self.samples.append((points, owner, local))

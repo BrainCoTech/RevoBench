@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (-0.315, 1.17, 1.68)
+                double3 target = (0, 0.62, 0.88)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    references = [
+        @../models/studio.usdc@,
+        @../models/slide_utility_knife.usdc@
+    ]
+)
+{
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 34
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.8586503894575561, -0.5125617120741535, -2.7755575615628914e-17, 0), (0.40276120752788624, -0.6747110826962881, 0.6185049430663281, -0), (-0.31702195254440385, 0.5310795102453262, 0.7857809080160439, 0), (-0.23399999999999999, 1.0220000000000002, 1.4550000000000003, 1.0000000000000002) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "SlideDetail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 33
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.8761273872437287, -0.4820796628374585, 0, 0), (0.4061260375676108, -0.7380899291446141, 0.5387809370281489, -0), (-0.2597353324657799, 0.4720407346551999, 0.8424459044324862, 0), (-0.11500000000000003, 0.8249999999999998, 1.2169999999999999, 0.9999999999999998) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
+

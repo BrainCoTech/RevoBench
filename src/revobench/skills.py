@@ -48,6 +48,7 @@ from .pipette import Pipette
 from .power_drill import PowerDrill
 from .precision_weighing import PrecisionWeighing
 from .stack import Stack
+from .tabletop import TASKS as TABLETOP_TASKS
 from .turntable import Turntable
 from .typing_task import Typing
 
@@ -65,6 +66,7 @@ DESK_TASKS = {
 
 CONTROLLERS = {
     **DESK_TASKS,
+    **TABLETOP_TASKS,
     "assembly_bench": AssemblyBench,
     "bakery_tongs": BakeryTongs,
     "bun_weighing": BunWeighing,

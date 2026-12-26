@@ -1,6 +1,7 @@
 # Preserve pinned bytes, including upstream license files.
 src/revobench/notices/* -text whitespace=-blank-at-eof
 src/revobench/policies/** -text
+src/revobench/models/**/PROVENANCE.md -text
 *.usda -text
 *.usdc binary
 *.pt binary

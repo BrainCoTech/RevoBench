@@ -170,7 +170,7 @@ def scene_name(task):
     return " ".join(spellings.get(word, word.title()) for word in task.split("_"))
 
 
-def run(app, scenes, index):
+def run(app, scenes, index, *, on_frame=None):
     initial = scenes[index]
     scenes = sorted(scenes, key=lambda p: (not has_skills(p.stem), scene_name(p.stem).lower()))
     index = scenes.index(initial)
@@ -308,6 +308,8 @@ def run(app, scenes, index):
                         product.hydra_texture.set_updates_enabled(False)
             if panels["Tactile"].visible:
                 touch.update()
+            if on_frame is not None and not on_frame(skills, switch, selection, scenes):
+                break
             # Kit's limiter only times app.update(). Include physics and sensors
             # in the same 30 Hz frame budget so a slow frame never sleeps twice.
             remaining = 1 / 30 - (monotonic() - start)

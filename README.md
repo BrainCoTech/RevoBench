@@ -2,18 +2,18 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-50%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-75%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
 [![Website](https://img.shields.io/badge/Project-Website-2EA44F?style=for-the-badge)](https://braincotech.github.io/revobench-web/)
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[Tasks & Skills Catalog (50 scenes)](docs/TASKS.md) · [Five desk task recordings](docs/TASK_VIDEOS.md#desk-skills) · [25 Blender videos at 1.5×](docs/TASK_VIDEOS.md#blender-25) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
+[Tasks & Skills Catalog (75 scenes)](docs/TASKS.md) · [Five desk task recordings](docs/TASK_VIDEOS.md#desk-skills) · [25 Blender videos at 1.5×](docs/TASK_VIDEOS.md#blender-25) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 
 **RevoBench is a benchmark for tactile dexterity and bimanual manipulation in embodied AI.** During a delicate grasp, a robot’s fingers often block the camera’s view of the contact points. RevoBench explores how robots can combine vision and touch to coordinate both hands and adjust their grip as they move.
 
 This repository contains an interactive viewer built on Isaac Sim. Run `revobench visualize` on Ubuntu to control RevoTron’s arms and fingers with your mouse or run a built-in skill. Watch the motion from the head and wrist cameras, then switch to the tactile panel to see where the fingertips make contact and how pressure shifts across the fingers and palms.
 
-Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 50 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
+Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 75 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
 
 [![RevoTron holding a cube in its right hand, with fingertip and palm readings on the right and motion controls below](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
@@ -35,7 +35,7 @@ revobench visualize
 
 The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **50 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 50 task IDs & screenshots](docs/TASKS.md)):
+The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **75 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 75 task IDs & screenshots](docs/TASKS.md)):
 
 ```bash
 revobench visualize --list
@@ -60,7 +60,7 @@ Scene objects stay fixed during manual control and do not block hand motion. Use
 
 ## Skills
 
-[![Browse all 50 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2050%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![Browse all 75 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2075%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
 
 Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. Scenes with **Run All** / **Finish All** can chain all remaining steps continuously while preserving physical state between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
 
@@ -77,6 +77,9 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Coin Roll](docs/TASKS.md#coin_roll) | `coin_roll` | Left/Right Hand + Roll Left, Roll Right, Toss to L, Toss to R |
 | [Cube · Single Hand](docs/TASKS.md#cube_reorient) | `cube_reorient` | Scramble → Solve |
 | [Cup Hang](docs/TASKS.md#cup_hang) | `cup_hang` | Hang Cup |
+| [Scrub Cup Interior](docs/TASKS.md#daily_tabletop_scrub_cup_interior) | `daily_tabletop_scrub_cup_interior` | Scrub cup interior |
+| [Sweep Waste Into Dustpan](docs/TASKS.md#daily_tabletop_sweep_waste_into_dustpan) | `daily_tabletop_sweep_waste_into_dustpan` | Sweep into Pan |
+| [Unscrew Bottle Cap](docs/TASKS.md#daily_tabletop_unscrew_bottle_cap) | `daily_tabletop_unscrew_bottle_cap` | Unscrew bottle cap |
 | [Desk Books](docs/TASKS.md#desk_books) | `desk_books` | Run All · Close Book → Shelve Orbit → Shelve Atlas → Shelve Alpine |
 | [Desk Cup](docs/TASKS.md#desk_cup) | `desk_cup` | Run All · Store Scoop → Remove Lid → Hang Cup |
 | [Desk Drawer](docs/TASKS.md#desk_drawer) | `desk_drawer` | Run All · Clear Paper → Open Drawer → Store Eraser → Store Stapler → Close Drawer |
@@ -109,9 +112,31 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Plug Charger](docs/TASKS.md#plug_charger) | `plug_charger` | Plug In |
 | [Power Drill](docs/TASKS.md#power_drill) | `power_drill` | Pick Up Drill → Align → Put Back |
 | [Precision Weighing](docs/TASKS.md#precision_weighing) | `precision_weighing` | Target (g) → Execute |
+| [Erase Board](docs/TASKS.md#proposal_05_erase_board) | `proposal_05_erase_board` | Erase board |
+| [Turn Bread](docs/TASKS.md#proposal_07_turn_bread) | `proposal_07_turn_bread` | Turn bread |
+| [Extract Brushpen](docs/TASKS.md#proposal_16_extract_brushpen) | `proposal_16_extract_brushpen` | Extract brushpen |
+| [Pack Tetris](docs/TASKS.md#proposal_24_pack_tetris) | `proposal_24_pack_tetris` | Pack pieces |
+| [Reindex Tubes](docs/TASKS.md#proposal_27_reindex_tubes) | `proposal_27_reindex_tubes` | Swap tubes |
+| [Extract L Piece](docs/TASKS.md#proposal_28_extract_l_piece) | `proposal_28_extract_l_piece` | Turn through gap |
+| [Extract Bottom Book](docs/TASKS.md#proposal_31_bottom_book) | `proposal_31_bottom_book` | Unload and pull |
+| [Two Bottles One Grasp](docs/TASKS.md#proposal_38_two_bottles_one_grasp) | `proposal_38_two_bottles_one_grasp` | Move both bottles |
+| [Hat Brim Handover](docs/TASKS.md#proposal_40_hat_brim) | `proposal_40_hat_brim` | Regrip and turn |
+| [Roll and Catch](docs/TASKS.md#proposal_43_roll_and_catch) | `proposal_43_roll_and_catch` | Roll and catch |
+| [Stamp Notebook](docs/TASKS.md#proposal_50_stamp_notebook) | `proposal_50_stamp_notebook` | Stamp notebook |
+| [Two Tools Apple](docs/TASKS.md#proposal_52_two_tools_apple) | `proposal_52_two_tools_apple` | Transfer apple |
+| [Roller Sponge](docs/TASKS.md#proposal_55_roller_sponge) | `proposal_55_roller_sponge` | Roll over sponge |
+| [Wipe Plate Faces](docs/TASKS.md#proposal_58_wipe_plate_faces) | `proposal_58_wipe_plate_faces` | Wipe both faces |
+| [Ball Plate Level](docs/TASKS.md#proposal_63_ball_plate_level) | `proposal_63_ball_plate_level` | Carry the plate |
+| [Book Ramp Ball](docs/TASKS.md#proposal_65_book_ramp_ball) | `proposal_65_book_ramp_ball` | Build ramp and roll |
+| [Meter Dice Cup](docs/TASKS.md#proposal_71_meter_dice_cup) | `proposal_71_meter_dice_cup` | Pour one at a time |
+| [Cup to Cup Ball](docs/TASKS.md#proposal_72_cup_to_cup_ball) | `proposal_72_cup_to_cup_ball` | Pour golf ball |
+| [Can Pyramid](docs/TASKS.md#proposal_75_can_pyramid) | `proposal_75_can_pyramid` | Stack cans |
+| [Utensil Safe Handover](docs/TASKS.md#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | Hand over knife safely |
+| [Loaded Skillet Support](docs/TASKS.md#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | Move loaded skillet |
 | [Pull Jenga Block](docs/TASKS.md#pull_jenga_block) | `pull_jenga_block` | Probe → Extract → Stack |
 | [Real2Sim Desk Tidy](docs/TASKS.md#real2sim_desk_tidy) | `real2sim_desk_tidy` | Clear Paper → Dock Phone → Hang Headphones |
 | [Rotate Knob](docs/TASKS.md#rotate_knob) | `rotate_knob` | Turn Knob |
+| [Slide Utility Knife](docs/TASKS.md#slide_utility_knife) | `slide_utility_knife` | Extend and Retract |
 | [Solve Burr Puzzle](docs/TASKS.md#solve_burr_puzzle) | `solve_burr_puzzle` | Brace → Pull Key → Park Key → Lift Post |
 | [SOP Lab Pipetting](docs/TASKS.md#sop_lab_pipetting) | `sop_lab_pipetting` | Pick Up → Press → Dock |
 | [Stack Blocks](docs/TASKS.md#stack_blocks) | `stack_blocks` | Stack Cube → Add Cylinder |

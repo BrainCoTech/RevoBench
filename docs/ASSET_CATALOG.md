@@ -1,6 +1,17 @@
 # 场景、策略与许可
 
-[v32 清单](../configs/assets/v32.json) 固定了全部 313 个随包文件，含 50 个场景、148 个模型、89 张纹理、6 个其他策略文件、12 个硬币指令文件和 8 份上游声明。保留 [v31 清单](../configs/assets/v31.json) 和[更早版本](../configs/assets/)供旧版本校验。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+[v33 清单](../configs/assets/v33.json) 固定了全部 459 个随包文件，含 75 个场景、223 个模型、135 张纹理、6 个其他策略文件、12 个硬币指令文件和 8 份上游声明。保留 [v32 清单](../configs/assets/v32.json) 和[更早版本](../configs/assets/)供旧版本校验。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+
+## 25 项桌面灵巧操作（Tabletop）
+
+v33 新增 25 个桌面双手灵巧操作场景（146 个资产文件：25 份场景 `.usda`、75 份模型与溯源依赖、46 张贴图），复用原有 RevoTron、摄影棚与工作台及共享碰撞配置 [tabletop_revotron_physics.usdc](../src/revobench/models/tabletop_revotron_physics.usdc)。每个场景均为独立的显示层与 PhysX 刚体物理层，无隐形辅助件、无物体运动学锁死。
+
+- **日常与工具操作**：`slide_utility_knife`、`daily_tabletop_scrub_cup_interior`、`daily_tabletop_sweep_waste_into_dustpan`、`daily_tabletop_unscrew_bottle_cap`、`proposal_05_erase_board`、`proposal_07_turn_bread`、`proposal_50_stamp_notebook`、`proposal_52_two_tools_apple`、`proposal_55_roller_sponge`、`proposal_58_wipe_plate_faces`、`proposal_76_utensil_safe_handover`。
+- **受限取物、几何装配与多物握持**：`proposal_16_extract_brushpen`、`proposal_24_pack_tetris`、`proposal_27_reindex_tubes`、`proposal_28_extract_l_piece`、`proposal_31_bottom_book`、`proposal_38_two_bottles_one_grasp`、`proposal_40_hat_brim`、`proposal_75_can_pyramid`。
+- **动态引导、倾倒计量与承重协同**：`proposal_43_roll_and_catch`、`proposal_63_ball_plate_level`、`proposal_65_book_ramp_ball`、`proposal_71_meter_dice_cup`、`proposal_72_cup_to_cup_ball`、`proposal_91_loaded_skillet_support`。
+- **溯源说明**：随包提供的来源说明包括 `daily_tabletop_scrub_cup_interior`（Bench2Dex `025_mug`）的 [PROVENANCE.md](../src/revobench/models/scrub_cup_source/PROVENANCE.md) 和 `proposal_05_erase_board`（Bench2Dex `219_mini-chalkboard`、`217_whiteboard-eraser`）的 [PROVENANCE.md](../src/revobench/models/erase_board_source/PROVENANCE.md)。`slide_utility_knife` 的 DexVerse 来源版本和原始文件 SHA-256 见[构建脚本](../tools/build_slide_utility_knife.py)，[来源清单](../configs/assets/source_catalog.json) 记录了原始资产目录及用于校验哈希的 [v33 清单](../configs/assets/v33.json)。
+
+从 v33 源码或 wheel 恢复全部文件，保持 `revobench/` 相对路径不变。各场景的构建脚本位于 `tools/build_*.py`，可使用 `python tools/asset_sources.py check --usd` 校验全部文件与 USD 引用，并在 Ubuntu Isaac Sim 环境中用 `python tests/run_tabletop_kit.py` 运行全量 Kit 回归检查。
 
 ## 桌面整理与收纳
 

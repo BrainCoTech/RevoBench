@@ -27,12 +27,18 @@ readme = "README.md"
 revobench = "revobench:main"
 
 [tool.setuptools]
-packages = ["revobench"]
+packages = ["revobench", "revobench.tabletop"]
 package-dir = {"" = "src"}
 
 [tool.setuptools.package-data]
 revobench = [
     "scenes/*.usda", "models/*.usdc", "textures/*.png", "textures/*.jpg", "textures/*.jpeg",
+    "models/utility_source/*.usd", "models/utility_source/resource/*.usd",
+    "models/utility_source/resource/img/*.png", "models/utility_source/resource/v_0/*.usd",
+    "models/scrub_cup_source/*.png", "models/scrub_cup_source/*.md",
+    "models/scrub_cup_source/025_mug/*.png", "models/scrub_cup_source/025_mug/*.usd",
+    "models/erase_board_source/*.png", "models/erase_board_source/*.md",
+    "models/erase_board_source/*/*.glb",
     "policies/assembly_bench/parameters.json", "policies/assembly_bench/parameters_v2.json",
     "policies/cube_reorient/teacher.pt",
     "models/beanbag_toss.mjb.xz", "policies/beanbag_toss/student.npz",

@@ -1,8 +1,48 @@
 {
-  "selection": "v32.json",
-  "selection_sha256": "8030f28b88bb080e26a906b44c70ccdf19a4b1036b70f48ad47fee6ca8558c0e",
-  "restore": "Restore all v32 assets from this checkout or its wheel, preserving paths under revobench/. Run python tools/asset_sources.py check from the source root.",
+  "selection": "v33.json",
+  "selection_sha256": "71c626edd54b264fbd45e99814892f46d56b5f56fd65944f165c8f83afffd7a4",
+  "restore": "Restore all v33 assets from this checkout or its wheel, preserving paths under revobench/. Run python tools/asset_sources.py check from the source root.",
   "sources": [
+    {
+      "id": "tabletop_25_v1",
+      "acquisition": "25 tabletop dexterous manipulation scenes built on the shared RevoTron studio and stack_blocks_physics workbench.",
+      "upstream": "RevoBench contributors (tools/build_*.py for 25 tabletop tasks). Three tasks include bundled scan sources: slide_utility_knife (utility_source), daily_tabletop_scrub_cup_interior (Bench2Dex 025_mug), and proposal_05_erase_board (Bench2Dex 219_mini-chalkboard and 217_whiteboard-eraser). Reuse existing studio, robot and workbench layers.",
+      "revision": {
+        "version": 1,
+        "manifest": "v33.json",
+        "added_files": 146,
+        "scenes": [
+          "daily_tabletop_scrub_cup_interior",
+          "daily_tabletop_sweep_waste_into_dustpan",
+          "daily_tabletop_unscrew_bottle_cap",
+          "proposal_05_erase_board",
+          "proposal_07_turn_bread",
+          "proposal_16_extract_brushpen",
+          "proposal_24_pack_tetris",
+          "proposal_27_reindex_tubes",
+          "proposal_28_extract_l_piece",
+          "proposal_31_bottom_book",
+          "proposal_38_two_bottles_one_grasp",
+          "proposal_40_hat_brim",
+          "proposal_43_roll_and_catch",
+          "proposal_50_stamp_notebook",
+          "proposal_52_two_tools_apple",
+          "proposal_55_roller_sponge",
+          "proposal_58_wipe_plate_faces",
+          "proposal_63_ball_plate_level",
+          "proposal_65_book_ramp_ball",
+          "proposal_71_meter_dice_cup",
+          "proposal_72_cup_to_cup_ball",
+          "proposal_75_can_pyramid",
+          "proposal_76_utensil_safe_handover",
+          "proposal_91_loaded_skillet_support",
+          "slide_utility_knife"
+        ]
+      },
+      "license": "Apache-2.0 for project-authored geometry, builders and textures. Existing studio/robot terms in NOTICE and bundled third-party scan provenance files under models/*_source/PROVENANCE.md apply.",
+      "processing": "All 25 scenes use dynamic PhysX rigid bodies without kinematic shortcuts, with matching visual and collision layers and the shared tabletop_revotron_physics.usdc. The slide_utility_knife blade travels on an 80 mm prismatic joint. Verify packaged files and USD relative paths via configs/assets/v33.json.",
+      "restore": "Restore v33 package files and referenced layers with paths intact from source or wheel. Run python tools/asset_sources.py check --usd to verify all 459 files and 284 USD layers."
+    },
     {
       "id": "desk_organization_v1",
       "acquisition": "Original lamp switch and lighting on the existing Real2Sim desk.",

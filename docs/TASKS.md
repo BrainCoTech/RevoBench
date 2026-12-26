@@ -2,7 +2,7 @@
 
 **English** | [简体中文](TASKS.zh-CN.md) · [← Back to README](../README.md)
 
-RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with built-in **Skills** and live camera & RevoSim MT tactile feedback.
+RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with built-in **Skills** and live camera & RevoSim MT tactile feedback.
 
 > **How to use**: Run `revobench visualize --task <task_id>` or pick any scene from the alphabetical **Scene** dropdown. Multi-step skills unlock the next button once the previous step succeeds; scenes with **Run All** / **Finish All** can chain all steps continuously. You can take over with mouse **Direct Control** at any time, or press **Reset** to restore the initial layout. All scenes run locally in Isaac Sim 5.1.0 PhysX (except `beanbag_toss`, which resolves contacts in MuJoCo at 480 Hz and renders in Isaac Sim).
 
@@ -19,47 +19,72 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 | 7 | [Coin Roll](#coin_roll) | `coin_roll` | `Left Hand` / `Right Hand` + `Roll Left`, `Roll Right`, `Toss to L`, `Toss to R` |
 | 8 | [Cube · Single Hand](#cube_reorient) | `cube_reorient` | `Examples` / `Random 3` / `Random 6` → `Scramble` → `Solve` |
 | 9 | [Cup Hang](#cup_hang) | `cup_hang` | `Hang Cup` |
-| 10 | [Desk Books](#desk_books) | `desk_books` | `Run All` / `Finish All` or `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine` |
-| 11 | [Desk Cup](#desk_cup) | `desk_cup` | `Run All` / `Finish All` or `Store Scoop` → `Remove Lid` → `Hang Cup` |
-| 12 | [Desk Drawer](#desk_drawer) | `desk_drawer` | `Run All` / `Finish All` or `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer` |
-| 13 | [Desk Glasses](#desk_glasses) | `desk_glasses` | `Run All` / `Finish All` or `Fold Temples` → `Store Glasses` |
-| 14 | [Desk Organization](#desk_organization) | `desk_organization` | `Run All` / `Finish All` or `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off` |
-| 15 | [Desk Pens](#desk_pens) | `desk_pens` | `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen` |
-| 16 | [DJ Turntable](#dj_turntable) | `dj_turntable` | `DJ Set` |
-| 17 | [Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn` |
-| 18 | [Fasten Screw](#fasten_screw) | `fasten_screw` | `Pick Up` → `Fasten` → `Dock` |
-| 19 | [Fold Glasses](#fold_glasses) | `fold_glasses` | `Fold Temples` → `Lift & Place` |
-| 20 | [Folder Store Pen](#folder_store_pen) | `folder_store_pen` | `Lift Pen` → `Open` → `Store Pen` → `Close` |
-| 21 | [Fridge Drinks](#fridge_drinks) | `fridge_drinks` | `Open Door` → `Take Orange` → `Take Lime` → `Close Door` |
-| 22 | [Fruit Basket](#fruit_basket) | `fruit_basket` | `Fill Basket` |
-| 23 | [Hammer](#hammer) | `hammer` | `Pick Up Hammer` → `Drive Nail` |
-| 24 | [Insert Peg](#insert_peg) | `insert_peg` | `Insert Peg` |
-| 25 | [Insert Pen](#insert_pen) | `insert_pen` | `Insert Pen` |
-| 26 | [Insert Pipette](#insert_pipette) | `insert_pipette` | `Insert Pipette` |
-| 27 | [Install DIMM Power On](#install_dimm_power_on) | `install_dimm_power_on` | `Install DIMM` → `Power On` |
-| 28 | [Kitchen](#kitchen) | `kitchen` | `Move Potato` → `Move Meat 1` → `Move Meat 2` |
-| 29 | [Lift Bucket](#lift_bucket) | `lift_bucket` | `Carry Bucket` |
-| 30 | [Lift Carton](#lift_carton) | `lift_carton` | `Refresh Target`, `Move Carton` |
-| 31 | [Lift Kettle Lid](#lift_kettle_lid) | `lift_kettle_lid` | `Lift Lid` → `Lower Lid` |
-| 32 | [Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `Lift Lid` → `Lower Lid` |
-| 33 | [Make Burger](#make_burger) | `make_burger` | `Run All` / `Finish All` or `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top` |
-| 34 | [Marker Capping](#marker_capping) | `marker_capping` | `Cap & Store` |
-| 35 | [Open Book](#open_book) | `open_book` | `Take Book` → `Set Down` → `Open` |
-| 36 | [Open Fridge](#open_fridge) | `open_fridge` | `Open Fridge` |
-| 37 | [Open Stapler](#open_stapler) | `open_stapler` | `Open` → `Close` |
-| 38 | [Pen Spin](#pen_spin) | `pen_spin` | `Grasp & Start`, `Forward`, `Reverse`, `Stop` |
-| 39 | [Plug Charger](#plug_charger) | `plug_charger` | `Plug In` |
-| 40 | [Power Drill](#power_drill) | `power_drill` | `Pick Up Drill` → `Align` → `Put Back` |
-| 41 | [Precision Weighing](#precision_weighing) | `precision_weighing` | `Target (g)` (`1`–`100`, default `50`) → `Execute` |
-| 42 | [Pull Jenga Block](#pull_jenga_block) | `pull_jenga_block` | `Probe` → `Extract` → `Stack` |
-| 43 | [Real2Sim Desk Tidy](#real2sim_desk_tidy) | `real2sim_desk_tidy` | `Clear Paper` → `Dock Phone` → `Hang Headphones` |
-| 44 | [Rotate Knob](#rotate_knob) | `rotate_knob` | `Turn Knob` |
-| 45 | [Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
-| 46 | [SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `Pick Up` → `Press` → `Dock` |
-| 47 | [Stack Blocks](#stack_blocks) | `stack_blocks` | `Stack Cube` → `Add Cylinder` |
-| 48 | [Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `Remove 50mm` → `Mount 85mm` |
-| 49 | [Type Text](#type_text) | `type_text` | `Text field` → `Type` |
-| 50 | [Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `Lift Board` → `Guide Marble` → `Set Down` |
+| 10 | [Scrub Cup Interior](#daily_tabletop_scrub_cup_interior) | `daily_tabletop_scrub_cup_interior` | `Scrub cup interior` |
+| 11 | [Sweep Waste Into Dustpan](#daily_tabletop_sweep_waste_into_dustpan) | `daily_tabletop_sweep_waste_into_dustpan` | `Sweep into Pan` |
+| 12 | [Unscrew Bottle Cap](#daily_tabletop_unscrew_bottle_cap) | `daily_tabletop_unscrew_bottle_cap` | `Unscrew bottle cap` |
+| 13 | [Desk Books](#desk_books) | `desk_books` | `Run All` / `Finish All` or `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine` |
+| 14 | [Desk Cup](#desk_cup) | `desk_cup` | `Run All` / `Finish All` or `Store Scoop` → `Remove Lid` → `Hang Cup` |
+| 15 | [Desk Drawer](#desk_drawer) | `desk_drawer` | `Run All` / `Finish All` or `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer` |
+| 16 | [Desk Glasses](#desk_glasses) | `desk_glasses` | `Run All` / `Finish All` or `Fold Temples` → `Store Glasses` |
+| 17 | [Desk Organization](#desk_organization) | `desk_organization` | `Run All` / `Finish All` or `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off` |
+| 18 | [Desk Pens](#desk_pens) | `desk_pens` | `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen` |
+| 19 | [DJ Turntable](#dj_turntable) | `dj_turntable` | `DJ Set` |
+| 20 | [Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn` |
+| 21 | [Fasten Screw](#fasten_screw) | `fasten_screw` | `Pick Up` → `Fasten` → `Dock` |
+| 22 | [Fold Glasses](#fold_glasses) | `fold_glasses` | `Fold Temples` → `Lift & Place` |
+| 23 | [Folder Store Pen](#folder_store_pen) | `folder_store_pen` | `Lift Pen` → `Open` → `Store Pen` → `Close` |
+| 24 | [Fridge Drinks](#fridge_drinks) | `fridge_drinks` | `Open Door` → `Take Orange` → `Take Lime` → `Close Door` |
+| 25 | [Fruit Basket](#fruit_basket) | `fruit_basket` | `Fill Basket` |
+| 26 | [Hammer](#hammer) | `hammer` | `Pick Up Hammer` → `Drive Nail` |
+| 27 | [Insert Peg](#insert_peg) | `insert_peg` | `Insert Peg` |
+| 28 | [Insert Pen](#insert_pen) | `insert_pen` | `Insert Pen` |
+| 29 | [Insert Pipette](#insert_pipette) | `insert_pipette` | `Insert Pipette` |
+| 30 | [Install DIMM Power On](#install_dimm_power_on) | `install_dimm_power_on` | `Install DIMM` → `Power On` |
+| 31 | [Kitchen](#kitchen) | `kitchen` | `Move Potato` → `Move Meat 1` → `Move Meat 2` |
+| 32 | [Lift Bucket](#lift_bucket) | `lift_bucket` | `Carry Bucket` |
+| 33 | [Lift Carton](#lift_carton) | `lift_carton` | `Refresh Target`, `Move Carton` |
+| 34 | [Lift Kettle Lid](#lift_kettle_lid) | `lift_kettle_lid` | `Lift Lid` → `Lower Lid` |
+| 35 | [Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `Lift Lid` → `Lower Lid` |
+| 36 | [Make Burger](#make_burger) | `make_burger` | `Run All` / `Finish All` or `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top` |
+| 37 | [Marker Capping](#marker_capping) | `marker_capping` | `Cap & Store` |
+| 38 | [Open Book](#open_book) | `open_book` | `Take Book` → `Set Down` → `Open` |
+| 39 | [Open Fridge](#open_fridge) | `open_fridge` | `Open Fridge` |
+| 40 | [Open Stapler](#open_stapler) | `open_stapler` | `Open` → `Close` |
+| 41 | [Pen Spin](#pen_spin) | `pen_spin` | `Grasp & Start`, `Forward`, `Reverse`, `Stop` |
+| 42 | [Plug Charger](#plug_charger) | `plug_charger` | `Plug In` |
+| 43 | [Power Drill](#power_drill) | `power_drill` | `Pick Up Drill` → `Align` → `Put Back` |
+| 44 | [Precision Weighing](#precision_weighing) | `precision_weighing` | `Target (g)` (`1`–`100`, default `50`) → `Execute` |
+| 45 | [Erase Board](#proposal_05_erase_board) | `proposal_05_erase_board` | `Erase board` |
+| 46 | [Turn Bread](#proposal_07_turn_bread) | `proposal_07_turn_bread` | `Turn bread` |
+| 47 | [Extract Brushpen](#proposal_16_extract_brushpen) | `proposal_16_extract_brushpen` | `Extract brushpen` |
+| 48 | [Pack Tetris](#proposal_24_pack_tetris) | `proposal_24_pack_tetris` | `Pack pieces` |
+| 49 | [Reindex Tubes](#proposal_27_reindex_tubes) | `proposal_27_reindex_tubes` | `Swap tubes` |
+| 50 | [Extract L Piece](#proposal_28_extract_l_piece) | `proposal_28_extract_l_piece` | `Turn through gap` |
+| 51 | [Extract Bottom Book](#proposal_31_bottom_book) | `proposal_31_bottom_book` | `Unload and pull` |
+| 52 | [Two Bottles One Grasp](#proposal_38_two_bottles_one_grasp) | `proposal_38_two_bottles_one_grasp` | `Move both bottles` |
+| 53 | [Hat Brim Handover](#proposal_40_hat_brim) | `proposal_40_hat_brim` | `Regrip and turn` |
+| 54 | [Roll and Catch](#proposal_43_roll_and_catch) | `proposal_43_roll_and_catch` | `Roll and catch` |
+| 55 | [Stamp Notebook](#proposal_50_stamp_notebook) | `proposal_50_stamp_notebook` | `Stamp notebook` |
+| 56 | [Two Tools Apple](#proposal_52_two_tools_apple) | `proposal_52_two_tools_apple` | `Transfer apple` |
+| 57 | [Roller Sponge](#proposal_55_roller_sponge) | `proposal_55_roller_sponge` | `Roll over sponge` |
+| 58 | [Wipe Plate Faces](#proposal_58_wipe_plate_faces) | `proposal_58_wipe_plate_faces` | `Wipe both faces` |
+| 59 | [Ball Plate Level](#proposal_63_ball_plate_level) | `proposal_63_ball_plate_level` | `Carry the plate` |
+| 60 | [Book Ramp Ball](#proposal_65_book_ramp_ball) | `proposal_65_book_ramp_ball` | `Build ramp and roll` |
+| 61 | [Meter Dice Cup](#proposal_71_meter_dice_cup) | `proposal_71_meter_dice_cup` | `Pour one at a time` |
+| 62 | [Cup to Cup Ball](#proposal_72_cup_to_cup_ball) | `proposal_72_cup_to_cup_ball` | `Pour golf ball` |
+| 63 | [Can Pyramid](#proposal_75_can_pyramid) | `proposal_75_can_pyramid` | `Stack cans` |
+| 64 | [Utensil Safe Handover](#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | `Hand over knife safely` |
+| 65 | [Loaded Skillet Support](#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | `Move loaded skillet` |
+| 66 | [Pull Jenga Block](#pull_jenga_block) | `pull_jenga_block` | `Probe` → `Extract` → `Stack` |
+| 67 | [Real2Sim Desk Tidy](#real2sim_desk_tidy) | `real2sim_desk_tidy` | `Clear Paper` → `Dock Phone` → `Hang Headphones` |
+| 68 | [Rotate Knob](#rotate_knob) | `rotate_knob` | `Turn Knob` |
+| 69 | [Slide Utility Knife](#slide_utility_knife) | `slide_utility_knife` | `Extend and Retract` |
+| 70 | [Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
+| 71 | [SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `Pick Up` → `Press` → `Dock` |
+| 72 | [Stack Blocks](#stack_blocks) | `stack_blocks` | `Stack Cube` → `Add Cylinder` |
+| 73 | [Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `Remove 50mm` → `Mount 85mm` |
+| 74 | [Type Text](#type_text) | `type_text` | `Text field` → `Type` |
+| 75 | [Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `Lift Board` → `Guide Marble` → `Set Down` |
 
 ## All Tasks
 
@@ -179,6 +204,45 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 - **Skills**: `Hang Cup`
 - **What it does**: Grasps the mug on the table, lifts and tilts its opening onto the wooden rack peg, and releases once the rack supports the cup.
 - **Good to know**: Contact-driven PhysX skill checking rack support before finger release so the mug remains stably hung.
+
+---
+
+<a id="daily_tabletop_scrub_cup_interior"></a>
+
+### Scrub Cup Interior (`daily_tabletop_scrub_cup_interior`)
+
+[![Scrub Cup Interior](images/tasks/daily_tabletop_scrub_cup_interior.jpg)](images/tasks/daily_tabletop_scrub_cup_interior.jpg)
+
+- **Launch**: `revobench visualize --task daily_tabletop_scrub_cup_interior`
+- **Skills**: `Scrub cup interior`
+- **What it does**: The left hand steadies a ceramic mug on the table. The right hand picks up a round brush, scrubs the inner wall, then returns the brush to the table.
+- **Good to know**: The brush must contact at least three inner-wall quadrants. Both the brush tip and the contact point must sweep at least 270° net around the mug and cover at least 270° under load. Isaac Sim 5.1.0 runs PhysX at 480 Hz. The RevoSim MT target is `Mug + brush`.
+
+---
+
+<a id="daily_tabletop_sweep_waste_into_dustpan"></a>
+
+### Sweep Waste Into Dustpan (`daily_tabletop_sweep_waste_into_dustpan`)
+
+[![Sweep Waste Into Dustpan](images/tasks/daily_tabletop_sweep_waste_into_dustpan.jpg)](images/tasks/daily_tabletop_sweep_waste_into_dustpan.jpg)
+
+- **Launch**: `revobench visualize --task daily_tabletop_sweep_waste_into_dustpan`
+- **Skills**: `Sweep into Pan`
+- **What it does**: Both hands take overhand grips on a desktop brush and dustpan, seat the beveled dustpan lip flat against the table, sweep three crumpled paper balls directly over the lip with the bristles in one clean stroke, and withdraw the brush while retaining all three balls inside.
+- **Good to know**: Native PhysX (480 Hz) bimanual tabletop skill verifying dorsal-up handle grasps, continuous bristle-on-table pressure, direct bristle-only driving across the lip with zero hand-paper contact or rollback, >5 s settled retention in the pan, and 10-finger RevoSim MT feedback (`Dustpan + brush`).
+
+---
+
+<a id="daily_tabletop_unscrew_bottle_cap"></a>
+
+### Unscrew Bottle Cap (`daily_tabletop_unscrew_bottle_cap`)
+
+[![Unscrew Bottle Cap](images/tasks/daily_tabletop_unscrew_bottle_cap.jpg)](images/tasks/daily_tabletop_unscrew_bottle_cap.jpg)
+
+- **Launch**: `revobench visualize --task daily_tabletop_unscrew_bottle_cap`
+- **Skills**: `Unscrew bottle cap`
+- **What it does**: The left hand braces a standing cylindrical bottle directly on the desk while the right hand grasps its ribbed blue cap, twists it counterclockwise along real three-start helical threads past mechanical release, lifts the cap clear of the neck, and sets it down separately on the tabletop.
+- **Good to know**: Native PhysX (480 Hz) free-body thread unscrewing skill with zero joints or auxiliary blocks; verifies physical thread-pitch coupling and helical ramp loading (with a straight-pull control proving mechanical locking without rotation), continuous bottle desk support (drift ≤20 mm), final separation ≥10 mm, 2 s hands-free rest, and dual-hand RevoSim MT feedback (`Bottle + cap`).
 
 ---
 
@@ -603,6 +667,279 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 
 ---
 
+<a id="proposal_05_erase_board"></a>
+
+### Erase Board (`proposal_05_erase_board`)
+
+[![Erase Board](images/tasks/proposal_05_erase_board.jpg)](images/tasks/proposal_05_erase_board.jpg)
+
+- **Launch**: `revobench visualize --task proposal_05_erase_board`
+- **Skills**: `Erase board`
+- **What it does**: The left hand braces the top frame of a tabletop mini chalkboard while the right hand picks up the felt eraser, wipes across the slate with the black felt face pressed flat against the board, and sets the eraser down.
+- **Good to know**: The felt must stay within 15° of the slate, and its contact footprint must cover at least 90% of the target area. The 480 Hz PhysX checks also track contact loads and the left-hand brace. The RevoSim MT target is `Chalkboard + eraser`.
+
+---
+
+<a id="proposal_07_turn_bread"></a>
+
+### Turn Bread (`proposal_07_turn_bread`)
+
+[![Turn Bread](images/tasks/proposal_07_turn_bread.jpg)](images/tasks/proposal_07_turn_bread.jpg)
+
+- **Launch**: `revobench visualize --task proposal_07_turn_bread`
+- **Skills**: `Turn bread`
+- **What it does**: Both hands pick up a four-tine fork and a flat spatula in overhand grips, slide the spatula under a slice of toast while bracing the crust with the fork, flip the toast 180° onto its other side, cushion its landing with the fork, center it on the plate, and return both utensils to the table.
+- **Good to know**: Native PhysX (480 Hz) bimanual tool-coordination skill with free rigid bodies and differentiated handle/steel friction; verifies full 180° turn inside the plate rim, continuous upward support, natural dorsal-up grips, zero hand-toast contact, and 10-finger RevoSim MT feedback (`Fork + spatula`).
+
+---
+
+<a id="proposal_16_extract_brushpen"></a>
+
+### Extract Brushpen (`proposal_16_extract_brushpen`)
+
+[![Extract Brushpen](images/tasks/proposal_16_extract_brushpen.jpg)](images/tasks/proposal_16_extract_brushpen.jpg)
+
+- **Launch**: `revobench visualize --task proposal_16_extract_brushpen`
+- **Skills**: `Extract brushpen`
+- **What it does**: The left hand steadies a hardcover book resting on the shaft of a calligraphy brushpen while the right hand grasps the exposed bamboo barrel, draws the brushpen smoothly along its axis without disturbing the book or pressing the bristles, and sets it down clear of the cover.
+- **Good to know**: Native PhysX (480 Hz) bimanual skill with differentiated shaft/grip friction; verifies real initial book load, zero bristle contact, bounded book slip (≤20 mm) and lift (≤30 mm), final separation ≥20 mm, dorsal-up hand posture, and simultaneous bimanual RevoSim MT feedback (`Book + brushpen`).
+
+---
+
+<a id="proposal_24_pack_tetris"></a>
+
+### Pack Tetris (`proposal_24_pack_tetris`)
+
+[![Pack Tetris](images/tasks/proposal_24_pack_tetris.jpg)](images/tasks/proposal_24_pack_tetris.jpg)
+
+- **Launch**: `revobench visualize --task proposal_24_pack_tetris`
+- **Skills**: `Pack pieces`
+- **What it does**: Both hands take turns lifting four wooden polyomino blocks (Z, T, L, I) by their chamfered sidewalls, rotating each piece in midair to match its marked outline in the walnut tray, and releasing them cleanly without mutual collisions.
+- **Good to know**: Native PhysX (480 Hz) bimanual packing skill with zero top handles; verifies real midair lift and rotation for every piece, sub-millimeter final placement (≤3 mm, ≤5°), full 2 s released tray stability, natural overhand posture, and 5-finger RevoSim MT feedback (`T + I  /  Z + L`).
+
+---
+
+<a id="proposal_27_reindex_tubes"></a>
+
+### Reindex Tubes (`proposal_27_reindex_tubes`)
+
+[![Reindex Tubes](images/tasks/proposal_27_reindex_tubes.jpg)](images/tasks/proposal_27_reindex_tubes.jpg)
+
+- **Launch**: `revobench visualize --task proposal_27_reindex_tubes`
+- **Skills**: `Swap tubes`
+- **What it does**: Using the empty fourth bore of a walnut laboratory rack as a buffer, the right hand exchanges the red and blue graduated glass sample tubes in three vertical extract-transfer-insert steps while leaving the middle amber witness tube untouched.
+- **Good to know**: Native PhysX (480 Hz) precision insertion skill with differentiated upper-barrel grip and lower-bore slide friction; verifies full vertical clearance before lateral motion, high over-tube transfer clearance, minimal rack/witness drift, upright seating (≤10°), and 3-finger RevoSim MT feedback (`Sample tubes`).
+
+---
+
+<a id="proposal_28_extract_l_piece"></a>
+
+### Extract L Piece (`proposal_28_extract_l_piece`)
+
+[![Extract L Piece](images/tasks/proposal_28_extract_l_piece.jpg)](images/tasks/proposal_28_extract_l_piece.jpg)
+
+- **Launch**: `revobench visualize --task proposal_28_extract_l_piece`
+- **Skills**: `Turn through gap`
+- **What it does**: The right hand grasps a chamfered wooden L-shaped block from above, feeds its long arm at low height into the narrow throat formed by a hardcover book and a tea tin, rotates smoothly in the gap to clear the trailing foot without passing over the obstacles, and places it flat in the target zone.
+- **Good to know**: Native PhysX (480 Hz) constrained-passage skill using scanned book and tea-tin meshes; verifies that the real mesh throat blocks straight pushes, low clearance (≤30 mm and below the book top), >30° in-gap rotation, zero obstacle collision, bounded obstacle shift (≤10 mm), and 5-finger RevoSim MT feedback (`L piece`).
+
+---
+
+<a id="proposal_31_bottom_book"></a>
+
+### Extract Bottom Book (`proposal_31_bottom_book`)
+
+[![Extract Bottom Book](images/tasks/proposal_31_bottom_book.jpg)](images/tasks/proposal_31_bottom_book.jpg)
+
+- **Launch**: `revobench visualize --task proposal_31_bottom_book`
+- **Skills**: `Unload and pull`
+- **What it does**: The left hand grips the opposing edges of a hardcover notebook carrying a free vintage alarm clock and lifts them slightly off the bottom book, while the right hand presses the exposed book cover to slide it completely clear before the left hand gently sets the notebook-and-clock stack onto the desk.
+- **Good to know**: Native PhysX (480 Hz) three-body stack skill with real scanned book, notebook, and alarm clock; verifies zero robot-clock contact, bounded clock relative shift (≤20 mm) and tilt (≤15°), clean horizontal extraction and 2 s hands-free rest, plus 4-finger dual-hand RevoSim MT feedback (`Notebook + book`).
+
+---
+
+<a id="proposal_38_two_bottles_one_grasp"></a>
+
+### Two Bottles One Grasp (`proposal_38_two_bottles_one_grasp`)
+
+[![Two Bottles One Grasp](images/tasks/proposal_38_two_bottles_one_grasp.jpg)](images/tasks/proposal_38_two_bottles_one_grasp.jpg)
+
+- **Launch**: `revobench visualize --task proposal_38_two_bottles_one_grasp`
+- **Skills**: `Move both bottles`
+- **What it does**: Using the right hand alone, the thumb opposes the middle and ring fingers across a scanned perfume bottle and hydrating-oil bottle simultaneously, lifting both upright in a single grasp, transporting them across the table, and setting both upright inside the concave ceramic plate well.
+- **Good to know**: Native PhysX (480 Hz) single-hand multi-object grasp with zero left-hand contact; verifies continuous inter-bottle compression, ≥30 mm shared lift and ≥200 mm transport, upright independent plate-base support for 2 s, natural overhead posture, and simultaneous 3-finger RevoSim MT feedback (`Perfume + oil`).
+
+---
+
+<a id="proposal_40_hat_brim"></a>
+
+### Hat Brim Handover (`proposal_40_hat_brim`)
+
+[![Hat Brim Handover](images/tasks/proposal_40_hat_brim.jpg)](images/tasks/proposal_40_hat_brim.jpg)
+
+- **Launch**: `revobench visualize --task proposal_40_hat_brim`
+- **Skills**: `Regrip and turn`
+- **What it does**: The left hand pinches both faces of a side-lying baseball cap's visor brim and lifts it clear of the desk, hands it off in midair to the right hand gripping the exterior crown, and the right hand alone rotates the cap upright with the visor facing forward and sets it down beside the untouched notebook.
+- **Good to know**: Native PhysX (480 Hz) airborne bimanual handover using scanned baseball cap and notebook meshes; verifies visor-first pickup, ≥0.2 s midair bimanual overlap, right-hand-only reorientation to within 15° of upright and forward heading, zero notebook contact, and synchronized dual-hand RevoSim MT feedback (`Baseball cap`).
+
+---
+
+<a id="proposal_43_roll_and_catch"></a>
+
+### Roll and Catch (`proposal_43_roll_and_catch`)
+
+[![Roll and Catch](images/tasks/proposal_43_roll_and_catch.jpg)](images/tasks/proposal_43_roll_and_catch.jpg)
+
+- **Launch**: `revobench visualize --task proposal_43_roll_and_catch`
+- **Skills**: `Roll and catch`
+- **What it does**: The right hand pushes a baseball so it rolls across the table past the tissue box. The open left hand stops the ball, grasps it once it is still, lifts it and sets it gently back on the table.
+- **Good to know**: The ball must roll freely for at least 150 mm between hands and travel no more than 50 mm beyond the receiving zone. The 480 Hz PhysX checks also track slip, the stop before pickup and any contact with the tissue box. The RevoSim MT target is `Baseball`.
+
+---
+
+<a id="proposal_50_stamp_notebook"></a>
+
+### Stamp Notebook (`proposal_50_stamp_notebook`)
+
+[![Stamp Notebook](images/tasks/proposal_50_stamp_notebook.jpg)](images/tasks/proposal_50_stamp_notebook.jpg)
+
+- **Launch**: `revobench visualize --task proposal_50_stamp_notebook`
+- **Skills**: `Stamp notebook`
+- **What it does**: The right hand grasps the wooden handle of a scanned stamp, aligns the die vertically over two target frames printed on a hardcover notebook cover, presses and holds each impression cleanly with full mid-air separation between targets, and sets the stamp upright back on the desk.
+- **Good to know**: Native PhysX (480 Hz) precision vertical stamping skill using scanned seal and notebook assets; verifies two distinct contact events (0.3–0.8 s dwell, ≤5 mm center error, ≤10° yaw error, ≤2 mm sole slip bound), notebook drift ≤10 mm, 2 s free rest, and 3-finger RevoSim MT feedback (`Stamp handle`).
+
+---
+
+<a id="proposal_52_two_tools_apple"></a>
+
+### Two Tools Apple (`proposal_52_two_tools_apple`)
+
+[![Two Tools Apple](images/tasks/proposal_52_two_tools_apple.jpg)](images/tasks/proposal_52_two_tools_apple.jpg)
+
+- **Launch**: `revobench visualize --task proposal_52_two_tools_apple`
+- **Skills**: `Transfer apple`
+- **What it does**: The left hand holds a serving spoon and the right hand holds a spatula to cradle a scanned red apple from underneath and the side, lifting it ≥30 mm and transferring it ≥150 mm into a concave ceramic plate without ever touching the apple with the hands before returning both utensils to the desk.
+- **Good to know**: Native PhysX (480 Hz) bimanual tool-collaboration skill with scanned apple and concave plate; verifies continuous dual-tool support throughout elevated transfer, zero robot-apple contact, 2 s settled rest inside the plate well, natural overhead posture, and synchronized dual-hand RevoSim MT feedback (`Spoon + spatula`).
+
+---
+
+<a id="proposal_55_roller_sponge"></a>
+
+### Roller Sponge (`proposal_55_roller_sponge`)
+
+[![Roller Sponge](images/tasks/proposal_55_roller_sponge.jpg)](images/tasks/proposal_55_roller_sponge.jpg)
+
+- **Launch**: `revobench visualize --task proposal_55_roller_sponge`
+- **Skills**: `Roll over sponge`
+- **What it does**: Both hands grasp opposite ends of a solid hardwood rolling pin, position its cylindrical barrel onto a scanned kitchen sponge, roll it smoothly forward and back across ≥80% of the sponge length while rotating about its own long axis, and return it to the tabletop.
+- **Good to know**: Native PhysX (480 Hz) bimanual pure-rolling skill with a single free rigid-body rolling pin (no hidden axle); verifies ≥80% forward and return contact coverage, true axial rolling-to-travel ratio ≈1.0 (forbidding pure sliding), sponge shift ≤20 mm, rigid penetration ≤0.5 mm, and 10-finger RevoSim MT feedback (`Rolling pin`).
+
+---
+
+<a id="proposal_58_wipe_plate_faces"></a>
+
+### Wipe Plate Faces (`proposal_58_wipe_plate_faces`)
+
+[![Wipe Plate Faces](images/tasks/proposal_58_wipe_plate_faces.jpg)](images/tasks/proposal_58_wipe_plate_faces.jpg)
+
+- **Launch**: `revobench visualize --task proposal_58_wipe_plate_faces`
+- **Skills**: `Wipe both faces`
+- **What it does**: The left hand directly pinches the rim of a scanned ceramic plate with no auxiliary handle while the right hand holds a scanned kitchen sponge to scrub three zones on the inner face, then tilts and flips the suspended plate in midair to wipe three zones on the outer bottom face before setting both upright on the desk.
+- **Good to know**: Native PhysX (480 Hz) handleless bimanual dish-washing skill; verifies continuous fingertip rim support across all airborne substeps, zero table strikes, 6/6 back-and-forth loaded wipe zones across inner and outer faces, 2 s upright hands-free rest, and dual-hand RevoSim MT feedback (`Plate and sponge`).
+
+---
+
+<a id="proposal_63_ball_plate_level"></a>
+
+### Ball Plate Level (`proposal_63_ball_plate_level`)
+
+[![Ball Plate Level](images/tasks/proposal_63_ball_plate_level.jpg)](images/tasks/proposal_63_ball_plate_level.jpg)
+
+- **Launch**: `revobench visualize --task proposal_63_ball_plate_level`
+- **Skills**: `Carry the plate`
+- **What it does**: Both hands grip opposite edges of a ceramic plate and carry it level to a spot beside the coaster. The golf ball is free to roll, and neither hand may touch it.
+- **Good to know**: The plate must clear the table by at least 40 mm during a horizontal carry of at least 200 mm. The ball’s horizontal offset from the plate center must not exceed 50% of the effective radius. The 480 Hz PhysX checks include a two-second rest after set-down. The RevoSim MT target is `Plate rim`.
+
+---
+
+<a id="proposal_65_book_ramp_ball"></a>
+
+### Book Ramp Ball (`proposal_65_book_ramp_ball`)
+
+[![Book Ramp Ball](images/tasks/proposal_65_book_ramp_ball.jpg)](images/tasks/proposal_65_book_ramp_ball.jpg)
+
+- **Launch**: `revobench visualize --task proposal_65_book_ramp_ball`
+- **Skills**: `Build ramp and roll`
+- **What it does**: The left hand lifts a scanned hardcover book and props one edge onto a soup can to form a freestanding inclined ramp facing a tray, then the right hand places and releases a free golf ball at the upper edge so gravity rolls it down the ramp into the tray.
+- **Good to know**: Native PhysX (480 Hz) tool-construction and gravity-rolling skill with four scanned objects; verifies freestanding ramp stability without hand support, hands-free gravity rolling down the incline into the tray well, 2 s post-release rest, natural hand posture, and synchronized RevoSim MT feedback (`Book + golf ball`).
+
+---
+
+<a id="proposal_71_meter_dice_cup"></a>
+
+### Meter Dice Cup (`proposal_71_meter_dice_cup`)
+
+[![Meter Dice Cup](images/tasks/proposal_71_meter_dice_cup.jpg)](images/tasks/proposal_71_meter_dice_cup.jpg)
+
+- **Launch**: `revobench visualize --task proposal_71_meter_dice_cup`
+- **Skills**: `Pour one at a time`
+- **What it does**: The right hand loads three scanned dice one by one into a hollow measuring cup, then the left hand lifts the loaded cup over a red plate and meters out the three dice one at a time via controlled tilt-and-recovery cycles before setting the cup upright back on the desk.
+- **Good to know**: Native PhysX (480 Hz) bimanual loading and single-item pouring skill with real hollow cup scans; verifies sequential loading, single-die rim exits separated by ≥0.3 s with sustained cup-and-wrist tilt recovery pauses, zero finger entry into the cup bore, 2 s upright rest, and RevoSim MT feedback (`Cup + dice`).
+
+---
+
+<a id="proposal_72_cup_to_cup_ball"></a>
+
+### Cup to Cup Ball (`proposal_72_cup_to_cup_ball`)
+
+[![Cup to Cup Ball](images/tasks/proposal_72_cup_to_cup_ball.jpg)](images/tasks/proposal_72_cup_to_cup_ball.jpg)
+
+- **Launch**: `revobench visualize --task proposal_72_cup_to_cup_ball`
+- **Skills**: `Pour golf ball`
+- **What it does**: Both hands directly grasp the outer walls of two real hollow cups—a blue source cup containing a free golf ball and an empty orange receiver cup—lift both clear of the desk, bring the rims close together, pour the ball cleanly from the blue cup into the orange cup, and set both upright back down.
+- **Good to know**: Native PhysX (480 Hz) handleless bimanual aerial pouring skill; verifies zero ball-robot, ball-table, and cup-cup contacts, rim-to-rim transfer gap <30 mm, continuous dual-cup elevation and rolling exit, 2 s settled rest with the ball on the orange cup floor, and simultaneous dual-hand RevoSim MT feedback (`Blue + orange cups`).
+
+---
+
+<a id="proposal_75_can_pyramid"></a>
+
+### Can Pyramid (`proposal_75_can_pyramid`)
+
+[![Can Pyramid](images/tasks/proposal_75_can_pyramid.jpg)](images/tasks/proposal_75_can_pyramid.jpg)
+
+- **Launch**: `revobench visualize --task proposal_75_can_pyramid`
+- **Skills**: `Stack cans`
+- **What it does**: Places two scanned soup cans side by side horizontally on the desk as a base row, then lifts and seats the third horizontal can into the saddle formed between them to build a freestanding 2+1 pyramid.
+- **Good to know**: Native PhysX (480 Hz) free-cylinder stacking skill on the flat desk with zero stoppers or grooves; verifies simultaneous upward load from both base cans, zero upper-can desk contact, axial alignment within <10°, 3.0 s freestanding post-release hold, and synchronized RevoSim MT feedback (`Soup cans`).
+
+---
+
+<a id="proposal_76_utensil_safe_handover"></a>
+
+### Utensil Safe Handover (`proposal_76_utensil_safe_handover`)
+
+[![Utensil Safe Handover](images/tasks/proposal_76_utensil_safe_handover.jpg)](images/tasks/proposal_76_utensil_safe_handover.jpg)
+
+- **Launch**: `revobench visualize --task proposal_76_utensil_safe_handover`
+- **Skills**: `Hand over knife safely`
+- **What it does**: The right hand lifts a rosewood-handled knife strictly by its handle and offers the handle end to the left hand; the left hand establishes a firm opposing grip on the handle before the right hand releases, then places the knife safely inside a scanned tray with the tip pointing inward.
+- **Good to know**: Native PhysX (480 Hz) safety-critical bimanual handover skill; verifies zero blade or tip contact across all 66 robot links, continuous mid-air dual-hand handle overlap (~0.95 s), blade-inward tray seating with 2 s hands-free rest, natural posture, and simultaneous dual-hand RevoSim MT feedback (`Knife handle`).
+
+---
+
+<a id="proposal_91_loaded_skillet_support"></a>
+
+### Loaded Skillet Support (`proposal_91_loaded_skillet_support`)
+
+[![Loaded Skillet Support](images/tasks/proposal_91_loaded_skillet_support.jpg)](images/tasks/proposal_91_loaded_skillet_support.jpg)
+
+- **Launch**: `revobench visualize --task proposal_91_loaded_skillet_support`
+- **Skills**: `Move loaded skillet`
+- **What it does**: The right hand grips the handle while the left supports the lower outside of the skillet. Together they carry the skillet and its loose lemon to a stone coaster and release only after the coaster takes the load.
+- **Good to know**: Both hands must support the skillet during a horizontal carry of at least 200 mm. Maximum tilt is 3°. The lemon must stay within the central half-radius of the skillet without touching the robot or table. PhysX runs at 480 Hz and checks for two seconds of rest. The RevoSim MT target is `Skillet`.
+
+---
+
 <a id="pull_jenga_block"></a>
 
 ### Pull Jenga Block (`pull_jenga_block`)
@@ -639,6 +976,19 @@ RevoBench currently bundles **50 interactive Isaac Sim scenes**, every one with 
 - **Skills**: `Turn Knob`
 - **What it does**: Grips the rotary control knob, twists it to the target angle, and releases so the internal spring returns it to zero.
 - **Good to know**: Single-step PhysX contact skill on a spring-loaded rotary joint checking both twist angle and spring return.
+
+---
+
+<a id="slide_utility_knife"></a>
+
+### Slide Utility Knife (`slide_utility_knife`)
+
+[![Slide Utility Knife](images/tasks/slide_utility_knife.jpg)](images/tasks/slide_utility_knife.jpg)
+
+- **Launch**: `revobench visualize --task slide_utility_knife`
+- **Skills**: `Extend and Retract`
+- **What it does**: The left hand steadies the utility knife on the table while the right thumb pushes the slider to extend the blade, then pulls it back to retract it.
+- **Good to know**: The blade must reach at least 80% of the 80 mm rail travel and return to at most 10% extension. The 480 Hz PhysX checks require the right thumb pad to maintain contact with the slider throughout the stroke. The RevoSim MT target is `Grip + slider`.
 
 ---
 

@@ -1,0 +1,143 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.42, 1.18, 1.46)
+                double3 target = (0.07, 0.475, 0.941)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    references = [
+        @../models/studio.usdc@,
+        @../models/proposal_71_meter_dice_cup.usdc@
+    ]
+)
+{
+    def Camera "Overview"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 23
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9174775842076832, 0.3977874840620723, 0, 0), (-0.15906821573358582, -0.3668831427403674, 0.9165664527552185, 0), (0.36459866321719675, 0.8409291748396635, 0.3998824048188609, -0), (0.65, 1.8199999999999996, 1.7799999999999998, 0.9999999999999998) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 26
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.8956940697083093, 0.4446708147488061, 0, 0), (-0.24478395698510602, -0.49306482764142784, 0.8348460278073098, 0), (0.37123166337488067, 0.7477666362265454, 0.55048352369018, -0), (0.42000000000000004, 1.1800000000000002, 1.46, 1.0000000000000002) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Pick"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 25
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.04716965879549992, -0.998886892140004, -4.336808689942017e-19, 0), (0.07462400671612808, -0.003523911428261584, 0.9972055152624643, -0), (-0.9960955179653943, 0.04703784390392113, 0.07470716384740463, 0), (-0.085, 0.5670000000000001, 0.9269999999999999, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Transfer"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 25
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.5386301248656572, -0.8425423363767587, 0, 0), (0.2841087124295352, -0.18162827509585422, 0.9414315743628618, -0), (-0.7931959582025354, 0.5070834064515403, 0.337204078849387, 0), (-0.5299999999999997, 0.8599999999999999, 1.22, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Release"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 33
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.07768658419976388, -0.9969778305636356, 0, 0), (0.11792572711521772, -0.009189017697289699, 0.9929799015277735, -0), (-0.989978948018452, 0.07714121672871059, 0.11828319898402266, 0), (-0.48000000000000004, 0.5100000000000001, 0.9800000000000001, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Loaded"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 49
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.7761140001162654, 0.6305926250944656, 0, 0), (-0.5948553403432428, -0.7321296496532221, 0.33186337574938085, 0), (0.20927059728651312, 0.2575638120449393, 0.9433274616145897, -0), (0.03999999999999995, 0.6399999999999999, 1.4799999999999998, 0.9999999999999999) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Load"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 32
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (0.12590471697665095, -0.9920423389367156, 0, 0), (0.1531919451702997, 0.019442303763407835, 0.9880051744597855, 0), (-0.9801429641526636, -0.12439451186182597, 0.15442077334571516, 0), (-0.55, 0.422, 1.02, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Pour"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 31
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.7912850013921671, 0.6114475010757654, 0, 0), (-0.2456921216584751, -0.31795451038155603, 0.9157184669334686, 0), (0.5599137682954003, 0.7245942883822828, 0.40182046901199286, -0), (0.38, 0.915, 1.18, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Mouth"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 26
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (0.3431596843725146, 0.9392770789396256, 0, 0), (-0.20319926228597976, 0.07423772630489865, 0.9763190153835538, -0), (0.9170340728826761, -0.33503332516590456, 0.21633580424998414, 0), (0.52, 0.32000000000000006, 1.04, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Rim"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 27
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.3090860723375582, 0.9510340687309483, 0, 0), (-0.31946608305412755, -0.10382647699259147, 0.9418925015379199, 0), (0.8957718580447787, 0.2911258538645531, 0.3359144467667918, -0), (0.48999999999999994, 0.638, 1.0850000000000002, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Profile"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 29
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9943378329267746, -0.10626511191583854, 1.734723475976807e-18, 0), (0.012021200067907002, -0.1124840863497012, 0.993580807517436, -0), (-0.10558297570826958, 0.9879549869845221, 0.11312461683028889, 0), (-0.05000000000000002, 1.1300000000000001, 1.02, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Finish"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 33
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.8696859152361968, 0.493605519458382, 2.775557561562892e-17, 0), (-0.4102750969215841, -0.7228656469570766, 0.556003238565489, 0), (0.27444626739266087, 0.4835481854061167, 0.831180124103487, -0), (0.23000000000000007, 0.8400000000000002, 1.4999999999999998, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

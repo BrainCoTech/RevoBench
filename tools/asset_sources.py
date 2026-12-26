@@ -22,7 +22,7 @@ def check():
         raise SystemExit("The asset selection has changed.")
     files = json.loads(pin.read_text())
     actual = {
-        str(path.relative_to(ASSETS)): digest(path)
+        path.relative_to(ASSETS).as_posix(): digest(path)
         for folder in ("scenes", "models", "textures", "notices", "policies")
         for path in (ASSETS / folder).rglob("*")
         if path.is_file()

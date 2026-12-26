@@ -2,6 +2,7 @@
 
 import json
 from functools import partial
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -11,6 +12,8 @@ from pxr import UsdGeom
 from revosim.resources import FINGERS, SIDES, sensor_paths
 
 from .contact import DEVICE, Contact
+from .tabletop import PAIRS as TABLETOP_PAIRS
+from .tabletop import TASKS as TABLETOP_TASKS
 
 CENTER = ui.Alignment.CENTER
 FIT = ui.IwpFillPolicy.IWP_PRESERVE_ASPECT_FIT
@@ -311,19 +314,36 @@ class Touch:
         if "keyboard" in self.targets:
             keys = self.targets["keyboard"].GetChild("Model").GetChildren()
             self.targets.update((p.GetName(), p) for p in keys if p.GetName().startswith("key_"))
+
+        # Kit mounts the scene under the session layer. Stage.Open uses it as the root.
+        layers = (Path(layer.realPath) for layer in self.stage.GetLayerStack())
+        scene = next((p.stem for p in layers if p.match("scenes/*.usda")), None)
+        task = TABLETOP_TASKS.get(scene)
+
         # Each pair follows the object under the left and right hands respectively.
-        pairs = {}
-        for label, left, right in (
-            ("Both dice", "die_a", "die_b"),
-            ("Both temples", "left temple", "right temple"),
-            ("Both bars", "burr_x1", "burr_x0"),
-            ("Frame + post", "burr_x1", "burr_z1"),
-            ("Cover + pen", "cover", "object_1_insert_pen_pen"),
-            ("Camera + 50mm", "dslr_body", "lens_prime"),
-            ("Camera + 85mm", "dslr_body", "lens_tele"),
-        ):
-            if left in self.targets and right in self.targets:
-                pairs[label] = (self.targets[left], self.targets[right])
+        def resolve(name):
+            if isinstance(name, tuple):
+                return tuple(self.targets[key] for key in name)
+            return self.targets[name]
+
+        if task:
+            left, right = TABLETOP_PAIRS[task.target]
+            pairs = {task.target: (resolve(left), resolve(right))}
+            self.follow_targets = {task.target}
+        else:
+            pairs = {}
+            self.follow_targets = set()
+            for label, left, right in (
+                ("Both dice", "die_a", "die_b"),
+                ("Both temples", "left temple", "right temple"),
+                ("Both bars", "burr_x1", "burr_x0"),
+                ("Frame + post", "burr_x1", "burr_z1"),
+                ("Cover + pen", "cover", "object_1_insert_pen_pen"),
+                ("Camera + 50mm", "dslr_body", "lens_prime"),
+                ("Camera + 85mm", "dslr_body", "lens_tele"),
+            ):
+                if left in self.targets and right in self.targets:
+                    pairs[label] = (self.targets[left], self.targets[right])
         self.targets = {**pairs, **self.targets}
         self.build_menu(0)
         self.bound = None
@@ -345,7 +365,8 @@ class Touch:
             self.sensor = Contact(self.stage)
             with self.pressure_frame, ui.VStack(spacing=4):
                 self.show_pressure = pressure_panel(self.sensor.hands)
-        target = list(self.targets.values())[self.combo.model.get_item_value_model().as_int]
+        self.selected_target = list(self.targets)[self.combo.model.get_item_value_model().as_int]
+        target = self.targets[self.selected_target]
         if reset or target != self.bound:
             self.sensor.bind(target)
             self.bound, self.last = target, {}
@@ -365,5 +386,9 @@ class Touch:
                 changed.append(side)
         if changed:
             readings = self.sensor.read(cache, changed)
-            self.show_tips(readings, follow_contact="beanbag" in self.targets)
+            self.show_tips(
+                readings,
+                follow_contact="beanbag" in self.targets
+                or self.selected_target in self.follow_targets,
+            )
             self.show_pressure(readings)
