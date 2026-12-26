@@ -7,7 +7,7 @@
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[Tasks & Skills Catalog (75 scenes)](docs/TASKS.md) · [Five desk task recordings](docs/TASK_VIDEOS.md#desk-skills) · [25 Blender videos at 1.5×](docs/TASK_VIDEOS.md#blender-25) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
+[Tasks & Skills Catalog (75 scenes)](docs/TASKS.md) · [25 tabletop task recordings](docs/TASK_VIDEOS.md#tabletop-skills) · [Five desk task recordings](docs/TASK_VIDEOS.md#desk-skills) · [25 Blender videos at 1.5×](docs/TASK_VIDEOS.md#blender-25) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 
 **RevoBench is a benchmark for tactile dexterity and bimanual manipulation in embodied AI.** During a delicate grasp, a robot’s fingers often block the camera’s view of the contact points. RevoBench explores how robots can combine vision and touch to coordinate both hands and adjust their grip as they move.
 

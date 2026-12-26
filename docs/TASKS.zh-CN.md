@@ -214,6 +214,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![刷杯子内侧](images/tasks/daily_tabletop_scrub_cup_interior.jpg)](images/tasks/daily_tabletop_scrub_cup_interior.jpg)
 
 - **启动命令**：`revobench visualize --task daily_tabletop_scrub_cup_interior`
+- [下载本任务完整录像 · 0:24.6](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_scrub_cup_interior.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Scrub cup interior`
 - **任务内容**：左手扶稳桌面上的马克杯，右手拿起圆头杯刷，伸入杯内沿内壁刷洗，再将杯刷放回桌面。
 - **关键说明**：杯刷须接触杯子内壁的至少 3 个象限。相对杯体，刷头和接触点的净绕行角均须 ≥270°，受力覆盖角均须 ≥270°。使用 Isaac Sim 5.1.0 PhysX（480 Hz），双手 RevoSim MT 目标为 `Mug + brush`。
@@ -227,6 +228,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![桌面扫垃圾入簸箕](images/tasks/daily_tabletop_sweep_waste_into_dustpan.jpg)](images/tasks/daily_tabletop_sweep_waste_into_dustpan.jpg)
 
 - **启动命令**：`revobench visualize --task daily_tabletop_sweep_waste_into_dustpan`
+- [下载本任务完整录像 · 0:11.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_sweep_waste_into_dustpan.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Sweep into Pan`
 - **任务内容**：双手正手俯握桌面毛刷与簸箕手柄，将簸箕薄唇贴紧桌面，一趟把三团纸直接扫过薄唇入斗，随后撤出毛刷并保持纸团稳停斗内。
 - **关键说明**：在原生 PhysX（480 Hz）中校验正手握持姿态、刷毛全程贴桌压触、纯刷毛直接推纸越唇（零手触纸、零回滚）、刷子退出后 3 团纸持续由斗底支撑超 5 秒，以及双手十指 RevoSim MT 触觉（`Dustpan + brush`）。
@@ -240,6 +242,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![双手拧开塑料瓶盖](images/tasks/daily_tabletop_unscrew_bottle_cap.jpg)](images/tasks/daily_tabletop_unscrew_bottle_cap.jpg)
 
 - **启动命令**：`revobench visualize --task daily_tabletop_unscrew_bottle_cap`
+- [下载本任务完整录像 · 0:18.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_unscrew_bottle_cap.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Unscrew bottle cap`
 - **任务内容**：左手直接环抱稳住直立在桌面的圆柱瓶身，右手捏持蓝色大口罗纹瓶盖沿逆时针方向通过真实三组螺旋斜槽旋松脱扣，提起完全离开瓶口后单独轻放到桌面并撤臂稳停。
 - **关键说明**：在原生 PhysX（480 Hz）中以零关节、零假耳块的自由刚体物理螺纹实现真实拧盖；校验螺旋升程与斜面承重（并附直拔对照验证不旋转即被物理螺纹锁死）、瓶底全程贴桌（漂移 ≤20 mm）、瓶盖终态净距 ≥10 mm、静置 2 秒及双手 RevoSim MT 触觉（`Bottle + cap`）。
@@ -674,6 +677,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![擦黑板](images/tasks/proposal_05_erase_board.jpg)](images/tasks/proposal_05_erase_board.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_05_erase_board`
+- [下载本任务完整录像 · 0:28.9](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_05_erase_board.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Erase board`
 - **任务内容**：左手扶稳桌面小黑板顶部边框，右手拿起黑板擦，将黑色毛毡面平贴板面往复擦拭后再放回桌面。
 - **关键说明**：毛毡面与板面的夹角须 ≤15°，目标区域内的有效擦拭覆盖率须 ≥90%。原生 PhysX（480 Hz）还会校验接触载荷和左手扶板的稳定性。双手 RevoSim MT 目标为 `Chalkboard + eraser`。
@@ -687,6 +691,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![叉铲翻面包](images/tasks/proposal_07_turn_bread.jpg)](images/tasks/proposal_07_turn_bread.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_07_turn_bread`
+- [下载本任务完整录像 · 0:34.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_07_turn_bread.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Turn bread`
 - **任务内容**：双手正手握起四齿餐叉与平铲并抬离桌面，右铲平托入吐司底面、左叉顶边配合将吐司完整翻转 180°，由左叉承接缓降、归中稳停后放回工具。
 - **关键说明**：在原生 PhysX（480 Hz）中运行的自由刚体双工具协同技能（手柄与金属工作面区分真实摩擦）；校验盘内 180° 完整翻面、全程向上支撑连续、正手俯握姿态、零手触吐司以及双手十指 RevoSim MT 触觉（`Fork + spatula`）。
@@ -700,6 +705,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![抽出书下毛笔](images/tasks/proposal_16_extract_brushpen.jpg)](images/tasks/proposal_16_extract_brushpen.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_16_extract_brushpen`
+- [下载本任务完整录像 · 0:11.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_16_extract_brushpen.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Extract brushpen`
 - **任务内容**：左手轻压稳住压在竹节毛笔杆上的精装书，右手正手握住外露笔杆沿轴平稳抽出，抬离后轻放于书旁桌面并撤回双手。
 - **关键说明**：在原生 PhysX（480 Hz）中校验真实书压初态、笔锋零触碰、书本水平位移 ≤20 mm 与抬高 ≤30 mm、终态书笔分离 ≥20 mm、正手姿态以及双手同步 RevoSim MT 触觉（`Book + brushpen`）。
@@ -713,6 +719,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![异形拼块入框](images/tasks/proposal_24_pack_tetris.jpg)](images/tasks/proposal_24_pack_tetris.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_24_pack_tetris`
+- [下载本任务完整录像 · 0:34.7](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_24_pack_tetris.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Pack pieces`
 - **任务内容**：左右手分工正手俯握 Z、T、L、I 四块带倒角实木拼块，依次抬离桌面、空中旋正并装入胡桃木拼图框的对应轮廓格位，撤臂后稳停。
 - **关键说明**：在原生 PhysX（480 Hz）中运行的无把手侧壁抓放技能；校验每块真实抬离与空中转向、终态误差 ≤3 mm / ≤5°、块间零碰撞且稳停 2 秒，以及操作手五指 RevoSim MT 触觉（`T + I  /  Z + L`）。
@@ -726,6 +733,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![试管架换位](images/tasks/proposal_27_reindex_tubes.jpg)](images/tasks/proposal_27_reindex_tubes.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_27_reindex_tubes`
+- [下载本任务完整录像 · 0:27.3](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_27_reindex_tubes.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Swap tubes`
 - **任务内容**：借助胡桃木试管架上的第 4 个空孔，右手分三步完成 1 号红管与 3 号蓝管的纯竖直拔出、高位横移与插回交换，2 号黄管保持不动。
 - **关键说明**：在原生 PhysX（480 Hz）中运行的受限孔位插拔技能（上部握区与下部滑插段差异化摩擦）；校验拔出前无提前横移、高位越管净空、架子与见证管极微漂移、倾角 ≤10° 及三指 RevoSim MT 触觉（`Sample tubes`）。
@@ -739,6 +747,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![L 块过窄缝](images/tasks/proposal_28_extract_l_piece.jpg)](images/tasks/proposal_28_extract_l_piece.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_28_extract_l_piece`
+- [下载本任务完整录像 · 0:16.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_28_extract_l_piece.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Turn through gap`
 - **任务内容**：右手正手俯握实木 L 形拼块，在低位将长臂送入精装书与茶叶盒构成的窄通道，在喉部平滑转动让短臂尾脚依次通过，出缝后回正放入目标区。
 - **关键说明**：在原生 PhysX（480 Hz）中以真实扫描书与茶叶盒构建窄缝；校验真实净宽阻止直推、低位防越顶（≤30 mm 且低于书顶）、缝内转向 >30°、零碰障碍且障碍位移 ≤10 mm，以及五指 RevoSim MT 触觉（`L piece`）。
@@ -752,6 +761,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![抽底书稳闹钟](images/tasks/proposal_31_bottom_book.jpg)](images/tasks/proposal_31_bottom_book.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_31_bottom_book`
+- [下载本任务完整录像 · 0:15.1](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_31_bottom_book.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Unload and pull`
 - **任务内容**：左手稳夹载有自由木框闹钟的硬皮笔记本长边并小幅抬离卸荷，右手压住底书外露封面平稳沿桌面抽出，随后左手将笔记本连同闹钟轻放回桌面并撤回双手。
 - **关键说明**：在原生 PhysX（480 Hz）中构建真实三层自由刚体堆叠；校验全程机器人零触碰闹钟、闹钟相对位移 ≤20 mm 与倾角 ≤15°、底书完全抽离且末 2 秒无手稳停，以及双手四指同步 RevoSim MT 触觉（`Notebook + book`）。
@@ -765,6 +775,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![单手一次抓双瓶](images/tasks/proposal_38_two_bottles_one_grasp.jpg)](images/tasks/proposal_38_two_bottles_one_grasp.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_38_two_bottles_one_grasp`
+- [下载本任务完整录像 · 0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_38_two_bottles_one_grasp.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Move both bottles`
 - **任务内容**：仅用右手从上方一次包夹香水瓶与保湿油瓶，保持双瓶直立共同抬高并跨桌平移至红色凹底餐盘内轻放稳立，左手全程保持静止零接触。
 - **关键说明**：在原生 PhysX（480 Hz）中以真实扫描瓶件与凹盘运行单手双物抓放；校验全程双瓶压缩接触与对侧夹持力、共同抬升 ≥30 mm 与平移 ≥200 mm、末 2 秒各自独立盘底支撑、自然正手姿态及右手三指 RevoSim MT 触觉（`Perfume + oil`）。
@@ -778,6 +789,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![棒球帽空中换握](images/tasks/proposal_40_hat_brim.jpg)](images/tasks/proposal_40_hat_brim.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_40_hat_brim`
+- [下载本任务完整录像 · 0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_40_hat_brim.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Regrip and turn`
 - **任务内容**：左手夹住侧放棒球帽帽檐两侧抬离桌面，空中平稳交接给环握帽冠外侧的右手，随后右手独立将帽子翻正并使帽檐朝前轻放于笔记本旁桌面。
 - **关键说明**：在原生 PhysX（480 Hz）中以高精度棒球帽与笔记本扫描件完成空中双手换握；校验先抓帽檐后接帽冠、空中双手共持 ≥0.2 s、右手独立翻正（开口与朝向误差 ≤15°）、零碰笔记本及双手同步 RevoSim MT 触觉（`Baseball cap`）。
@@ -791,6 +803,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![桌面滚球接球](images/tasks/proposal_43_roll_and_catch.jpg)](images/tasks/proposal_43_roll_and_catch.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_43_roll_and_catch`
+- [下载本任务完整录像 · 0:18.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_43_roll_and_catch.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Roll and catch`
 - **任务内容**：右手轻推棒球，让球沿桌面从纸巾盒旁滚过。左手张掌截停棒球，待球停稳后抓起，再轻放回桌面。
 - **关键说明**：棒球离开右手后、接触左手前须自由滚动至少 150 mm，越过接球区边界的距离须 ≤50 mm。原生 PhysX（480 Hz）还会校验滚动打滑量、抓起前是否停稳，以及是否碰到纸巾盒。双手 RevoSim MT 目标为 `Baseball`。
@@ -804,6 +817,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![笔记本定点盖印](images/tasks/proposal_50_stamp_notebook.jpg)](images/tasks/proposal_50_stamp_notebook.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_50_stamp_notebook`
+- [下载本任务完整录像 · 0:19.1](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_50_stamp_notebook.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Stamp notebook`
 - **任务内容**：右手正手握住木柄印章，依次垂直对准硬皮笔记本封面上的两个目标框压触停留并完整抬离分隔，最后将印章直立放回桌面并撤臂稳停。
 - **关键说明**：在原生 PhysX（480 Hz）中以真实扫描印章与笔记本按真实接触事件校验两次盖印（停留 0.3–0.8 s、中心误差 ≤5 mm、yaw 误差 ≤10°、全印面滑移 ≤2 mm）、笔记本位移 ≤10 mm、放回稳停 2 秒及右手三指 RevoSim MT 触觉（`Stamp handle`）。
@@ -817,6 +831,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![铲勺协作托苹果](images/tasks/proposal_52_two_tools_apple.jpg)](images/tasks/proposal_52_two_tools_apple.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_52_two_tools_apple`
+- [下载本任务完整录像 · 0:25.6](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_52_two_tools_apple.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Transfer apple`
 - **任务内容**：左手握汤勺、右手握锅铲，以铲面从下斜托、勺兜从侧挡护真实红苹果，共同抬高 ≥30 mm 并水平转移 ≥150 mm 送入红色凹盘内，随后撤出两件工具放回桌面。
 - **关键说明**：在原生 PhysX（480 Hz）中以真实扫描苹果与凹盘运行双厨具协作搬运；校验运输全程双工具共同承托、机器人零直接触碰苹果、盘内独立稳停 2 秒、自然正手姿态及双手同步 RevoSim MT 触觉（`Spoon + spatula`）。
@@ -830,6 +845,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![擀面杖滚压海绵](images/tasks/proposal_55_roller_sponge.jpg)](images/tasks/proposal_55_roller_sponge.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_55_roller_sponge`
+- [下载本任务完整录像 · 0:20.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_55_roller_sponge.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Roll over sponge`
 - **任务内容**：双手正握整根实木擀面杖两端，将圆柱筒面贴压在真实厨用海绵一端，驱动整根刚体绕自身长轴完成一次前进与一次返回滚压后抬离放回桌面。
 - **关键说明**：在原生 PhysX（480 Hz）中以无隐藏轮轴的整根自由刚体擀面杖验证往返各 ≥80% 接触覆盖、纯滚动弧长比 ≈1.0（严禁纯平移打滑）、海绵位移 ≤20 mm、刚性穿透 ≤0.5 mm 及双手十指 RevoSim MT 触觉（`Rolling pin`）。
@@ -843,6 +859,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![持盘擦拭正反面](images/tasks/proposal_58_wipe_plate_faces.jpg)](images/tasks/proposal_58_wipe_plate_faces.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_58_wipe_plate_faces`
+- [下载本任务完整录像 · 0:38.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_58_wipe_plate_faces.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Wipe both faces`
 - **任务内容**：左手直接无把手捏持真实陶瓷餐盘盘沿抬离桌面，右手持真实海绵先往返擦拭盘内面三个接触区，随后左手在空中平稳翻盘露底、右手擦拭外底面三个接触区，最终双物正放回桌稳停。
 - **关键说明**：在原生 PhysX（480 Hz）中实现零假把手的真实盘沿抓握与空中翻盘擦拭；校验全程离桌五指持续支撑、零撞桌、正反面 6/6 分区带载擦拭行程、终态正放稳停 2 秒及双手同步 RevoSim MT 触觉（`Plate and sponge`）。
@@ -856,6 +873,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![水平端盘运球](images/tasks/proposal_63_ball_plate_level.jpg)](images/tasks/proposal_63_ball_plate_level.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_63_ball_plate_level`
+- [下载本任务完整录像 · 0:17.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_63_ball_plate_level.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Carry the plate`
 - **任务内容**：双手分别抓住陶瓷餐盘两侧的盘沿，水平端起餐盘，搬到杯垫旁放下。盘中的高尔夫球可自由滚动，双手不得碰球。
 - **关键说明**：餐盘须在离桌高度 ≥40 mm 的条件下水平搬运至少 200 mm。球心相对盘心的水平偏移不得超过餐盘有效半径的 50%。原生 PhysX（480 Hz）还会校验落盘后是否稳停 2 秒。双手 RevoSim MT 目标为 `Plate rim`。
@@ -869,6 +887,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![搭书本斜坡滚球](images/tasks/proposal_65_book_ramp_ball.jpg)](images/tasks/proposal_65_book_ramp_ball.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_65_book_ramp_ball`
+- [下载本任务完整录像 · 0:20.9](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_65_book_ramp_ball.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Build ramp and roll`
 - **任务内容**：左手拿起真实硬皮书将一侧搭靠在汤罐顶部形成面向托盘的自支撑斜坡，随后右手将自由高尔夫球轻放于斜坡高端并松手，让球仅靠重力滚下书本斜坡稳落托盘内。
 - **关键说明**：在原生 PhysX（480 Hz）中基于四件真实扫描物实现自主搭坡与重力滚球；校验斜坡撤手自支撑、球在无外力接触下纯重力滚落入盘、终态静置 2 秒、自然手姿及双手 RevoSim MT 触觉（`Book + golf ball`）。
@@ -882,6 +901,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![单手量杯逐颗倒骰子](images/tasks/proposal_71_meter_dice_cup.jpg)](images/tasks/proposal_71_meter_dice_cup.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_71_meter_dice_cup`
+- [下载本任务完整录像 · 0:43.5](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_71_meter_dice_cup.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Pour one at a time`
 - **任务内容**：右手将三颗真实骰子逐一装入桌面空心蓝色量杯，随后左手握持杯壁抬至红色餐盘上方，通过三次受控倾倒与腕部回正停顿逐颗倒出三颗骰子，最终将空杯直立放回桌面。
 - **关键说明**：在原生 PhysX（480 Hz）中以真实空心杯扫描体校验逐颗装杯、每次仅单颗出杯且间隔 ≥0.3 s、出杯间伴随杯体与手腕同步回正停顿、手指零伸入杯腔、终态静置 2 秒及 RevoSim MT 触觉（`Cup + dice`）。
@@ -895,6 +915,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![双手双杯倒球](images/tasks/proposal_72_cup_to_cup_ball.jpg)](images/tasks/proposal_72_cup_to_cup_ball.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_72_cup_to_cup_ball`
+- [下载本任务完整录像 · 0:18.1](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_72_cup_to_cup_ball.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Pour golf ball`
 - **任务内容**：左手直接环抱装有自由高尔夫球的蓝杯外壁、右手环抱空橙杯外壁，双杯同时抬离桌面并拉近杯沿，倾斜蓝杯将球平稳倒入橙杯后双杯回正直立放回桌面。
 - **关键说明**：在原生 PhysX（480 Hz）中实现零假把手的双杯空中倒球；校验球零碰手/零碰桌且两杯零碰撞、接收时实扫杯沿间距 <30 mm、球经蓝杯内壁真实滚动出杯并稳落橙杯底部静置 2 秒，以及双手同步 RevoSim MT 触觉（`Blue + orange cups`）。
@@ -908,6 +929,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![横放罐头金字塔](images/tasks/proposal_75_can_pyramid.jpg)](images/tasks/proposal_75_can_pyramid.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_75_can_pyramid`
+- [下载本任务完整录像 · 0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_75_can_pyramid.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Stack cans`
 - **任务内容**：先将两只真实扫描汤罐水平并排摆放在平坦桌面作为底座，再将第三只横放罐头平稳放进两只底罐之间的马鞍槽位，搭成自支撑的 2+1 金字塔。
 - **关键说明**：在原生 PhysX（480 Hz）平坦桌面零挡块条件下校验上罐同时由两只底罐正向承托、上罐零触桌、轴线夹角均 <10°、双手撤离后自由静置 **3.0 秒**及 RevoSim MT 触觉（`Soup cans`）。
@@ -921,6 +943,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![餐刀手柄安全交接](images/tasks/proposal_76_utensil_safe_handover.jpg)](images/tasks/proposal_76_utensil_safe_handover.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_76_utensil_safe_handover`
+- [下载本任务完整录像 · 0:17.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_76_utensil_safe_handover.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Hand over knife safely`
 - **任务内容**：右手严格抓持红木餐刀手柄抬起并递向左手；左手先在手柄另一段建立稳固对握承力后右手再松开，随后左手将餐刀稳妥放进真实扫描托盘内（刀尖朝向盘内）并撤臂稳停。
 - **关键说明**：在原生 PhysX（480 Hz）中校验全 66 链路零触碰刀刃与刀尖、空中双手手柄连续共持约 0.95 s、刀尖朝内稳放盘底静置 2 秒、自然正手姿态及双手同步 RevoSim MT 触觉（`Knife handle`）。
@@ -934,6 +957,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![双手稳托装柠檬平底锅](images/tasks/proposal_91_loaded_skillet_support.jpg)](images/tasks/proposal_91_loaded_skillet_support.jpg)
 
 - **启动命令**：`revobench visualize --task proposal_91_loaded_skillet_support`
+- [下载本任务完整录像 · 0:16.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_91_loaded_skillet_support.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Move loaded skillet`
 - **任务内容**：右手握住平底锅长柄，左手托住锅身外侧下沿，双手将装有柠檬的锅搬到石质杯垫上，待杯垫承重后再松手撤臂。
 - **关键说明**：双手须共同承重，水平搬运至少 200 mm，锅身最大倾角须 ≤3°。柠檬与锅心的水平距离不得超过锅内半径的 50%，且不得碰到机器人或桌面。原生 PhysX（480 Hz）还会校验落锅后是否稳停 2 秒。双手 RevoSim MT 目标为 `Skillet`。
@@ -986,6 +1010,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![推拉美工刀](images/tasks/slide_utility_knife.jpg)](images/tasks/slide_utility_knife.jpg)
 
 - **启动命令**：`revobench visualize --task slide_utility_knife`
+- [下载本任务完整录像 · 0:11.4](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/slide_utility_knife.mp4) · [25 项桌面操作合辑](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**：`Extend and Retract`
 - **任务内容**：左手在桌面上稳住美工刀外壳，右手拇指推动滑块伸出刀片，再将滑块拉回，收起刀片。
 - **关键说明**：刀片滑轨的总行程为 80 mm。按总行程计算，刀片最大伸出量须 ≥80%，收回后剩余伸出量须 ≤10%。原生 PhysX（480 Hz）还会校验右手拇指指腹是否持续对滑块施力。双手 RevoSim MT 目标为 `Grip + slider`。
