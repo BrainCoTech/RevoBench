@@ -1,0 +1,2196 @@
+{
+  "rubric_version": "1.0",
+  "tasks": {
+    "assembly_bench": {
+      "D": 3,
+      "T": 3,
+      "C": 2,
+      "H": 2,
+      "code": "D3-T3-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The left thumb and index roll the nut in bursts while the arm holds its target.",
+        "T": "Thread engagement must survive repeated loaded strokes as the nut advances.",
+        "C": "Across stations the left hand threads the nut and the right seats the gear and plug independently.",
+        "H": "The full build retains completed parts but permits any station order."
+      },
+      "stages": [
+        {
+          "name": "Thread nut",
+          "D": 3,
+          "T": 3,
+          "C": 1,
+          "rationale": "Roll the nut in two bursts, preserving pitch and opposed pad contact."
+        },
+        {
+          "name": "Mesh gear",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Seat the center gear between both neighbors with the required tooth phase."
+        },
+        {
+          "name": "Insert plug",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Use an opposed pinch and seat the key at the correct yaw."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "bakery_tongs": {
+      "D": 3,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D3-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The right thumb and fingers squeeze separate spring arms while retaining the tool.",
+        "T": "Detect contact on both sides of the crust, hold the same jaw closure in transit and check release on the tray.",
+        "C": "The right hand operates and parks the tongs alone.",
+        "H": "Acquire the tool, serve both loaves in order and return it."
+      },
+      "stages": [
+        {
+          "name": "Pick up tongs",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Wrap the open handles and lift the tool clear of its stand."
+        },
+        {
+          "name": "Serve loaves",
+          "D": 3,
+          "T": 2,
+          "C": 1,
+          "rationale": "Pinch each loaf between both jaws, lift it clear of the board and leave it supported in its own tray position."
+        },
+        {
+          "name": "Return tongs",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Seat the open tool in its stand and release the handles."
+        }
+      ]
+    },
+    "beanbag_toss": {
+      "D": 2,
+      "T": 3,
+      "C": 4,
+      "H": 2,
+      "code": "D2-T3-C4-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The receiving palm and curled fingers enclose the bag after rebound.",
+        "T": "The catch must absorb impact and damp motion relative to the loaded palm.",
+        "C": "Across launch and catch the hands must match flight timing and swap roles from the actual catch pose.",
+        "H": "A verified flight leads to a secure catch. Continuous mode repeats that dependency."
+      },
+      "stages": [
+        {
+          "name": "Launch",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Release from one loaded palm into unsupported flight with height and lateral clearance."
+        },
+        {
+          "name": "Catch",
+          "D": 2,
+          "T": 3,
+          "C": 1,
+          "rationale": "The opposite hand absorbs the rebound and maintains exclusive support at low relative speed."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "bun_weighing": {
+      "D": 3,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D3-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Four fingers secure the handle while the right thumb independently presses the lever.",
+        "T": "Jaw closure, spring reopening and a settled scale reading gate each transfer.",
+        "C": "The right hand alone moves the buns with the tongs.",
+        "H": "Execute maps the target to a known count, repeats the transfer and docks the tool."
+      },
+      "stages": [
+        {
+          "name": "Lift tongs",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Hold the handle clear of the rack with the jaws open."
+        },
+        {
+          "name": "Load scale",
+          "D": 3,
+          "T": 2,
+          "C": 1,
+          "rationale": "Press the lever to suspend each bun between both jaws and release it onto the pan."
+        },
+        {
+          "name": "Dock and settle",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Release the tongs on the rack and confirm the stable target mass."
+        }
+      ]
+    },
+    "carry_dutch_oven": {
+      "D": 2,
+      "T": 2,
+      "C": 3,
+      "H": 1,
+      "code": "D2-T2-C3-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Thumbs bear down on the handles while index and middle fingers support them below.",
+        "T": "Confirm both handles are loaded and the pot settles after release.",
+        "C": "Both hands carry one rigid pot by its side handles along a shared path.",
+        "H": "The lift and landing form a single relocation."
+      }
+    },
+    "coffee_handle_turn": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed thumb-index pinch follows the portafilter hinge arc.",
+        "T": "Check contact and the lock and home angles at the ends of travel.",
+        "C": "Only the right hand turns the handle.",
+        "H": "One out-and-back hinge cycle keeps the same grip throughout."
+      }
+    },
+    "coin_roll": {
+      "D": 4,
+      "T": 3,
+      "C": 4,
+      "H": 2,
+      "code": "D4-T3-C4-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The coin changes support across four finger backs and flips three times.",
+        "T": "Each rolling edge must transfer without excess force or loss of support before the catch.",
+        "C": "Across stages the launch finger and opposite hand must synchronize the free flight and catch.",
+        "H": "The toss skill links a roll to one airborne transfer. A return toss is optional."
+      },
+      "stages": [
+        {
+          "name": "Roll across fingers",
+          "D": 4,
+          "T": 3,
+          "C": 1,
+          "rationale": "Pass the free coin between successive finger backs without palm or thumb contact."
+        },
+        {
+          "name": "Launch",
+          "D": 3,
+          "T": 3,
+          "C": 1,
+          "rationale": "Release from the terminal finger while clearing the other fingers."
+        },
+        {
+          "name": "Catch",
+          "D": 2,
+          "T": 3,
+          "C": 1,
+          "rationale": "Settle the coin on the opposite hand after a contact-free flight."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "cube_reorient": {
+      "D": 4,
+      "T": 3,
+      "C": 1,
+      "H": 4,
+      "code": "D4-T3-C1-H4",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The right fingers reorient the free puzzle in the palm and turn individual layers.",
+        "T": "Support must persist as finger loads shift between whole-cube flips and face turns.",
+        "C": "Only the right hand manipulates the cube even as both arms sway.",
+        "H": "The solver tracks the evolving permutation and plans reversible moves until all six faces match."
+      },
+      "stages": [
+        {
+          "name": "Orient for a move",
+          "D": 4,
+          "T": 3,
+          "C": 1,
+          "rationale": "Shift the cube in the palm to expose the face selected by the solver."
+        },
+        {
+          "name": "Turn and solve",
+          "D": 4,
+          "T": 3,
+          "C": 1,
+          "rationale": "Twist the selected layer while holding the rest and track successive states to the solved pattern."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation",
+        "multi_step_planning"
+      ]
+    },
+    "cup_hang": {
+      "D": 2,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D2-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A wrap around the mug resists the turning moment as its mouth tilts over the branch.",
+        "T": "The branch must take the cup load before the fingers open.",
+        "C": "The right hand carries and seats the mug by itself.",
+        "H": "The single goal is a stable hang after withdrawal."
+      }
+    },
+    "daily_tabletop_scrub_cup_interior": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "An opposed brush grip resists wall torque while the other hand braces the mug.",
+        "T": "Maintain bristle pressure over at least 270 degrees of wall sweep.",
+        "C": "The left hand limits mug drift as the right hand orbits the brush.",
+        "H": "Insert the brush, scrub the wall and return the tool."
+      },
+      "stages": [
+        {
+          "name": "Brace and insert",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Steady the mug and guide the held brush through its mouth."
+        },
+        {
+          "name": "Scrub wall",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Keep the head loaded through at least three inner-wall quadrants."
+        },
+        {
+          "name": "Return brush",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift out through the mouth and put the brush back on the table."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "daily_tabletop_sweep_waste_into_dustpan": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The long handle grips must resist brush drag and keep the dustpan lip flat against the desk.",
+        "T": "The bristles must press against the desk while the pan lip stays flush.",
+        "C": "The left hand anchors the dustpan as the right drives the brush.",
+        "H": "Seat the pan, sweep once and withdraw without rollback."
+      },
+      "stages": [
+        {
+          "name": "Seat dustpan",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Grip the tools and ground the lip on the desk."
+        },
+        {
+          "name": "Sweep and retain waste",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Sweep all three balls over the seated lip under bristle pressure and leave them supported in the pan after the brush clears."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "daily_tabletop_unscrew_bottle_cap": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each thumb opposes at least two fingers to resist opening torque.",
+        "T": "The loaded threads must follow their pitch without binding or lifting straight off.",
+        "C": "The left hand steadies the bottle while the right turns and removes the cap.",
+        "H": "Unscrew the cap under a bottle brace, then set it down clear of the bottle."
+      },
+      "stages": [
+        {
+          "name": "Unscrew cap",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Brace the bottle on the desk and turn the cap along the thread until it clears the neck."
+        },
+        {
+          "name": "Set cap aside",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Clear the neck, set the cap down separately and release both objects."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "desk_books": {
+      "D": 1,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D1-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "One index hooks the cover. Two flat hands act as fixed opposing jaws on the edges of each book.",
+        "T": "Confirm cover closure and shelf or book support after each release.",
+        "C": "One hand braces during closure and both hands carry each volume.",
+        "H": "Closing precedes one repeated shelving operation, even though every layer is rechecked."
+      },
+      "stages": [
+        {
+          "name": "Close book",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Hook the cover with the left index while the right hand braces the reading copy."
+        },
+        {
+          "name": "Shelve books",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Carry each closed book with the same two-hand clamp and leave all three supported in shelf order."
+        }
+      ]
+    },
+    "desk_cup": {
+      "D": 2,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D2-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The scoop and lid use simple pinches but turning the mug requires a wrap.",
+        "T": "Check each tray seat and transfer the mug load to the branch before letting go.",
+        "C": "The same right hand moves both accessories and hangs the mug.",
+        "H": "Two tray placements clear the way for the final hang."
+      },
+      "stages": [
+        {
+          "name": "Stow scoop and lid",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Place the scoop and the removed lid in separate tray compartments and verify support after release."
+        },
+        {
+          "name": "Hang cup",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Turn the wrapped cup onto the branch while both tray seats remain occupied."
+        }
+      ]
+    },
+    "desk_drawer": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D1-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A single index finger moves the handle and fixed grasps transfer the loose items.",
+        "T": "Confirm drawer travel and support in each compartment before closing.",
+        "C": "Across steps the right hand clears and slides the drawer and the hands stow separate items independently.",
+        "H": "Clearing the path enables a simple open, fill and close routine."
+      },
+      "stages": [
+        {
+          "name": "Clear paper",
+          "D": 1,
+          "T": 1,
+          "C": 1,
+          "rationale": "Move the obstruction into the open bin with the right hand."
+        },
+        {
+          "name": "Open drawer",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Hook the handle with the right index and pull to the open position."
+        },
+        {
+          "name": "Fill compartments",
+          "D": 1,
+          "T": 2,
+          "C": 2,
+          "rationale": "The left hand stows the eraser and the right stows the stapler. Both items must rest in their own slots."
+        },
+        {
+          "name": "Close drawer",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Push the handle shut and leave both items seated."
+        }
+      ]
+    },
+    "desk_glasses": {
+      "D": 1,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D1-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each index pad sweeps a temple and then acts as one side of a frame clamp.",
+        "T": "Confirm folded hinge positions and case support after release.",
+        "C": "The hands fold opposite temples and jointly lift the same frame.",
+        "H": "Fold the temples before moving the frame into the case."
+      },
+      "stages": [
+        {
+          "name": "Fold temples",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Sweep both hinges inward on the same free frame."
+        },
+        {
+          "name": "Store glasses",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Clamp the frame ends and tuck the folded temples against the case lining."
+        }
+      ]
+    },
+    "desk_organization": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D1-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Fixed pickups and a left index press cover all desk actions.",
+        "T": "The stand loads and switch travel indicate successful seating and actuation.",
+        "C": "Across steps the right hand handles the desk items and the left operates the lamp independently.",
+        "H": "Discard the paper, dock the phone, hang the headphones and switch off the lamp. Each item stays at its final destination."
+      },
+      "stages": [
+        {
+          "name": "Discard paper balls",
+          "D": 1,
+          "T": 1,
+          "C": 1,
+          "rationale": "Drop both paper balls into the bin and check that both remain inside."
+        },
+        {
+          "name": "Dock phone",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Seat the phone behind the charging stand lip and release."
+        },
+        {
+          "name": "Hang headphones",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Set the arch on the post while preserving the docked phone pose."
+        },
+        {
+          "name": "Switch off lamp",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Depress and release the switch without shifting either stored device."
+        }
+      ]
+    },
+    "desk_pens": {
+      "D": 1,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D1-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each hand uses a fixed pinch for capping. Each loose pen pivots under gravity between two pads in an off-center grip.",
+        "T": "Check the cap shoulder, cup support and seating in each separate well.",
+        "C": "The hands join cap and barrel before the right hand sorts the loose pens.",
+        "H": "Cap and store the marker, then sort the loose pens directly into their final wells."
+      },
+      "stages": [
+        {
+          "name": "Cap marker",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Align the left-held barrel and right-held cap until the shoulder seats."
+        },
+        {
+          "name": "Store marker",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Carry the capped marker to the cup after the right hand releases."
+        },
+        {
+          "name": "Sort loose pens",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Seat each of the three pens in its matching well and leave the earlier pens and capped marker supported."
+        }
+      ]
+    },
+    "dj_turntable": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D1-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each hand uses one index pad on the console.",
+        "T": "Confirm loaded platter motion in each direction and a press past the spring threshold on each beat.",
+        "C": "The left index reverses the platter while the right index presses independent pads on the same beats.",
+        "H": "Each beat pairs two distinct outcomes, bidirectional platter motion and a press on the next prescribed pad."
+      },
+      "stages": [
+        {
+          "name": "Scratch platter",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "The left index drives the record past the speed threshold in both directions on every beat."
+        },
+        {
+          "name": "Play pad pattern",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "The right index depresses the specified spring pad by more than 2 mm on each matching beat."
+        }
+      ]
+    },
+    "double_dice_reorient": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 1,
+      "code": "D1-T2-C2-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each die can turn with a fixed pinch. The arms aim and level the faces while finger targets stay fixed.",
+        "T": "Confirm support on at least two pads per die after correcting the face normals.",
+        "C": "Each hand holds a separate die and has its own face target.",
+        "H": "Both requested faces must point up in one simultaneous turn."
+      }
+    },
+    "fasten_screw": {
+      "D": 3,
+      "T": 3,
+      "C": 1,
+      "H": 2,
+      "code": "D3-T3-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The thumb operates the switch independently of the fingers holding the driver.",
+        "T": "The bit must stay engaged and follow the descending screw head until seated.",
+        "C": "Only the right hand holds and actuates the driver.",
+        "H": "Pick up, drive to depth and redock the same tool."
+      },
+      "stages": [
+        {
+          "name": "Pick up driver",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Secure the handle and lift the driver clear of its stand."
+        },
+        {
+          "name": "Drive screw",
+          "D": 3,
+          "T": 3,
+          "C": 1,
+          "rationale": "Press the switch with the thumb, track head descent and release the switch after seating."
+        },
+        {
+          "name": "Dock driver",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Seat the tool in the stand and let go without loosening the screw."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "fold_glasses": {
+      "D": 1,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D1-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The two index pads sweep the hinges and act as opposing jaws on the frame.",
+        "T": "Check contact on each temple and frame support through lift and release.",
+        "C": "Both hands manipulate the same free frame from opposite ends.",
+        "H": "Both temples fold before the frame is lifted and replaced."
+      },
+      "stages": [
+        {
+          "name": "Fold temples",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Use both index pads to sweep the hinged temples inward."
+        },
+        {
+          "name": "Lift and place",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Grip the frame ends, lift clear and release the glasses folded on the table."
+        }
+      ]
+    },
+    "folder_store_pen": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 3,
+      "code": "D1-T2-C2-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed right pinch holds the pen while the left index moves the cover.",
+        "T": "Check hinge travel, pen containment and cover release.",
+        "C": "The right hand holds the pen while the left opens the hinged cover and withdraws before insertion. The hands never share a load.",
+        "H": "Keep the pen suspended throughout the separate cover-opening step, then seat it inside and close the folder."
+      },
+      "stages": [
+        {
+          "name": "Lift pen",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Pinch the pen near its center and keep it raised."
+        },
+        {
+          "name": "Open cover",
+          "D": 1,
+          "T": 2,
+          "C": 2,
+          "rationale": "Turn the cover with the left index while the right hand retains the pen."
+        },
+        {
+          "name": "Store pen",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Release the pen inside the open folder and clear the cover path."
+        },
+        {
+          "name": "Close cover",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Return the cover and leave the pen enclosed."
+        }
+      ],
+      "rua_tags": [
+        "multi_step_planning"
+      ]
+    },
+    "fridge_drinks": {
+      "D": 2,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D2-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Several hooked fingers share the handle load while the bottles use opposed pinches.",
+        "T": "Door travel, shelf clearance and upright bottle support mark each transition.",
+        "C": "Across steps the right hand operates and releases the door and the left moves the bottles independently.",
+        "H": "Open the door, unload two bottles in turn and close it."
+      },
+      "stages": [
+        {
+          "name": "Open door",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Use the right fingers to hook the bar and release the door in the open position."
+        },
+        {
+          "name": "Remove drinks",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift both bottles off the shelf in turn and leave them upright on the table with the left hand clear."
+        },
+        {
+          "name": "Close door",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Push the bar shut with bent fingers while both bottles stay on the table."
+        }
+      ]
+    },
+    "fruit_basket": {
+      "D": 1,
+      "T": 1,
+      "C": 2,
+      "H": 1,
+      "code": "D1-T1-C2-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed opposed pinch scaled to each fruit suffices.",
+        "T": "The open basket and visible rim give geometric clearance and release targets.",
+        "C": "Across deliveries the hands alternate fruits, overlapping one pickup with the other hand’s delivery.",
+        "H": "Five deliveries repeat one containment goal."
+      }
+    },
+    "hammer": {
+      "D": 2,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D2-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The thumb and fingers resist the offset head torque on the angled handle.",
+        "T": "Verify a secure lift, a face impact and sufficient nail travel.",
+        "C": "The right hand alone aims and strikes with the hammer.",
+        "H": "Pickup prepares one functional goal of driving the nail."
+      }
+    },
+    "insert_peg": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The square peg keeps a fixed opposed grip as the wrist turns it 90 degrees.",
+        "T": "Check bore entry, full seating and stability after withdrawal.",
+        "C": "The left hand alone moves the peg.",
+        "H": "The sole goal is a seated square peg."
+      }
+    },
+    "insert_pen": {
+      "D": 1,
+      "T": 1,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T1-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A thumb-index pinch stays fixed while the wrist pivots the pen.",
+        "T": "The capped end and open holder give a visible insertion path.",
+        "C": "The right hand alone deposits the pen.",
+        "H": "Uprighting the pen serves a single placement."
+      }
+    },
+    "insert_pipette": {
+      "D": 2,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D2-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Gripping the exposed end of the long pipette requires torque support through the turn and a stable three-point hold at depth.",
+        "T": "Confirm loaded contact on each pad while the tip remains below the rim.",
+        "C": "The left hand alone lifts and holds the pipette.",
+        "H": "The single target is a steady insertion at the specified depth."
+      }
+    },
+    "install_dimm_power_on": {
+      "D": 1,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D1-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Fixed thumb-index pinches hold the module ends and one index presses the switch.",
+        "T": "Check socket seating before the power press and again after switch actuation.",
+        "C": "The hands jointly align one module before the right hand operates the button.",
+        "H": "A seated module is a prerequisite for power-on."
+      },
+      "stages": [
+        {
+          "name": "Install DIMM",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Pinch both ends, align the keyed module and release it in the slot."
+        },
+        {
+          "name": "Power on",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Press the chassis switch with the right index while the module stays seated."
+        }
+      ]
+    },
+    "kitchen": {
+      "D": 1,
+      "T": 1,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T1-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed pinch carries each ingredient from the skillet.",
+        "T": "The bowl opening provides a visible drop target for all pieces.",
+        "C": "The right hand performs every transfer.",
+        "H": "All three moves repeat the same bowl-filling goal."
+      }
+    },
+    "lift_bucket": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D1-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed right thumb-index pinch raises and carries the wire crossbar.",
+        "T": "Confirm the bail has swung up, taken the load and unloaded at landing.",
+        "C": "The right hand alone supports the bucket by its handle.",
+        "H": "Raise the hinged bail before lifting the bucket body."
+      },
+      "stages": [
+        {
+          "name": "Raise bail",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Pinch the crossbar and swing it up around the hinge."
+        },
+        {
+          "name": "Carry bucket",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Maintain handle support during the lift and leave the bucket upright at the goal."
+        }
+      ]
+    },
+    "lift_carton": {
+      "D": 1,
+      "T": 3,
+      "C": 3,
+      "H": 1,
+      "code": "D1-T3-C3-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The hands act as two broad parallel jaws with constant spacing through the turn.",
+        "T": "Sustained side pressure and repeated pose corrections counter slip during transport.",
+        "C": "Both hands clamp one carton and apply the same transport correction.",
+        "H": "Each run moves the box to one target position and yaw."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "lift_kettle_lid": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The thumb and index close on the lid knob in one pinch.",
+        "T": "Check that the loaded knob reaches the upper limit and unloads on return.",
+        "C": "Only the right hand contacts the kettle lid.",
+        "H": "Lifting and reseating form one cycle of the lid slider."
+      }
+    },
+    "lift_pot_lid": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed pinch lifts the handle along a vertical slider that constrains lid rotation.",
+        "T": "Check grip acquisition, opening height and contact-free closure.",
+        "C": "The right hand alone takes the lid handle.",
+        "H": "One lift and return exercises the same lid slider."
+      }
+    },
+    "make_burger": {
+      "D": 1,
+      "T": 1,
+      "C": 2,
+      "H": 2,
+      "code": "D1-T1-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each ingredient uses one opposed pinch sized to its thickness.",
+        "T": "Visible layer centers and flat stacking surfaces guide placement.",
+        "C": "Across layers the hands alternate independent pickups and can overlap the next reach with delivery.",
+        "H": "The serving dish supports the base and each released layer must support the next in the prescribed order."
+      }
+    },
+    "marker_capping": {
+      "D": 1,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D1-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "One thumb-index pinch holds the barrel and another holds the cap.",
+        "T": "Check shoulder seating, retention after the cap hand opens and cup support.",
+        "C": "The hands align opposing parts until the barrel alone carries the cap.",
+        "H": "Cap the marker and then store the assembled item."
+      },
+      "stages": [
+        {
+          "name": "Cap marker",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Align the two held parts and seat the cap on the shoulder so it stays on the barrel when the right hand releases."
+        },
+        {
+          "name": "Store marker",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lower the capped marker tail-first and leave it supported by the cup."
+        }
+      ]
+    },
+    "open_book": {
+      "D": 1,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D1-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Two fixed flat hands clamp the book edges for the transfer. One index hooks the cover while the opposite hand braces the book.",
+        "T": "Confirm shelf clearance, tabletop support and the open hinge position.",
+        "C": "Both hands carry the book before the left braces and the right lifts the cover.",
+        "H": "Place the closed book on the desk before opening it."
+      },
+      "stages": [
+        {
+          "name": "Move book to desk",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Pull the book clear of the shelf with both hands and release it flat and closed at the reading position."
+        },
+        {
+          "name": "Open cover",
+          "D": 1,
+          "T": 2,
+          "C": 3,
+          "rationale": "Brace the spine and hook the cover until both halves lie on the desk."
+        }
+      ]
+    },
+    "open_fridge": {
+      "D": 2,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D2-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Several fingertips hook the narrow pull to distribute the door load.",
+        "T": "Check bar engagement and a settled opening of at least 50 degrees.",
+        "C": "Only the right hand pulls the upper door.",
+        "H": "The single goal is an upper door that stays open after withdrawal."
+      }
+    },
+    "open_stapler": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The top arm follows its hinge under a fixed thumb-index pinch.",
+        "T": "Check the open angle and complete closure with both pads released.",
+        "C": "The right hand alone cycles the stapler.",
+        "H": "Opening and returning exercise one hinge in the same grasp."
+      }
+    },
+    "pen_spin": {
+      "D": 4,
+      "T": 3,
+      "C": 1,
+      "H": 1,
+      "code": "D4-T3-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The pen rolls between changing finger contacts relative to the palm.",
+        "T": "Sustained spinning calls for continuous slip control to keep the shaft in reach.",
+        "C": "Only the right fingers drive the pen.",
+        "H": "The skill sustains one spin. Direction changes and braking are optional."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "plug_charger": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D1-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed opposed grasp carries the plug while the wrist aligns both blades.",
+        "T": "Blade entry and a stable seat after release are the contact milestones.",
+        "C": "The left hand alone inserts the charger.",
+        "H": "Both blades enter one socket in a single insertion."
+      }
+    },
+    "power_drill": {
+      "D": 2,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D2-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A wrap around the handle resists the drill's turning moment.",
+        "T": "Confirm the handle is loaded and the drill stands free again after aiming.",
+        "C": "The left hand alone holds the drill throughout.",
+        "H": "Pick up the drill, aim above the board and put it back."
+      },
+      "stages": [
+        {
+          "name": "Lift drill",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Wrap the handle and lift the upright drill without hitting the board."
+        },
+        {
+          "name": "Aim chuck",
+          "D": 2,
+          "T": 1,
+          "C": 1,
+          "rationale": "Turn the chuck down and hold above the visible board center without drilling."
+        },
+        {
+          "name": "Return drill",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Set the body upright on the table and verify release."
+        }
+      ]
+    },
+    "precision_weighing": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D1-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each passive scoop needs only an index push.",
+        "T": "Confirm scoop actuation and wait for a settled scale reading between doses.",
+        "C": "The left and right index fingers operate separate coarse and fine handles as the remaining mass requires.",
+        "H": "Tare, repeat a reading-based dose decision and verify the final load."
+      },
+      "stages": [
+        {
+          "name": "Tare pan",
+          "D": 1,
+          "T": 1,
+          "C": 1,
+          "rationale": "Establish the empty pan position before dispensing."
+        },
+        {
+          "name": "Dose to target",
+          "D": 1,
+          "T": 2,
+          "C": 2,
+          "rationale": "Choose the coarse or fine scoop from each settled reading until the final mass and bead count match with no spills."
+        }
+      ],
+      "rua_tags": [
+        "conditional_branch"
+      ]
+    },
+    "proposal_05_erase_board": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The eraser grip must resist rotation to keep the loaded felt flat against the slate.",
+        "T": "Maintaining pressure and face angle through the return stroke determines effective coverage.",
+        "C": "The left hand braces the frame while the right wipes the slate.",
+        "H": "Pick up the eraser, cover the target and return the tool to the table."
+      },
+      "stages": [
+        {
+          "name": "Prepare eraser",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Hold the frame and turn the eraser felt-first toward the slate."
+        },
+        {
+          "name": "Wipe slate",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Keep the felt within 15 degrees of flat and cover at least 90 percent of the target."
+        },
+        {
+          "name": "Return eraser",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift the felt off the slate and set the eraser down clear of the hands."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_07_turn_bread": {
+      "D": 2,
+      "T": 3,
+      "C": 4,
+      "H": 2,
+      "code": "D2-T3-C4-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The handle grips resist the turning moments exerted by the fork and spatula at the crust.",
+        "T": "Control edge pressure and support as the slice pivots and lands inside the rim.",
+        "C": "The fork and spatula adjust opposing forces together as the slice pivots, even while the plate bears some of its weight.",
+        "H": "Acquire both utensils, turn the slice onto its other face inside the rim and release the tools."
+      },
+      "stages": [
+        {
+          "name": "Acquire utensils",
+          "D": 2,
+          "T": 2,
+          "C": 2,
+          "rationale": "Take the fork and spatula in separate overhand grips clear of the table."
+        },
+        {
+          "name": "Turn and receive",
+          "D": 2,
+          "T": 3,
+          "C": 4,
+          "rationale": "Guide the edge with the fork and lift from below with the spatula until the opposite face rests inside the plate rim."
+        },
+        {
+          "name": "Return utensils",
+          "D": 2,
+          "T": 2,
+          "C": 2,
+          "rationale": "Release both tools and leave the plate supporting the slice without either utensil."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_16_extract_brushpen": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The exposed grip must keep the long shaft from pitching into the desk while it slides against the book.",
+        "T": "Regulate the axial draw against the book load to avoid lifting the book or dragging the bristles.",
+        "C": "The left hand braces the book before the right takes the barrel and remains in contact through pen release.",
+        "H": "Draw the shaft out from under the braced book and put the pen down clear of it."
+      },
+      "stages": [
+        {
+          "name": "Draw brushpen",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Steady the book and draw the exposed barrel along its axis under load until the hidden end clears."
+        },
+        {
+          "name": "Set down",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Maintain the book brace through release and leave the pen flat at least 20 mm away with its bristles clear."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_24_pack_tetris": {
+      "D": 2,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D2-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Stabilize the offset arms of the suspended pieces against tipping as each blank turns through at least 12 degrees.",
+        "T": "Confirm grip and tray support on each release without contacting earlier pieces.",
+        "C": "Across placements the right hand carries Z and L and the left carries T and I independently.",
+        "H": "Pack Z, T, L and I in that order while keeping each new piece clear of those already seated."
+      }
+    },
+    "proposal_27_reindex_tubes": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 3,
+      "code": "D1-T2-C1-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed opposed pinch on the exposed barrel can lift and reseat each light tube vertically.",
+        "T": "Confirm vertical clearance before translating and bottom seating before letting go.",
+        "C": "The right hand alone visits all three active bores.",
+        "H": "Park ruby in the fourth bore to free the first for azure, then retrieve ruby for the newly vacant third bore."
+      },
+      "stages": [
+        {
+          "name": "Buffer ruby",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift ruby vertically out of the first bore and seat it in the empty fourth bore."
+        },
+        {
+          "name": "Move azure",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Carry azure from the third bore to the vacated first bore without disturbing amber."
+        },
+        {
+          "name": "Restore ruby",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Move ruby from the buffer into the third bore and release upright."
+        }
+      ],
+      "rua_tags": [
+        "multi_step_planning"
+      ]
+    },
+    "proposal_28_extract_l_piece": {
+      "D": 2,
+      "T": 1,
+      "C": 1,
+      "H": 1,
+      "code": "D2-T1-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The grip on the long arm must resist the offset foot's moment and keep the piece level through a turn of more than 30 degrees.",
+        "T": "Use visible clearance and yaw to pass the throat without touching either obstacle.",
+        "C": "Only the right fingertips handle the L piece.",
+        "H": "One uninterrupted low passage includes the turn needed to clear the foot."
+      }
+    },
+    "proposal_31_bottom_book": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 3,
+      "code": "D2-T3-C3-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A multi-pad edge grasp keeps the loaded notebook level while three right pads draw the book.",
+        "T": "Limit slip and tilt under the loose clock as the support below it changes.",
+        "C": "The left hand holds the upper stack steady while the right slides the bottom book out.",
+        "H": "Keep the notebook and loose clock suspended as the other hand extracts the bottom book, then lower the pair onto the desk."
+      },
+      "stages": [
+        {
+          "name": "Unload bottom book",
+          "D": 2,
+          "T": 3,
+          "C": 1,
+          "rationale": "Lift the notebook and clock just clear while keeping the clock on its feet."
+        },
+        {
+          "name": "Draw book",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Keep the upper pair still and slide the bottom book horizontally along the desk."
+        },
+        {
+          "name": "Lower stack",
+          "D": 2,
+          "T": 3,
+          "C": 1,
+          "rationale": "Control descent onto the desk without touching or shifting the clock."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation",
+        "multi_step_planning"
+      ]
+    },
+    "proposal_38_two_bottles_one_grasp": {
+      "D": 3,
+      "T": 2,
+      "C": 1,
+      "H": 1,
+      "code": "D3-T2-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Separate finger groups control two free bodies, the thumb on perfume and opposing fingers on oil.",
+        "T": "Confirm that the bottles are compressed together, carry them at constant grip and release once the plate supports both bases.",
+        "C": "The right hand carries both bottles while the left stays still.",
+        "H": "Both bottles must move and land together in one transfer."
+      }
+    },
+    "proposal_40_hat_brim": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The visor grip supports an offset crown, then a wrap around the crown resists the turning moment.",
+        "T": "Transfer load without losing the airborne grip as the support moves from visor to crown.",
+        "C": "The left hand passes the cap to the right during a shared hold, then withdraws before the turn.",
+        "H": "Pickup, handoff and upright placement form a short linear sequence."
+      },
+      "stages": [
+        {
+          "name": "Acquire visor",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift the cap by the visor alone to more than 20 mm above the desk before the right hand touches it."
+        },
+        {
+          "name": "Airborne transfer",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Overlap visor and crown support for at least 0.2 seconds in the air before releasing the visor."
+        },
+        {
+          "name": "Turn upright and place",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Use the crown grip alone to turn the opening down and land the cap visor forward beside the undisturbed notebook."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_43_roll_and_catch": {
+      "D": 2,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The left hand must surround the stopped ball and briefly load all five pads on pickup.",
+        "T": "Confirm the fingertip stop before gripping and lifting the ball.",
+        "C": "Across the pass the right hand releases into a free roll toward a waiting left hand that brakes it on the desk.",
+        "H": "Launch, stop and recover the ball in order."
+      },
+      "stages": [
+        {
+          "name": "Start roll",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Push with the right hand and withdraw for at least 150 mm of unaided rolling."
+        },
+        {
+          "name": "Brake ball",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Stop the ball with the waiting left fingertips inside the receiving zone."
+        },
+        {
+          "name": "Lift and replace",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Establish opposing contact after the stop, lift and set down gently."
+        }
+      ]
+    },
+    "proposal_50_stamp_notebook": {
+      "D": 2,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D2-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The knob grip must resist tipping as the broad stamp face loads the cover and keep the face within three degrees of flat.",
+        "T": "Confirm a distinct loaded dwell and clean lift at each target.",
+        "C": "Only the right hand moves the stamp.",
+        "H": "Lift the stamp, make two separate impressions and return it upright."
+      },
+      "stages": [
+        {
+          "name": "Lift stamp",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift the stamp by its knob until the sole clears the cover by more than 20 mm."
+        },
+        {
+          "name": "Stamp frames",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Make two flat impressions of 0.3 to 0.8 seconds each, lifting clear between frames and limiting sole slip to 2 mm."
+        },
+        {
+          "name": "Return stamp",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Release the stamp upright at its starting position and leave it there for two seconds."
+        }
+      ]
+    },
+    "proposal_52_two_tools_apple": {
+      "D": 2,
+      "T": 3,
+      "C": 4,
+      "H": 2,
+      "code": "D2-T3-C4-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Three or more loaded pads stabilize each utensil handle against the apple's moment.",
+        "T": "The two utensils must keep sharing support continuously as the apple rolls against them.",
+        "C": "Spoon and spatula must balance each other's forces in real time to cradle the free apple.",
+        "H": "Acquire the tools, transfer the apple to the plate and park the tools."
+      },
+      "stages": [
+        {
+          "name": "Lift utensils",
+          "D": 2,
+          "T": 2,
+          "C": 2,
+          "rationale": "Grip the spoon on the left and the spatula on the right."
+        },
+        {
+          "name": "Transfer apple",
+          "D": 2,
+          "T": 3,
+          "C": 4,
+          "rationale": "Keep both utensils loaded through a lift of at least 30 mm and a carry of at least 150 mm until the plate supports the apple."
+        },
+        {
+          "name": "Park utensils",
+          "D": 2,
+          "T": 2,
+          "C": 2,
+          "rationale": "Set both tools on the desk and release them."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_55_roller_sponge": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each hand needs a thumb and at least two fingers around its end of the pin.",
+        "T": "Maintain barrel pressure and match axial rotation to travel through reversal to limit slip.",
+        "C": "Both hands share one rigid pin along the same stroke.",
+        "H": "Load the sponge, roll out and back, then park the pin."
+      },
+      "stages": [
+        {
+          "name": "Seat barrel",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Grasp both handles and load the cylindrical face on the sponge."
+        },
+        {
+          "name": "Roll out and back",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Cover at least 80 percent of the sponge in each direction while matching barrel rotation to travel under load."
+        },
+        {
+          "name": "Set down pin",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Lift clear and release the rolling pin on the desk."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_58_wipe_plate_faces": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 3,
+      "code": "D2-T3-C3-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Multi-finger rim and sponge grips must survive the turn and loaded strokes.",
+        "T": "Sponge pressure must cover three zones per face without losing the airborne rim grip.",
+        "C": "The left hand holds and turns the plate while the right wipes each exposed side.",
+        "H": "Hold the plate continuously by the rim above the desk while wiping the inside, inverting it and wiping the underside, then return it upright."
+      },
+      "stages": [
+        {
+          "name": "Wipe inside face",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Hold the plate above the desk and scrub all three inner zones back and forth under load."
+        },
+        {
+          "name": "Invert plate",
+          "D": 2,
+          "T": 3,
+          "C": 1,
+          "rationale": "Keep the left rim grip as the plate turns above the desk with the sponge clear."
+        },
+        {
+          "name": "Wipe underside face",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Keep the plate inverted in the rim grip and scrub all three outer zones back and forth under load."
+        },
+        {
+          "name": "Restore and set down",
+          "D": 2,
+          "T": 2,
+          "C": 2,
+          "rationale": "Right the dish, land it first and leave both objects upright."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation",
+        "multi_step_planning"
+      ]
+    },
+    "proposal_63_ball_plate_level": {
+      "D": 2,
+      "T": 3,
+      "C": 4,
+      "H": 1,
+      "code": "D2-T3-C4-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each thumb opposes at least two pads under a bare rim.",
+        "T": "Uneven load or slip at either rim must be corrected before the ball rolls outside the central half-radius.",
+        "C": "Both rim heights jointly set the tilt and must be balanced in real time against the moving ball.",
+        "H": "The ball constraint holds throughout one level carry."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_65_book_ramp_ball": {
+      "D": 2,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D2-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The left grip spans opposite edges of the hardcover and controls its pitch as the two ends settle on different supports.",
+        "T": "Confirm both ramp supports and a gentle ball release without a push.",
+        "C": "The left hand releases the freestanding ramp more than a second before the right picks up the ball. The can and tray bear the book's load.",
+        "H": "Build a stable incline and then use it to deliver the ball by gravity."
+      },
+      "stages": [
+        {
+          "name": "Build ramp",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Prop the book on the can and tray rim with the left hand and leave both ends supported after withdrawal."
+        },
+        {
+          "name": "Release ball",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Release the ball gently at the high end with the right hand and let it roll unaided into the tray."
+        }
+      ]
+    },
+    "proposal_71_meter_dice_cup": {
+      "D": 2,
+      "T": 3,
+      "C": 2,
+      "H": 2,
+      "code": "D2-T3-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed pinch loads each die. The left hand stabilizes the cup against the shifting load through repeated tilts beyond 85 degrees.",
+        "T": "Regulate cup tilt as the dice slide, recovering wrist and cup angle after each exit to hold back the next die.",
+        "C": "The right hand loads the cup while the desk supports it. The left hand lifts and pours only after loading ends.",
+        "H": "Load, meter the contents and replace the cup. Each die repeats the same cycle."
+      },
+      "stages": [
+        {
+          "name": "Load dice",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "With the cup resting on the desk, place the three dice inside one at a time with the right hand."
+        },
+        {
+          "name": "Meter pours",
+          "D": 2,
+          "T": 3,
+          "C": 1,
+          "rationale": "Tip over the plate with the left hand. Separate exits by at least 0.3 seconds and hold the cup and wrist back for at least 0.4 seconds between pours."
+        },
+        {
+          "name": "Return cup",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Set the cup upright near its start and leave all three dice settled in the plate well for two seconds."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_72_cup_to_cup_ball": {
+      "D": 2,
+      "T": 2,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T2-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The grip on the source cup resists the changing moment as it tips past horizontal while the receiver stays upright.",
+        "T": "A single tip into the waiting cup needs confirmation of ball exit, receiver support and upright release.",
+        "C": "The source hand tips toward a steady receiver held by the other hand for a direct transfer across the rim gap.",
+        "H": "Bring the rims together, pour into the receiver and restore both cups upright."
+      },
+      "stages": [
+        {
+          "name": "Lift cups",
+          "D": 2,
+          "T": 2,
+          "C": 2,
+          "rationale": "Raise both cups by their outer walls clear of the desk."
+        },
+        {
+          "name": "Transfer ball",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Hold the receiver under the tipping source with less than 30 mm between the rims."
+        },
+        {
+          "name": "Set cups down",
+          "D": 2,
+          "T": 2,
+          "C": 2,
+          "rationale": "Restore both cups upright and leave the ball on the receiver floor."
+        }
+      ]
+    },
+    "proposal_75_can_pyramid": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D1-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A centered, fixed pinch lifts and lowers each light can with its axis horizontal throughout.",
+        "T": "Confirm release of both bases and upward support from both sides of the saddle.",
+        "C": "The hands place independent base cans and the right hand alone adds the top can.",
+        "H": "The two bases must be down and released before the top can is lifted."
+      },
+      "stages": [
+        {
+          "name": "Form base",
+          "D": 1,
+          "T": 2,
+          "C": 2,
+          "rationale": "Place the two horizontal cans side by side with separate hands."
+        },
+        {
+          "name": "Seat top can",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Release the third can across both bases and preserve the free stack for three seconds."
+        }
+      ]
+    },
+    "proposal_76_utensil_safe_handover": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Both handle grips require thumb opposition with at least three loaded fingers.",
+        "T": "Transfer support through the overlap without a drop, rim strike or blade contact.",
+        "C": "The right hand offers the handle and releases only after the left has secured it.",
+        "H": "Offer, transfer and seat the utensil in the tray."
+      },
+      "stages": [
+        {
+          "name": "Offer handle",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift by the handle with the right hand and present the free end."
+        },
+        {
+          "name": "Transfer grip",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Establish a sustained shared handle grip before unloading the right hand."
+        },
+        {
+          "name": "Seat knife",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Carry with the left hand alone and leave the knife inside the tray with its tip inward."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "proposal_91_loaded_skillet_support": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 1,
+      "code": "D2-T3-C3-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The right grip resists handle torque while at least three left fingers support the curved exterior.",
+        "T": "Adjust the supporting load to keep tilt within three degrees and the loose lemon centered.",
+        "C": "The right hand guides the handle while the left supplies underside support.",
+        "H": "The goal is a single loaded transfer onto the coaster."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "pull_jenga_block": {
+      "D": 1,
+      "T": 3,
+      "C": 3,
+      "H": 3,
+      "code": "D1-T3-C3-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A single right index probes and a fixed left thumb-index pinch extracts and stands the block.",
+        "T": "Resistance limits the probe and repeated pose corrections compensate for slip. The loose slot is fixed.",
+        "C": "Across stages the right index exposes a block, withdraws and leaves the left hand to take over that block.",
+        "H": "Probe to expose the loose block, then keep the extracted block in the same pinch while turning it upright and balancing it on the tower."
+      },
+      "stages": [
+        {
+          "name": "Probe",
+          "D": 1,
+          "T": 3,
+          "C": 1,
+          "rationale": "Monitor peak force and displacement as the right index tests the fourth row."
+        },
+        {
+          "name": "Extract",
+          "D": 1,
+          "T": 3,
+          "C": 1,
+          "rationale": "Fit the left pinch to the protruding block and draw it clear without upsetting the tower."
+        },
+        {
+          "name": "Stack",
+          "D": 1,
+          "T": 3,
+          "C": 1,
+          "rationale": "Correct for slip as the wrist stands the block upright on the tower before release."
+        }
+      ],
+      "rua_tags": [
+        "active_probing",
+        "conditional_branch",
+        "continuous_regulation",
+        "multi_step_planning"
+      ]
+    },
+    "real2sim_desk_tidy": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D1-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Fixed grasps pick up paper, the phone edge and the headphone arch.",
+        "T": "The charging lip and headphone stand must support their loads after release.",
+        "C": "The right hand clears both paper balls, docks the phone and hangs the headphones.",
+        "H": "Clear the paper, dock the phone and hang the headphones in a short sequence."
+      },
+      "stages": [
+        {
+          "name": "Clear paper",
+          "D": 1,
+          "T": 1,
+          "C": 1,
+          "rationale": "Release both balls one at a time into the visible bin."
+        },
+        {
+          "name": "Dock phone",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lower the phone behind the retaining lip and leave it supported."
+        },
+        {
+          "name": "Hang headphones",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Turn the arch upright and release it onto the stand clear of the post."
+        }
+      ]
+    },
+    "rotate_knob": {
+      "D": 2,
+      "T": 3,
+      "C": 1,
+      "H": 1,
+      "code": "D2-T3-C1-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "All five fingers share one torque-resisting grasp around the spring dial.",
+        "T": "Regulate finger loads against the spring torque throughout the turn to prevent slip.",
+        "C": "The left hand turns and releases the dial alone.",
+        "H": "Reaching 35 degrees and allowing passive return form one dial cycle."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "slide_utility_knife": {
+      "D": 3,
+      "T": 2,
+      "C": 3,
+      "H": 1,
+      "code": "D3-T2-C3-H1",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "The right thumb slides independently of the palm while the index and middle fingers hold the housing.",
+        "T": "Check the extension and retraction thresholds in one unbroken thumb stroke and confirm the slider stays closed on release.",
+        "C": "The left hand braces the housing while the right grips and operates the slider.",
+        "H": "One extension and retraction cycle tests the same slider without a grip change."
+      }
+    },
+    "solve_burr_puzzle": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 3,
+      "code": "D2-T3-C3-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A stable frame clamp resists the moment from pulling the long interlocking bars.",
+        "T": "Regulate extraction against friction and correct bar roll to seat the key without shifting the frame.",
+        "C": "The left hand braces the frame while the right removes and parks both locking pieces.",
+        "H": "Maintain the frame clamp while pulling and parking the horizontal key, then remove the unlocked post without shifting the key."
+      },
+      "stages": [
+        {
+          "name": "Brace frame",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Clamp the retained bar with the left hand."
+        },
+        {
+          "name": "Extract key",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Pull the horizontal key clear while limiting motion of the other bars."
+        },
+        {
+          "name": "Park key",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Correct the key orientation into the saddles while the frame stays braced."
+        },
+        {
+          "name": "Extract and seat post",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Lift the unlocked post into its square socket while keeping the key parked."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation",
+        "multi_step_planning"
+      ]
+    },
+    "sop_lab_pipetting": {
+      "D": 3,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D3-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Four right fingers wrap the barrel while the thumb operates the plunger independently.",
+        "T": "Check lift clearance, plunger travel, spring return and stand seating.",
+        "C": "The right hand alone holds and actuates the micropipette.",
+        "H": "Pick up the dry tool, cycle the plunger and dock it."
+      },
+      "stages": [
+        {
+          "name": "Lift micropipette",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Wrap the body and lift it clear of the stand with the plunger up."
+        },
+        {
+          "name": "Cycle plunger",
+          "D": 3,
+          "T": 2,
+          "C": 1,
+          "rationale": "Maintain the wrap while the thumb depresses and releases the spring button."
+        },
+        {
+          "name": "Dock micropipette",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Return the tool upright and leave it supported by the stand."
+        }
+      ]
+    },
+    "stack_blocks": {
+      "D": 1,
+      "T": 2,
+      "C": 1,
+      "H": 2,
+      "code": "D1-T2-C1-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A fixed thumb-index pinch handles both cube and cylinder.",
+        "T": "Confirm a stable released support surface before adding the next object.",
+        "C": "The right hand makes both placements.",
+        "H": "The cube must be stable before the cylinder can be added."
+      },
+      "stages": [
+        {
+          "name": "Stack cube",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Release the cube centered on the base and wait for a stable stack."
+        },
+        {
+          "name": "Add cylinder",
+          "D": 1,
+          "T": 2,
+          "C": 1,
+          "rationale": "Seat the cylinder on the cube and check both support interfaces."
+        }
+      ]
+    },
+    "swap_dslr_lens": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 3,
+      "code": "D2-T3-C3-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "A wrap on the lens barrel resists torque at the bayonet.",
+        "T": "Maintain engagement through unlocking and correct axial alignment while seating and turning the replacement.",
+        "C": "The left hand braces the camera as the right removes, parks and installs lenses.",
+        "H": "Maintain the camera brace through unlocking, parking the old lens and mounting the replacement. The old lens must stay in its cradle."
+      },
+      "stages": [
+        {
+          "name": "Remove 50 mm lens",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Clamp the body, twist past the unlock angle and lift clear of the mount."
+        },
+        {
+          "name": "Park 50 mm lens",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Seat the old lens in its cradle and release the right grip."
+        },
+        {
+          "name": "Retrieve 85 mm lens",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Lift the replacement while keeping the body braced and the old lens parked."
+        },
+        {
+          "name": "Mount and lock",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Align the bayonet, seat and twist the replacement, then check mount support after release."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation",
+        "multi_step_planning"
+      ]
+    },
+    "type_text": {
+      "D": 1,
+      "T": 2,
+      "C": 2,
+      "H": 2,
+      "code": "D1-T2-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each hand uses a single downward-pointing index finger.",
+        "T": "Distinct press and release thresholds register each physical keystroke.",
+        "C": "The two index fingers operate separate keys, including Shift and the character key.",
+        "H": "The requested prefix must match after every character, including ordered modifier strokes."
+      }
+    },
+    "wooden_labyrinth": {
+      "D": 2,
+      "T": 3,
+      "C": 4,
+      "H": 2,
+      "code": "D2-T3-C4-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Each rim needs the thumb and at least three supporting fingers during guidance.",
+        "T": "Continuous support and tilt correction keep the moving marble on route.",
+        "C": "Both hands must vary their rim heights together in real time to control board roll and pitch.",
+        "H": "Lift the board, guide the marble and lower the board while retaining the goal."
+      },
+      "stages": [
+        {
+          "name": "Lift board",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Engage both rims and raise the maze clear of the table."
+        },
+        {
+          "name": "Guide marble",
+          "D": 2,
+          "T": 3,
+          "C": 4,
+          "rationale": "Correct roll and pitch using marble position and velocity until it stays at the goal."
+        },
+        {
+          "name": "Set down",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Lower the maze and brace the opposite rail during withdrawal without losing the goal."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    }
+  }
+}
