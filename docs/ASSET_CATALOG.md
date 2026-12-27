@@ -1,6 +1,8 @@
 # 场景、策略与许可
 
-[v33 清单](../configs/assets/v33.json) 固定了全部 459 个随包文件，含 75 个场景、223 个模型、135 张纹理、6 个其他策略文件、12 个硬币指令文件和 8 份上游声明。保留 [v32 清单](../configs/assets/v32.json) 和[更早版本](../configs/assets/)供旧版本校验。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+[v34 清单](../configs/assets/v34.json) 固定了全部 460 个随包文件，含 74 个场景、223 个模型、135 张纹理、8 个其他策略文件、12 个硬币指令文件和 8 份上游声明。保留 [v33 清单](../configs/assets/v33.json) 和[更早版本](../configs/assets/)供旧版本校验。[来源清单](../configs/assets/source_catalog.json) 分别记录取得方式、上游、修订、许可、加工和恢复方法。软件本身的 [Apache-2.0](../LICENSE) 与各项上游条款的适用范围见 [NOTICE](../NOTICE)。
+
+v34 将三步桌面整理场景的物体定义并入 `desk_organization`，移除重复的场景入口。`desk_organization` 与 `desk_drawer` 仍共用原有的桌面物理资产。
 
 ## 25 项桌面灵巧操作（Tabletop）
 
@@ -11,7 +13,7 @@ v33 新增 25 个桌面双手灵巧操作场景（146 个资产文件：25 份�
 - **动态引导、倾倒计量与承重协同**：`proposal_43_roll_and_catch`、`proposal_63_ball_plate_level`、`proposal_65_book_ramp_ball`、`proposal_71_meter_dice_cup`、`proposal_72_cup_to_cup_ball`、`proposal_91_loaded_skillet_support`。
 - **溯源说明**：随包提供的来源说明包括 `daily_tabletop_scrub_cup_interior`（Bench2Dex `025_mug`）的 [PROVENANCE.md](../src/revobench/models/scrub_cup_source/PROVENANCE.md) 和 `proposal_05_erase_board`（Bench2Dex `219_mini-chalkboard`、`217_whiteboard-eraser`）的 [PROVENANCE.md](../src/revobench/models/erase_board_source/PROVENANCE.md)。`slide_utility_knife` 的 DexVerse 来源版本和原始文件 SHA-256 见[构建脚本](../tools/build_slide_utility_knife.py)，[来源清单](../configs/assets/source_catalog.json) 记录了原始资产目录及用于校验哈希的 [v33 清单](../configs/assets/v33.json)。
 
-从 v33 源码或 wheel 恢复全部文件，保持 `revobench/` 相对路径不变。各场景的构建脚本位于 `tools/build_*.py`，可使用 `python tools/asset_sources.py check --usd` 校验全部文件与 USD 引用，并在 Ubuntu Isaac Sim 环境中用 `python tests/run_tabletop_kit.py` 运行全量 Kit 回归检查。
+从 v34 源码或 wheel 恢复全部文件，保持 `revobench/` 相对路径不变。各场景的构建脚本位于 `tools/build_*.py`，可使用 `python tools/asset_sources.py check --usd` 校验全部文件与 USD 引用，并在 Ubuntu Isaac Sim 环境中用 `python tests/run_tabletop_kit.py` 运行全量 Kit 回归检查。
 
 ## 桌面整理与收纳
 
@@ -22,7 +24,7 @@ v33 新增 25 个桌面双手灵巧操作场景（146 个资产文件：25 份�
 - [抽屉](../src/revobench/scenes/desk_drawer.usda)复用 Real2Sim 的纸团和垃圾桶。抽屉沿被动滑轨移动 180 毫米，橡皮和订书机分别占用一个隔间。订书机作为单个刚体参与收纳。
 - [眼镜](../src/revobench/scenes/desk_glasses.usda)保留原有两侧铰链，浅盒入口有 5° 斜面。[茶具](../src/revobench/scenes/desk_cup.usda)增加茶勺、可取下的杯盖和分格托盘。眼镜、杯子和杯架沿用 DexVerse 的资产与许可，见 [NOTICE](../NOTICE)。
 
-保留相对路径，从 v31 源码或 0.33.0 wheel 恢复全部依赖。若需复现清单中的二进制文件，请在 Ubuntu x86_64 使用 usd-core 24.5 和 NumPy 1.26.0，保留已有的 Open Book 等基础模型。
+保留相对路径，从 v34 清单对应的源码或 wheel 恢复全部依赖。若需复现清单中的二进制文件，请在 Ubuntu x86_64 使用 usd-core 24.5 和 NumPy 1.26.0，保留已有的 Open Book 等基础模型。
 
 ```bash
 for task in organization books pens drawer glasses cup; do
@@ -101,7 +103,7 @@ v16 为 `fasten_screw`、`fold_glasses`、`folder_store_pen`、`real2sim_desk_ti
 
 v14 为 `cup_hang`、`hammer`、`insert_peg`、`insert_pipette`、`lift_bucket`、`power_drill` 和 `pull_jenga_block` 增加碰撞与关节模型。请配套恢复同一版本的 `scenes/<任务>.usda` 和 `models/<任务>_physics.usdc`。这七个场景使用包内几何和控制器实时仿真，无需下载轨迹。移液管和玻璃容器已固定到加工文件的 SHA-256，更早的来源及再分发许可仍待确认。
 
-在已安装本版本的 Ubuntu Isaac Sim 环境中运行 `python tests/run_skills.py`，可依次执行上面两批场景的所有动作，检查关节目标范围、显示层更新和各步骤的物理结果。
+在已安装本版本的 Ubuntu Isaac Sim 环境中运行 `python tests/run_skills.py`，可依次执行上面两批中仍在使用的场景动作，检查关节目标范围、显示层更新和各步骤的物理结果。
 
 ## 安装与恢复
 
@@ -114,12 +116,12 @@ git restore --source=v0.15.0 -- src/revobench/policies/cube_reorient/teacher.pt
 python tools/asset_sources.py check
 ```
 
-发布前可在独立目录安装 OpenUSD 进行额外校验，避免改变 Isaac Sim 自带的 USD 版本。检查覆盖场景、物理模型及非活动原型，允许 Isaac Sim 的四种内置 MDL 引用，其余引用均需在包内解析。
+发布前可在独立目录安装 OpenUSD 进行额外校验，避免改变 Isaac Sim 自带的 USD 版本。检查覆盖场景、物理模型及非活动原型，允许 Isaac Sim 的五种内置 MDL 引用，其余引用均需在包内解析。
 
 ```bash
-python3.11 -m venv /tmp/revobench-usd-check
-/tmp/revobench-usd-check/bin/python -m pip install usd-core==24.5
-/tmp/revobench-usd-check/bin/python tools/asset_sources.py check --usd
+python3.11 -m venv build/usd-check
+build/usd-check/bin/python -m pip install usd-core==24.5
+build/usd-check/bin/python tools/asset_sources.py check --usd
 ```
 
 ## 指背翻币与双手抛接
@@ -142,8 +144,12 @@ python3.11 -m venv /tmp/revobench-usd-check
 | [单手魔方 teacher.pt](../src/revobench/policies/cube_reorient/teacher.pt) | [Cube Reorient v8.8-best-20261026](https://github.com/KeZhang19/cube-reorient/releases/tag/v8.8-best-20261026)，`f14e4f7`，第 9999 次迭代 | `84c243398f04bd8621a4526109dcc48e29e99bac0291370d768fed8771683da2` |
 | [转笔 policy_v40.onnx](../src/revobench/policies/pen_spin/policy_v40.onnx) | [PenSpin v4.0](https://github.com/tannjieee/revo3-penspin/tree/089c28ab45affd4f3c55d4b6572a079e3775f58c/checkpoints/supermimic_v4_primitives)，`089c28a` | `3c1b19fcb6758d31777c0e3017e724c7d10024e3c625fea706f7876b87f3aa44` |
 | [转笔 config_v40.json](../src/revobench/policies/pen_spin/config_v40.json) | 与 ONNX 同版本，移除训练机路径，保留修改说明 | `0f6c121c37a64d5d1cc064055f1fddfc96354605342d12c9fa1e3e64ec77d055` |
+| [双骰 policy.onnx](../src/revobench/policies/double_dice_reorient/policy.onnx) | RevoBench v34，左右手共用的手指策略 | `008b31bb77648cd3efc83b6db7b77281e6b454dfa276ea45473115e57bae12f6` |
+| [双骰 config.json](../src/revobench/policies/double_dice_reorient/config.json) | 与 ONNX 配套的关节顺序、控制时序及反馈参数 | `aa61345fbaf9598fb3236c0c8ac03a804070fc67a9f0c704a691bec0d829c41b` |
 
-两个策略的上游链接用于溯源，可能需要权限。魔方版仅保留与原件逐项一致的 16 个 actor 张量、动作定义和迭代号。转笔 ONNX 与上游相同。保留 [Cube Reorient](../src/revobench/notices/cube-reorient.LICENSE) 和 [PenSpin](../src/revobench/notices/revo3-penspin.LICENSE) 仓库的 Apache-2.0 声明。魔方发布说明未单列权重许可，对外分发前仍需确认权重授权。魔方规划器 [kociemba 1.2.1](https://pypi.org/project/kociemba/1.2.1/) 为单独安装的 GPL-2.0 依赖。
+双骰策略在 Isaac Sim 5.1.0 PhysX 中用交叉熵法搜索手指动作，根据动作扰动拟合倾角纠偏增益，再导出为 ONNX。[控制器](../src/revobench/dice.py)将两手的目标点数、动作阶段和实测朝向误差组成一批，以 30 Hz 输出每手 21 个手指关节的目标角。项目自制的策略和配置适用 Apache-2.0，骰子模型和贴图的授权说明见下表。从 v34 源码或 wheel 配套恢复 `policies/double_dice_reorient/` 下的两个文件。在 Isaac Sim 环境运行 `python tests/run_dice.py` 可检查全部 36 种点数组合。
+
+魔方和转笔策略的上游链接用于溯源，可能需要权限。魔方版仅保留与原件逐项一致的 16 个 actor 张量、动作定义和迭代号。转笔 ONNX 与上游相同。保留 [Cube Reorient](../src/revobench/notices/cube-reorient.LICENSE) 和 [PenSpin](../src/revobench/notices/revo3-penspin.LICENSE) 仓库的 Apache-2.0 声明。魔方发布说明未单列权重许可，对外分发前仍需确认权重授权。魔方规划器 [kociemba 1.2.1](https://pypi.org/project/kociemba/1.2.1/) 为单独安装的 GPL-2.0 依赖。
 
 ## 其他上游资产
 
@@ -163,7 +169,7 @@ python3.11 -m venv /tmp/revobench-usd-check
 
 ## 显示、物理与传感器
 
-锅盖物理层移除了两个未使用的外观原型，保留碰撞原型、刚体和滑动关节。纹理由显示层从本地相对路径加载。
+`lift_pot_lid` 的锅身和锅盖均为六自由度刚体，锅盖可脱离锅沿，在桌面独立停稳后再被抓起。显示模型保留可见的玻璃弧顶，物理层为盖面、边缘和提手提供碰撞几何。请从 v34 源码或 wheel 配套恢复 `scenes/lift_pot_lid.usda`、`models/partnet_kitchen_pot.usdc`、`models/lift_pot_lid_physics.usdc` 及其相对路径引用的资产。
 
 手动控制使用来源清单中固定版本的 RevoTron USD 关节轴、安装角和限位。查看器从当前场景的连杆变换恢复关节角，用七轴逆运动学调整手掌基座。手指从伸直到各关节的弯曲上限，保持当前的指间张角和拇指对掌姿态。临时姿态只写入内存中的 USD 图层，场景文件保持原样。
 
@@ -174,15 +180,15 @@ python3.11 -m venv /tmp/revobench-usd-check
 | 物理模型 | 处理方式 |
 | --- | --- |
 | 单手魔方 | 保留 57 毫米、68.5 克的魔方和贴图，含六个中心转轴和二十个棱角球关节。内部导轨力矩作用在小块和核心上，方向相反 |
-| 双骰子 | 两颗边长 28 毫米、各重 25 克的自由骰子从左右手的三指夹持姿态开始 |
+| 双骰子 | 两颗边长 28 毫米、各重 25 克的自由骰子从掌心朝上、双 1 朝上的托握姿态开始，手指在掌内翻转骰子 |
 | 打字工作台和 DJ 台 | 保留 61 个弹簧按键、唱片转轴及鼓垫等可动部件。按键行程决定屏幕文字 |
-| 咖啡机和锅盖 | 保留手柄铰链及锅盖滑动关节。按实测角度和位移同步显示与触觉表面 |
+| 咖啡机和锅盖 | 咖啡机手柄保留铰链。锅盖自由移动，显示与触觉表面跟随锅身和锅盖的实测位姿 |
 | 装内存与开机 | 机箱、26 克自由内存条、滑动按键和转子保留独立碰撞及关节。灯带由按键行程与食指接触共同触发 |
 | 搬纸箱、叠积木和厨房 | 保留桌面、箱体、积木、锅、食材和碗的碰撞几何。纸箱的目标区只供观察，无碰撞。落点与偏航在运行时生成 |
 | 壶盖、订书机和旋钮 | 保留滑动或旋转关节，分别同步活动部件的位姿 |
 | 双耳锅、插笔和插头 | 锅、笔和笔筒使用包内几何，插头和插座按原碰撞体尺寸生成。保持局部相对路径，恢复时需与显示模型一同检出 |
 
-各项准备过程和原件哈希见来源清单。控制器只含抓取姿态、几何参数和计算逻辑。未打包增广样本、录制轨迹或试验报告。
+各项准备过程和原件哈希见来源清单。控制器按需加载随包策略和指令。未打包增广样本、录制轨迹或试验报告。
 
 `pen_spin` 的默认双臂、手指和笔对齐到原策略的托笔姿势。仅启动转笔技能时加载 `models/pen_spin_physics.usdc`。右腕固定在场景姿势，21 个手指关节采用 80/8 增益，保留 MT 接触偏移和五个柔性指尖。笔长 238 毫米，直径 10 毫米，质量 13 克，使用原有三个凸包和惯量。PhysX 以 480 Hz 模拟右手与自由笔的接触，关节指令以 60 Hz 更新，策略以 50 Hz 推理。只把测得的位姿写入显示层。其余机器人部位和工作台不参与这段局部仿真。
 

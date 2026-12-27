@@ -1,4 +1,4 @@
-"""Contact-driven skills for the lid sliders and stapler hinge."""
+"""Contact-driven skills for the free pot lid, sliding kettle lid and stapler hinge."""
 
 import numpy as np
 from pxr import Gf
@@ -97,12 +97,11 @@ class Kettle(Pinch):
         self.translation.Set(Gf.Vec3d(0, 0, self.height() / 0.2))
 
 
-class Pot(Kettle):
+class Pot:
+    """Pick up a loose lid by its handle and set it down under gravity."""
+
     target = "pot"
-    fingers = ("thumb", "index", "middle")
-    min_force = 1.95
-    offset = 0.0
-    arm = (0.43509, -1.51775, -0.42105, -0.12283, 1.19933, -1.03168, 0.82328)
+    actions = ("Lift Lid", "Lower Lid")
     spread = (
         0,
         0.98374,
@@ -133,6 +132,120 @@ class Pot(Kettle):
         1.18749,
         1.0949,
     )
+    arm = (0.82803345, -1.15504482, -0.68922161, -1.14677563, 0.81971331, -0.39961081, 0.09912374)
+
+    def __init__(self, sim):
+        from .physics import BODY, STEP
+
+        self.step = STEP
+
+        self.lid = sim.view.create_rigid_body_view("/pot/link_0")
+        self.base = sim.view.create_rigid_body_view("/pot/base")
+        self.start = self.base.get_transforms()[0].astype(float)
+        self.model = sim.stage.GetPrimAtPath("/World/Objects/pot/Model")
+        fingers = [f"{BODY}/right_{f}_DIP_Link" for f in ("thumb", "index", "middle")]
+        self.tips = sim.view.create_rigid_contact_view(fingers, [["/pot/link_0"]] * 3)
+        self.support = sim.view.create_rigid_contact_view("/pot/link_0", ["/pot/base", "/Table"])
+        self.hand = sim.view.create_rigid_contact_view(
+            "/pot/link_0", [f"{BODY}/{link}" for link in sim.meta.link_names]
+        )
+        self.open = sim.home.copy()
+        self.open[1] = [*self.arm, *self.spread, *([0, 1.3, 1.3, 0.9] * 2)]
+
+    def before_step(self):
+        p = self.base.get_transforms()[0]
+        if np.linalg.norm(p[:3] - self.start[:3]) > 0.0005 or abs(p[6]) < 0.99999:
+            raise RuntimeError("Pot disturbed")
+
+    def force(self):
+        return np.linalg.norm(self.tips.get_contact_force_matrix(self.step), axis=-1).ravel()
+
+    def pose(self):
+        return self.lid.get_transforms()[0].astype(float)
+
+    def regrasp(self, sim):
+        # Reconstruct the grasp from the handle's actual resting position and yaw.
+        pose = self.pose()
+        yaw = Rotation.from_quat(pose[3:]).as_euler("xyz")[2] + np.radians(20)
+        turn = Rotation.from_rotvec([0, 0, yaw])
+        nominal = sim.palms(self.open)[1]
+        palm = sim.palms(sim.target)[1]
+        offset = nominal[:3, 3] - [0, 0.6, 0.9488]
+        delta = pose[:3] + turn.apply(offset) - palm[:3, 3]
+        rot = turn * Rotation.from_matrix(nominal[:3, :3] @ palm[:3, :3].T)
+        return sim.shift(sim.target, [[0, 0, 0], delta], [[0, 0, 0], rot.as_rotvec()])
+
+    def place(self, sim, goal):
+        # Correct for compliance in the grasp before the last few millimetres.
+        for height, ticks in ((0.024, 88), (0.003, 40), (0.0, 22)):
+            p = self.pose()
+            up = Rotation.from_quat(p[3:]).apply([0, 0, 1])
+            turn = Rotation.align_vectors([0, 0, 1], up)[0]
+            palm = sim.palms(sim.target)[1, :3, 3]
+            delta = goal + [0, 0, height] + turn.apply(palm - p[:3]) - palm
+            q = sim.shift(sim.target, [[0, 0, 0], delta], [[0, 0, 0], turn.as_rotvec()])
+            yield from sim.move(q, ticks, "Lower lid")
+
+    def run(self, sim, index):
+        table = np.array([0.275, 0.495, 0.8225])
+        rim = self.base.get_transforms()[0, :3] + [0, 0, 0.12631]
+        goal = table if index == 0 else rim
+        if index == 0:
+            hover = sim.shift(self.open, [[0, 0, 0], [0, 0, 0.1]])
+            yield from sim.move(hover, 128, "Approach")
+            approach = self.open
+        else:
+            approach = self.regrasp(sim)
+        yield from sim.move(approach, 72, "Reach handle")
+        grasp = approach.copy()
+        grasp[1, 7:20] = self.pinch
+        yield from sim.move(grasp, 55, "Grip")
+        yield from sim.move(grasp, 12, "Steady")
+        if self.force().min() < 1.95:
+            raise RuntimeError("Lid handle not secured")
+        height = 1.044 - self.pose()[2]
+        yield from sim.translate([[0, 0, 0], [0, 0, height]], 78 if index == 0 else 112, "Lift")
+        delta = goal - self.pose()[:3]
+        delta[2] = 0
+        for label in sim.translate([[0, 0, 0], delta], 128, "Transfer"):
+            if self.pose()[2] < rim[2] + 0.045 or self.force().min() < 0.2:
+                raise RuntimeError("Lid slipped during transfer")
+            yield label
+        yield from self.place(sim, goal)
+        release = sim.target.copy()
+        release[1, 7:] = self.open[1, 7:]
+        # Sleeping PhysX bodies stop reporting forces. Observe weight transfer
+        # at release, then verify the unsupported hand stays clear.
+        supported = False
+        for label in sim.move(release, 48, "Release"):
+            load = self.support.get_contact_force_matrix(self.step)[0, 1 - index, 2]
+            if load > 4 and not self.hand.get_contact_force_matrix(self.step).any():
+                supported = True
+            yield label
+        if not supported:
+            raise RuntimeError("Lid did not settle on the intended surface")
+        yield from sim.translate([[0, 0, 0], [0, 0, 0.09]], 60, "Withdraw")
+        if index == 1:
+            yield from sim.move(sim.home, 128, "Home")
+        for label in sim.move(sim.target, 48, "Check rest"):
+            p = self.pose()
+            if (
+                np.linalg.norm(p[:2] - goal[:2]) > 0.003
+                or abs(p[2] - goal[2]) > 0.0005
+                or Rotation.from_quat(p[3:]).as_matrix()[2, 2] < 0.99995
+                or np.linalg.norm(self.lid.get_velocities()) > 0.005
+                or self.hand.get_contact_force_matrix(self.step).any()
+            ):
+                raise RuntimeError("Lid not level and at rest")
+            yield label
+
+    def show(self):
+        for key, body in (("link_0", self.lid), ("base", self.base)):
+            pose = body.get_transforms()[0].astype(float)
+            local = (pose[:3] - [0, 0.6, 0.8225]) / 0.2
+            part = self.model.GetChild(key)
+            part.GetAttribute("xformOp:translate").Set(Gf.Vec3d(*local))
+            part.GetAttribute("xformOp:orient").Set(Gf.Quatd(pose[6], *pose[3:6]))
 
 
 class Stapler(Pinch):

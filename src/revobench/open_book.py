@@ -5,11 +5,17 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
 from .carton import TOUCH
-from .folder_store_pen import EDGE
+from .motion import joint_spline
 from .physics import BODY, STEP, show_pose
 
 READING = np.array([0.054, 0.345, 0.8545])
 GRIP = -0.014
+# Right hand at the reader's corner. The index lies flat under the overhang.
+HOOK = (
+    [2.445555, -0.63533, -1.450074, -2.256345, -0.766329, 0.36377, -0.056711]
+    + [0.50, 0.70, 0.45, 0.48, 0.21, -0.17, 0.32, 0.46, 0.25]
+    + [0.07, 1.30, 1.35, 0.96, 0.08, 1.45, 1.46, 1.21, 0.16, 1.575, 1.53, 1.17]
+)
 
 
 class OpenBook:
@@ -107,21 +113,19 @@ class OpenBook:
         yield from sim.translate([delta] * 2, 48, "Lowering")
         release = self.hands(sim, READING + [0, 0, 0.0025], 0, 0.039)
         yield from sim.move(release, 38, "Releasing")
-        yield from sim.translate([[0, 0, 0.095]] * 2, 38, "Withdrawing")
-        yield from sim.move(sim.home, 86, "Returning")
+        # Stay beside the book while it settles, ready to brace and turn.
+        yield from sim.translate([[0, 0, 0.045], [0.012, -0.038, 0.045]], 38, "Clearing")
 
     def open(self, sim):
         if not self.settled(False):
             raise RuntimeError("Place book first")
         q = sim.target.copy()
-        q[1] = EDGE
-        initial = sim.palms(q)[1]
-        pad = initial[:3, :3].T @ ([0.111, 0.482, 0.840] - initial[:3, 3])
+        q[1] = HOOK
+        neutral = sim.palms(q)[1, :3, :3]
+        pad = np.array([0.04495, 0.02233, 0.19152])
         base = self.poses()[0]
         rot = Rotation.from_quat(base[3:])
-        origin = base[:3] + rot.apply([-0.075, -0.102, 0])
-        turn = rot * Rotation.from_euler("xyz", [-15, -5, -35], degrees=True)
-        alignment = turn.as_matrix() @ initial[:3, :3]
+        origin = base[:3] + rot.apply([-0.075, -0.105, 0])
         low, high = sim.bounds[1, :7].T.copy()
         high[3] = -0.15
 
@@ -129,9 +133,11 @@ class OpenBook:
             yaw = rot.as_euler("xyz")[2]
             q[0] = self.hands(sim, base[:3] + [0, 0, lift], yaw, gap)[0]
 
-        def reach(x, z, ticks, label):
+        def reach(x, z, turn=0):
             # Track the index pad in the book frame, allowing wrist rotation near arm limits.
             goal = origin + rot.apply([x, 0, z])
+            tilt = Rotation.from_euler("y", 0.30 * turn, degrees=True)
+            alignment = (rot * tilt).as_matrix() @ neutral
             last = q[1, :7].copy()
 
             def error(v):
@@ -142,16 +148,16 @@ class OpenBook:
                 return np.r_[400 * (pos - goal), angle, 0.08 * (v - last)]
 
             q[1, :7] = least_squares(error, last, bounds=(low, high)).x
-            yield from sim.move(q.copy(), ticks, label)
+            return q.copy()
 
-        brace(0.057, 0.087)
-        yield from reach(0.212, 0.094, 105, "Reaching")
+        brace(0.044, 0.042)
+        yield from sim.move(reach(0.187, 0.012), 126, "Reaching")
         brace(0.018)
-        yield from reach(0.201, -0.009, 48, "Aligning")
+        yield from sim.move(reach(0.183, -0.017), 48, "Aligning")
         brace(-0.001)
-        yield from reach(0.129, -0.009, 40, "Hooking")
+        yield from sim.move(reach(0.134, -0.017), 45, "Hooking")
         # Clear the left hand before the page passes vertical and falls under gravity.
-        braced = touching = 0
+        sweep = []
         for angle, gap, lift in (
             (18, -0.001, 0),
             (40, 0.033, 0),
@@ -160,17 +166,21 @@ class OpenBook:
             (109, 0.16, 0.11),
         ):
             brace(gap, lift)
-            x, _, z = Rotation.from_euler("y", -angle, degrees=True).apply([0.128, 0, -0.012])
-            for label in reach(x, z, 28, "Turning"):
-                forces = self.forces()
-                braced += forces[:2, 0].sum() > 0.05
-                touching += forces[1, 1] > 0.02
-                yield label
+            x, _, z = Rotation.from_euler("y", -angle, degrees=True).apply([0.134, 0, -0.017])
+            sweep.append((32, reach(x, z, angle)))
+        braced = touching = 0
+        for pose in joint_spline(sim.target, *sweep):
+            label = sim.step(pose, "Turning")
+            forces = self.forces()
+            braced += forces[:2, 0].sum() > 0.05
+            touching += forces[1, 1] > 0.02
+            yield label
         if braced < 5 or touching < 45 or self.angle() < 90:
             raise RuntimeError("Cover slipped")
-        yield from reach(-0.028, 0.172, 37, "Clearing")
-        yield from reach(0.164, 0.14, 54, "Withdrawing")
-        yield from sim.move(sim.home, 92, "Returning")
+        clear = reach(0.022, 0.181, 80)
+        withdraw = reach(0.168, 0.115, 70)
+        for pose in joint_spline(sim.target, (42, clear), (60, withdraw), (136, sim.home)):
+            yield sim.step(pose, "Withdrawing")
 
     def run(self, sim, index):
         for label in (self.take, self.place, self.open)[index](sim):

@@ -135,21 +135,23 @@ class InsertPipette(_Insertion):
     def run(self, sim, index):
         sim.set_hand_friction(1.2, 1.0)
 
-        # The three pads approach the exposed end from outside the cradle.
+        # The barrel points inward. Pinch its exposed end with the thumb toward the glass.
         opened = sim.home.copy()
-        opened[0, :7] = (1.3178, -0.850723, -1.19898, -1.616657, 0.147498, -0.926321, -1.423529)
+        opened[0, :7] = (1.649254, -0.942546, -1.305743, -1.997714, 0.638395, 0.674118, -0.719567)
         opened[0, 7:12] = (1.631719, 1.423497, 0.371851, 0.003947, 0.646714)
         opened[0, 12:16] = (0.070662, 0.964723, 0.552356, 0.811464)
         opened[0, 16:20] = (0.138929, 0.837071, 1.20183, 0.354883)
-        opened[0, 20:] = (0, 1.42, 1.43, 1.23) * 2
+        opened[0, 20:] = (0, 1.56, 1.55, 1.33) * 2
         closed = opened.copy()
-        closed[0, 7:12] = (1.540961, 1.3325, 0.606239, -0.13025, 0.671282)
-        closed[0, 12:16] = (-0.034572, 1.276566, 0.342386, 0.429606)
-        closed[0, 16:20] = (0.074948, 1.111795, 0.960277, 0.209757)
+        closed[0, 7:12] = (1.540961, 1.3325, 0.645, -0.13025, 0.671282)
+        closed[0, 12:16] = (-0.015, 1.317, 0.342386, 0.429606)
+        closed[0, 16:20] = (0.074948, 1.137, 0.960277, 0.209757)
         yield from self.pickup(sim, opened, closed)
 
         turn = sim.target.copy()
-        turn[0, :7] = (1.05513, -1.24035, -1.06753, -1.92953, 1.87173, -0.72613, -0.3733)
+        turn[0, :7] = (1.160657, -1.117388, -1.074113, -1.554721, -0.988046, 0.067712, -0.05915)
+        # Uncurl the two free fingers outside the rim while rolling the tip down.
+        turn[0, 20:] = (0, 0.22, 0.55, 0.4, 0, 0.04, 0.46, 0.35)
         yield from sim.move(turn, 170, "Turning")
         yield from sim.move(sim.target, 25, "Steadying")
         for z, ticks in ((1.004, 55), (1.004, 30), (0.96, 44), (0.9083, 55), (0.9083, 28)):

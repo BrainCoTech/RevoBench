@@ -22,7 +22,6 @@ from .desk_drawer import DeskDrawer
 from .desk_glasses import DeskGlasses
 from .desk_organization import DeskOrganization
 from .desk_pens import DeskPens
-from .desk_tidy import DeskTidy
 from .desktop import Desktop
 from .dice import Dice
 from .fasten_screw import FastenScrew
@@ -100,7 +99,6 @@ CONTROLLERS = {
     "power_drill": PowerDrill,
     "precision_weighing": PrecisionWeighing,
     "pull_jenga_block": Jenga,
-    "real2sim_desk_tidy": DeskTidy,
     "rotate_knob": Knob,
     "solve_burr_puzzle": Burr,
     "sop_lab_pipetting": Pipette,

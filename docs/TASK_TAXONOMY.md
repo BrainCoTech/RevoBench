@@ -47,8 +47,8 @@ T4 has no qualifying task yet. H4 has just one. Two comparisons help when review
 
 - [Peg and pipette insertion](../src/revobench/insertion.py) both start with three pads. A fixed pinch can seat the square peg for release (D1). The long pipette turns about a grip near one end and needs steady three-point support at depth (D2).<br>
   插销和插移液管的示范都用三指起抓。方销可以固定夹持入座后松开（D1），长移液管由一端夹持，转动时须抗扭，插到规定深度后还要保持三点支撑（D2）。
-- In [Double Dice](../src/revobench/dice.py) the arms turn and level the dice with fixed finger targets (D1). [Coin Roll](../src/revobench/coin_roll.py) requires the fingers to pass the coin across successive finger backs relative to the palm (D4).<br>
-  [双骰翻面](../src/revobench/dice.py)由手臂带动骰子转向、调平，转动时手指目标固定（D1）。[指背翻币](../src/revobench/coin_roll.py)要求手指依次接力，让硬币相对掌心滚过多个指背（D4）。
+- In [Desk Pens](TASKS.md#desk_pens), gravity pivots a loose pen in a fixed pinch (D1). In [Double Dice](../src/revobench/dice.py), the fingers actively roll each die in an upturned palm (D4). The controller uses measured orientation to correct tilt in the grasp. T3 remains an estimate of the feedback needed to maintain alignment.<br>
+  [桌面收笔](TASKS.zh-CN.md#desk_pens)时，两指固定捏住笔杆，笔靠重力摆正（D1）。[双骰翻面](../src/revobench/dice.py)时，双手掌心朝上，手指主动在掌内滚动骰子（D4）。控制器根据实测朝向持续纠偏，维持对准所需的触觉反馈仍按 T3 估计。
 
 ## Required stages and peak scores · 必经阶段与峰值
 
@@ -62,6 +62,8 @@ Use **Peak (Max) + Stage Profile** when the task requires **at least two distinc
   **合并同类重复。** 在多目标任务中，三本书上架、三支散笔分格各计一段。`fruit_basket` 五次放水果都是同一目标，省略 `stages`。`proposal_27_reindex_tubes` 依次腾出原孔、填入另一管、清空暂存孔，三步各有独立目标，须分别保留。
 - **Follow the physical checks.** Keep independently verified tool pickup and docking in `bun_weighing` and `fasten_screw`. One button in [Hat Brim](TASKS.md#proposal_40_hat_brim) covers three milestones. Acquire the visor, transfer support in the air, then turn the cap upright and place it. [Beanbag Toss](TASKS.md#beanbag_toss) starts with the bag in hand. [Assembly Bench](TASKS.md#assembly_bench) covers all three stations in any order.<br>
   **按实测判据划分。** `bun_weighing` 和 `fasten_screw` 中独立验证的工具拾取和归架须各自保留。[帽檐交接](TASKS.zh-CN.md#proposal_40_hat_brim)一个按钮包含持檐提起、空中交接、翻正落放三个目标。[沙包抛接](TASKS.zh-CN.md#beanbag_toss)从持包手开始。[装配台](TASKS.zh-CN.md#assembly_bench)覆盖全部三个工位，次序不限。
+- **Check the support and target at each step.** [Lift Pot Lid](TASKS.md#lift_pot_lid) has two transfers (D2-T2-C1-H2). Three fingers carry the free lid to a hands-free rest on the table, then regrasp it and seat it level on the pot rim. In [SOP Lab Pipetting](TASKS.md#sop_lab_pipetting) (D3-T2-C1-H2), verify pickup, a dry plunger cycle at the reagent vial mouth, a second cycle about 6 mm above the capped sample tube, and upright docking. Both cycles require spring return. No liquid is simulated.<br>
+  **逐步核对承托面与目标。** [提锅盖](TASKS.zh-CN.md#lift_pot_lid)有两次转移（D2-T2-C1-H2）。三指提起自由锅盖，放在桌面并松手待其停稳，再抓起锅盖，水平放回锅沿。[实验室移液器按压](TASKS.zh-CN.md#sop_lab_pipetting)（D3-T2-C1-H2）依次检查取出工具、在试剂瓶口空载按压、在样品管盖上方约 6 毫米处再次空载按压，以及竖直归架。两处均须检查按钮回弹，不模拟液体。
 
 | Axis / 维度 | Aggregation / 聚合约束 |
 | --- | --- |
@@ -91,10 +93,10 @@ Each row counts tasks once, including those without stages. 每行按任务计�
 
 | DTCH | 1 | 2 | 3 | 4 | Total / 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| D | 31 | 34 | 7 | 3 | 75 |
-| T | 5 | 43 | 27 | 0 | 75 |
-| C | 28 | 15 | 26 | 6 | 75 |
-| H | 23 | 44 | 7 | 1 | 75 |
+| D | 28 | 35 | 7 | 4 | 74 |
+| T | 5 | 41 | 28 | 0 | 74 |
+| C | 27 | 15 | 26 | 6 | 74 |
+| H | 22 | 44 | 7 | 1 | 74 |
 
 ## Required scoring workflow · 贡献者与 Coding Agent 强制评分流程
 

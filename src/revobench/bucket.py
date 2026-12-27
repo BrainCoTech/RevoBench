@@ -10,11 +10,11 @@ from .physics import BODY, STEP
 # Right arm, thumb and index for a pinch around the settled crossbar.
 # fmt: off
 OPEN = [
-    -0.6996822, -1.8000291, 1.9057089, -1.509947, -2.8197482, 0.19999, -0.89999,
+    0.8223254, -0.7964248, -0.7497871, -1.1795123, -1.1851511, 0.8191474, -0.8662257,
     1.1994072, 1.2983689, 1.2037405, -0.26179, -0.15999, -0.17449, 0.7806277, 0.0000045, 1.0115368,
 ]
 GRIP = [
-    -0.6107433, -1.8138232, 1.9180982, -1.3585368, -2.7028051, 0.19999, -0.89999,
+    0.60677, -0.83471, -0.45818, -1.04327, -1.15571, 0.66374, -0.93583,
     1.2972898, 1.283862, 1.1000306, -0.26179, -0.15999, -0.17449, 1.1053004, -0.0000757, 0.7866223,
 ]
 # fmt: on
@@ -28,16 +28,17 @@ def path(sim):
     def pinch(pose):
         q = sim.home.copy()
         q[1] = [*pose, *([0, 1.3, 1.3, 0.8] * 3)]
-        return shift(q, [0.005, 0, 0.002])
+        return q
 
     opened, grip = pinch(OPEN), pinch(GRIP)
     outside = shift(opened, [0.06, 0, 0])
-    high = shift(outside, [0, 0, 0.12])
-    # Swing the elbow out before descending past the rim.
+    high = outside.copy()
+    high[1, :7] = [0.7247, -0.666239, -0.875469, -1.252356, -1.162521, 1.0471, -0.971141]
+    # Approach from the right with the elbow below the shoulder.
     side = (sim.home + high) / 2
-    side[1, :7] = [-0.103, -0.057, -0.114, -1.59, -1.302, 0.348, -0.814]
-    yield side, 153, "Reaching"
-    yield high, 153, "Reaching"
+    side[1, :7] = [1.21, -0.59, -1.36, -1.76, -0.57, 0.55, -0.46]
+    yield side, 88, "Reaching"
+    yield high, 85, "Reaching"
     yield outside, 69, "Lowering hand"
     yield opened, 54, "Aligning"
     yield grip, 66, "Grasping"
@@ -45,24 +46,31 @@ def path(sim):
     # Follow the hinge arc to just short of vertical. Gravity does the rest.
     radial = np.array([0.11993838, 0, -0.01535108])
     angle = np.arctan2(-radial[0], radial[2]) * 0.93
+    # Roll the wrist about the crossbar as it rises so the forearm stays low.
+    bar = [0.123, 0.4955, 1.038]
+    wrist = sim.palms(grip)[1, :3, 3] - bar
+    turn = Rotation.from_euler("y", 16 / 12, degrees=True)
     q, prev = grip, radial
     for a in np.linspace(0, angle, 13)[1:]:
         point = Rotation.from_rotvec([0, a, 0]).apply(radial)
-        q = shift(q, point - prev)
+        rotated = turn.apply(wrist)
+        q = sim.shift(q, [[0, 0, 0], point - prev + rotated - wrist], [[0, 0, 0], turn.as_rotvec()])
+        wrist = rotated
         yield q, 15, "Raising handle"
         prev = point
 
     # The suspended bucket hangs off-centre relative to the fingertips.
     travel = np.r_[GOAL - [0.036, 0.024], 0]
     for delta, ticks, label in (
-        ([0, 0, 0.14], 10, "Lifting"),
+        ([0, 0, 0.14], 22, "Lifting"),
         (travel, 15, "Carrying"),
         ([0, 0, -0.14], 10, "Lowering"),
     ):
         for _ in range(12):
             q = shift(q, np.asarray(delta) / 12)
             yield q, ticks, label
-    released = shift(opened, point - radial + travel)
+    released = q.copy()
+    released[1, 7:] = opened[1, 7:]
     yield released, 60, "Releasing"
     clear = shift(released, [0.1, 0, 0])
     yield clear, 81, "Withdrawing"

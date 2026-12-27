@@ -13,6 +13,13 @@ DESK_TARGETS = {
     "desk_cup": ("scoop", "lid", "cup_forest_green"),
     "desk_drawer": ("paper_ball_2", "drawer", "eraser", "pocket_stapler", "drawer"),
     "desk_glasses": ("Both temples", "frame"),
+    "desk_organization": (
+        "paper_ball_2",
+        "paper_ball_1",
+        "smartphone",
+        "over_ear_headphones",
+        "switch_key",
+    ),
     "desk_pens": ("marker", "blue_pen", "amber_pen", "green_pen"),
 }
 
@@ -24,7 +31,7 @@ class DeskUI(unittest.TestCase):
         modules = {
             "revobench." + p.stem: MagicMock()
             for p in ROOT.glob("*.py")
-            if p.stem not in ("skills", "__init__", "cup", "glasses", *DESK_TARGETS)
+            if p.stem not in ("skills", "__init__", "cup", "glasses", "desk_tidy", *DESK_TARGETS)
         }
         ui = MagicMock()
         ui.Button.side_effect = lambda title, **kw: SimpleNamespace(text=title, **kw)
@@ -102,7 +109,8 @@ class DeskUI(unittest.TestCase):
             self.assertTrue(s.run_all.enabled)
             self.assertEqual(s.index, 0)
             self.assertFalse(s.chaining)
-        s.select("real2sim_desk_tidy")
+        self.assertFalse(self.panel.has_skills("real2sim_desk_tidy"))
+        s.select("fold_glasses")
         self.assertIsNone(s.run_all)
 
     def test_burger_chains_six_layers_in_one_session(self):

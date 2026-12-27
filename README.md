@@ -2,18 +2,18 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-75%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-74%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
 [![Website](https://img.shields.io/badge/Project-Website-2EA44F?style=for-the-badge)](https://braincotech.github.io/revobench-web/)
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[Tasks & Skills Catalog (75 scenes)](docs/TASKS.md) · [Task Taxonomy & DTCH Rubric](docs/TASK_TAXONOMY.md) · [Contributing](CONTRIBUTING.md) · [25 tabletop task recordings](docs/TASK_VIDEOS.md#tabletop-skills) · [Five desk task recordings](docs/TASK_VIDEOS.md#desk-skills) · [25 Blender videos at 1.5×](docs/TASK_VIDEOS.md#blender-25) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
+[Tasks & Skills Catalog (74 scenes)](docs/TASKS.md) · [Task Taxonomy & DTCH Rubric](docs/TASK_TAXONOMY.md) · [Contributing](CONTRIBUTING.md) · [25 tabletop task recordings](docs/TASK_VIDEOS.md#tabletop-skills) · [Five desk task recordings](docs/TASK_VIDEOS.md#desk-skills) · [24 Blender videos at 1.5×](docs/TASK_VIDEOS.md#blender-25) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 
 **RevoBench is a benchmark for tactile dexterity and bimanual manipulation in embodied AI.** During a delicate grasp, a robot’s fingers often block the camera’s view of the contact points. RevoBench explores how robots can combine vision and touch to coordinate both hands and adjust their grip as they move.
 
 This repository contains an interactive viewer built on Isaac Sim. Run `revobench visualize` on Ubuntu to control RevoTron’s arms and fingers with your mouse or run a built-in skill. Watch the motion from the head and wrist cameras, then switch to the tactile panel to see where the fingertips make contact and how pressure shifts across the fingers and palms.
 
-Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 75 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
+Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 74 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
 
 [![RevoTron holding a cube in its right hand, with fingertip and palm readings on the right and motion controls below](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
@@ -35,7 +35,7 @@ revobench visualize
 
 The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **75 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 75 task IDs & screenshots](docs/TASKS.md)):
+The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **74 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 74 task IDs & screenshots](docs/TASKS.md)):
 
 ```bash
 revobench visualize --list
@@ -60,7 +60,7 @@ Scene objects stay fixed during manual control and do not block hand motion. Use
 
 ## Skills
 
-[![Browse all 75 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2075%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![Browse all 74 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2074%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
 
 Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. Scenes with **Run All** / **Finish All** can chain all remaining steps continuously while preserving physical state between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
 
@@ -134,7 +134,6 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Utensil Safe Handover](docs/TASKS.md#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | Hand over knife safely |
 | [Loaded Skillet Support](docs/TASKS.md#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | Move loaded skillet |
 | [Pull Jenga Block](docs/TASKS.md#pull_jenga_block) | `pull_jenga_block` | Probe → Extract → Stack |
-| [Real2Sim Desk Tidy](docs/TASKS.md#real2sim_desk_tidy) | `real2sim_desk_tidy` | Clear Paper → Dock Phone → Hang Headphones |
 | [Rotate Knob](docs/TASKS.md#rotate_knob) | `rotate_knob` | Turn Knob |
 | [Slide Utility Knife](docs/TASKS.md#slide_utility_knife) | `slide_utility_knife` | Extend and Retract |
 | [Solve Burr Puzzle](docs/TASKS.md#solve_burr_puzzle) | `solve_burr_puzzle` | Brace → Pull Key → Park Key → Lift Post |

@@ -616,18 +616,21 @@
       ]
     },
     "double_dice_reorient": {
-      "D": 1,
-      "T": 2,
+      "D": 4,
+      "T": 3,
       "C": 2,
       "H": 1,
-      "code": "D1-T2-C2-H1",
+      "code": "D4-T3-C2-H1",
       "tactile_status": "estimated",
       "rationale": {
-        "D": "Each die can turn with a fixed pinch. The arms aim and level the faces while finger targets stay fixed.",
-        "T": "Confirm support on at least two pads per die after correcting the face normals.",
+        "D": "With both palms up and the arms held steady, the fingers actively roll each die relative to the palm.",
+        "T": "Correct tilt continuously from the measured face orientation while maintaining support. At least two fingertips on each hand must remain loaded at the final alignment check.",
         "C": "Each hand holds a separate die and has its own face target.",
-        "H": "Both requested faces must point up in one simultaneous turn."
-      }
+        "H": "Each Turn starts independently with both dice showing 1 and ends with the requested pair facing up."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
     },
     "fasten_screw": {
       "D": 3,
@@ -959,18 +962,34 @@
       }
     },
     "lift_pot_lid": {
-      "D": 1,
+      "D": 2,
       "T": 2,
       "C": 1,
-      "H": 1,
-      "code": "D1-T2-C1-H1",
+      "H": 2,
+      "code": "D2-T2-C1-H2",
       "tactile_status": "estimated",
       "rationale": {
-        "D": "A fixed pinch lifts the handle along a vertical slider that constrains lid rotation.",
-        "T": "Check grip acquisition, opening height and contact-free closure.",
-        "C": "The right hand alone takes the lid handle.",
-        "H": "One lift and return exercises the same lid slider."
-      }
+        "D": "Three fingertips stabilize the handle of a free lid against tilt during both transfers.",
+        "T": "Confirm the grip and detect when the table or pot rim supports the level lid without hand contact.",
+        "C": "The right hand alone lifts and replaces the lid.",
+        "H": "The lid must rest on the table before the hand can regrasp it and return it to the pot."
+      },
+      "stages": [
+        {
+          "name": "Set lid on table",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Lift the lid clear of the pot with three fingertips and leave it level and at rest on the table after withdrawal."
+        },
+        {
+          "name": "Reseat lid on rim",
+          "D": 2,
+          "T": 2,
+          "C": 1,
+          "rationale": "Regrasp the handle at its resting pose and leave the lid level on the rim with the hand clear and pot undisturbed."
+        }
+      ]
     },
     "make_burger": {
       "D": 1,
@@ -1907,43 +1926,6 @@
         "multi_step_planning"
       ]
     },
-    "real2sim_desk_tidy": {
-      "D": 1,
-      "T": 2,
-      "C": 1,
-      "H": 2,
-      "code": "D1-T2-C1-H2",
-      "tactile_status": "estimated",
-      "rationale": {
-        "D": "Fixed grasps pick up paper, the phone edge and the headphone arch.",
-        "T": "The charging lip and headphone stand must support their loads after release.",
-        "C": "The right hand clears both paper balls, docks the phone and hangs the headphones.",
-        "H": "Clear the paper, dock the phone and hang the headphones in a short sequence."
-      },
-      "stages": [
-        {
-          "name": "Clear paper",
-          "D": 1,
-          "T": 1,
-          "C": 1,
-          "rationale": "Release both balls one at a time into the visible bin."
-        },
-        {
-          "name": "Dock phone",
-          "D": 1,
-          "T": 2,
-          "C": 1,
-          "rationale": "Lower the phone behind the retaining lip and leave it supported."
-        },
-        {
-          "name": "Hang headphones",
-          "D": 1,
-          "T": 2,
-          "C": 1,
-          "rationale": "Turn the arch upright and release it onto the stand clear of the post."
-        }
-      ]
-    },
     "rotate_knob": {
       "D": 2,
       "T": 3,
@@ -2032,9 +2014,9 @@
       "tactile_status": "estimated",
       "rationale": {
         "D": "Four right fingers wrap the barrel while the thumb operates the plunger independently.",
-        "T": "Check lift clearance, plunger travel, spring return and stand seating.",
+        "T": "Confirm pickup, thumb contact, plunger travel and spring return at both stations, then check stand seating and release.",
         "C": "The right hand alone holds and actuates the micropipette.",
-        "H": "Pick up the dry tool, cycle the plunger and dock it."
+        "H": "Pick up the tool, perform a dry plunger cycle at each station in order, then dock the tool. No liquid is simulated."
       },
       "stages": [
         {
@@ -2045,18 +2027,25 @@
           "rationale": "Wrap the body and lift it clear of the stand with the plunger up."
         },
         {
-          "name": "Cycle plunger",
+          "name": "Press at reagent vial",
           "D": 3,
           "T": 2,
           "C": 1,
-          "rationale": "Maintain the wrap while the thumb depresses and releases the spring button."
+          "rationale": "Keep the tip at the vial mouth while the thumb depresses the plunger and lets it spring back."
+        },
+        {
+          "name": "Press above capped tube",
+          "D": 3,
+          "T": 2,
+          "C": 1,
+          "rationale": "Aim about 6 mm above the sample tube cap and complete a second thumb press and spring return without touching the labware."
         },
         {
           "name": "Dock micropipette",
           "D": 2,
           "T": 2,
           "C": 1,
-          "rationale": "Return the tool upright and leave it supported by the stand."
+          "rationale": "Leave the tool upright and still in the stand with the hand clear and labware undisturbed."
         }
       ]
     },

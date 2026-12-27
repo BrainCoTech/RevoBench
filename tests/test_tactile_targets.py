@@ -70,7 +70,6 @@ LEGACY = {
     "power_drill": ("power_drill", "drill_board"),
     "precision_weighing": ("pan", "bulk", "fine"),
     "pull_jenga_block": tuple(f"b_{i}_{j}" for i in range(7) for j in range(3)),
-    "real2sim_desk_tidy": DESK,
     "rotate_knob": ("knob_board", "knob"),
     "solve_burr_puzzle": (
         "Both bars", "Frame + post", "burr_workbench", "burr_x0", "burr_x1", "burr_y0",
@@ -94,8 +93,8 @@ LEGACY = {
 class TactileTargets(unittest.TestCase):
     def test_all_scene_menus(self):
         paths = sorted(SCENES.glob("*.usda"))
-        self.assertEqual(len(LEGACY), 50)
-        self.assertEqual(len(paths), 75)
+        self.assertEqual(len(LEGACY), 49)
+        self.assertEqual(len(paths), 74)
         self.assertEqual({p.stem for p in paths}, LEGACY.keys() | TASKS.keys())
         omni = MagicMock()
         modules = {"omni": omni, "torch": MagicMock(), "revobench.contact": MagicMock()}

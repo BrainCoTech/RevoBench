@@ -23,6 +23,9 @@ dependencies = [
 ]
 readme = "README.md"
 
+[project.optional-dependencies]
+dev = ["pytest", "imageio-ffmpeg"]
+
 [project.scripts]
 revobench = "revobench:main"
 
@@ -41,6 +44,7 @@ revobench = [
     "models/erase_board_source/*/*.glb",
     "policies/assembly_bench/parameters.json", "policies/assembly_bench/parameters_v2.json",
     "policies/cube_reorient/teacher.pt",
+    "policies/double_dice_reorient/policy.onnx", "policies/double_dice_reorient/config.json",
     "models/beanbag_toss.mjb.xz", "policies/beanbag_toss/student.npz",
     "policies/coin_physx/*.npz", "policies/coin_chain/*.npz",
     "policies/pen_spin/policy_v40.onnx", "policies/pen_spin/config_v40.json",

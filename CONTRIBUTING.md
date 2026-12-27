@@ -20,7 +20,16 @@ Run from the repository root with Python 3.11, project dependencies and `usd-cor
 ```bash
 python tools/check_task_taxonomy.py
 python tools/asset_sources.py check --usd
-python -X utf8 -m unittest discover -s tests
+python -X utf8 -m unittest discover -s tests -p "test_*.py"
+```
+
+The standard suite uses `unittest`. Only the video encoding and decoding tests skip when `imageio-ffmpeg` is unavailable. Install the optional development dependencies to run all cases with either runner.
+
+标准测试使用 `unittest`。缺少 `imageio-ffmpeg` 时仅跳过视频编解码测试。安装可选开发依赖后，使用 `unittest` 或 `pytest` 均可运行全部用例。
+
+```bash
+python -m pip install -e ".[dev]"
+python -X utf8 -m pytest
 ```
 
 Include the affected IDs, changes to acceptance checks or scores, evidence for any higher level and test results in your review request. Inspect the diff for local paths and unpublished material. Coding agents must report any checks they could not complete.

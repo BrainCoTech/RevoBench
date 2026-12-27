@@ -5,15 +5,15 @@ from pxr import Gf
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
+from .motion import joint_spline
 from .physics import BODY, STEP, show_pose
 
 ZERO = [0, 0, 0]
-# Side entry under the flap. Keep the last three fingers curled clear of the base.
+# Palm inclined toward the folder, thumb above the lip and index extended underneath.
 EDGE = (
-    [1.138449, -1.514202, -1.437806, -1.311973, 1.086106, 0.976469, -1.291713]
-    + [0.18, 0.32, 0.2, 0.48, 0.33, -0.174366, 1.112573, 0.6028, 0.424604]
-    + [0.110481, 1.55765, 1.292111, 0.8, 0.218445, 1.582995, 1.182535, 0.8]
-    + [0.099067, 1.47706, 1.545282, 1.420782]
+    [1.563603, -0.855287, -1.071024, -1.527823, 0.256916, -0.30812, -0.027892]
+    + [0.36, 0.6, 0.34, 0.38, 0.25, -0.17, 0.62, 0.24, 0.15]
+    + [0.07, 1.30, 1.35, 0.96, 0.08, 1.45, 1.46, 1.21, 0.16, 1.575, 1.53, 1.17]
 )
 
 
@@ -94,51 +94,52 @@ class FolderStorePen:
     def swing(self, sim, opening):
         q = sim.target.copy()
         q[0] = EDGE
-        origin = sim.palms(q)[0]
-        pad = origin[:3, :3].T @ ([-0.111, 0.482, 0.84] - origin[:3, 3])
+        neutral = sim.palms(q)[0, :3, :3]
+        # Centre of the distal index pad in the left palm frame.
+        pad = np.array([0.062094, -0.023082, 0.178773])
         low, high = sim.bounds[0, :7].T.copy()
         high[3] = -0.15
-        if not opening:
-            q[0] = sim.target[0]
-            q[0, 7:12] = [0.05, 1.40, 1.25, 1.25, 1.33]
 
-        def reach(x, y, z, ticks, label):
-            # Constrain the fingertip instead of the whole palm near full extension.
+        def reach(x, y, z, angle=0):
+            # Roll the forearm as the fingertip follows the free hinge.
             last = q[0, :7].copy()
+            pitch = Rotation.from_euler("x", 0.16 * angle, degrees=True)
+            roll = Rotation.from_euler("z", -0.32 * abs(angle), degrees=True)
+            target = pitch.as_matrix() @ neutral @ roll.as_matrix()
 
             def error(v):
                 q[0, :7] = v
                 m = sim.palms(q)[0]
                 tip = m[:3, :3] @ pad + m[:3, 3]
-                rot = Rotation.from_matrix(m[:3, :3] @ origin[:3, :3].T).as_rotvec()
+                rot = Rotation.from_matrix(m[:3, :3] @ target.T).as_rotvec()
                 return np.r_[400 * (tip - [x, y, z]), rot, 0.08 * (v - last)]
 
             q[0, :7] = least_squares(error, last, bounds=(low, high)).x
-            yield from sim.move(q.copy(), ticks, label)
+            return q.copy()
 
         if opening:
-            yield from reach(-0.194, 0.48, 0.95, 156, "Approaching")
-            yield from reach(-0.194, 0.48, 0.848, 85, "Lowering")
-            yield from reach(-0.138, 0.48, 0.848, 60, "Under cover")
-            x, offset, angles = -0.138, [0, -0.109, -0.036], [-20, -42, -65, -85, -105]
+            yield from sim.move(reach(-0.195, 0.48, 0.933), 115, "Approaching")
+            yield from sim.move(reach(-0.195, 0.48, 0.847), 65, "Lowering")
+            yield from sim.move(reach(-0.138, 0.48, 0.847), 55, "Under cover")
+            x, offset, arc = -0.138, [0, -0.109, -0.037], -108
         else:
-            yield from reach(-0.19, 0.64, 0.851, 120, "Reaching back")
-            yield from reach(-0.126, 0.657, 0.846, 70, "Under cover")
-            x, offset, angles = -0.123, [0, 0.068, -0.038], [28, 56, 84, 113, 140]
-        # Sweep under the edge until gravity takes the cover past vertical.
-        for angle in angles:
+            yield from sim.move(reach(-0.194, 0.654, 0.855), 115, "Reaching back")
+            yield from sim.move(reach(-0.129, 0.657, 0.847), 65, "Under cover")
+            x, offset, arc = -0.129, [0, 0.068, -0.037], 139
+        sweep = []
+        for angle in np.linspace(0, arc, 11)[1:]:
             y, z = Rotation.from_euler("x", angle, degrees=True).apply(offset)[1:]
-            yield from reach(
-                x, 0.589 + y, 0.884 + z, 45 if opening else 60, "Opening" if opening else "Closing"
-            )
+            sweep.append((18 if opening else 23, reach(x, 0.589 + y, 0.884 + z, angle)))
+        for pose in joint_spline(sim.target, *sweep):
+            yield sim.step(pose, "Opening" if opening else "Closing")
         if opening:
-            yield from reach(-0.20, 0.51, 1.01, 72, "Withdrawing")
+            yield from sim.move(reach(-0.206, 0.51, 0.993), 72, "Withdrawing")
             self.check_grip()
             if self.angle() < 1.745:
                 raise RuntimeError("Cover not open")
         else:
-            yield from reach(-0.135, 0.485, 0.922, 65, "Following cover")
-            yield from reach(-0.203, 0.485, 0.932, 63, "Withdrawing")
+            yield from sim.move(reach(-0.135, 0.485, 0.922), 65, "Following cover")
+            yield from sim.move(reach(-0.203, 0.485, 0.932), 63, "Withdrawing")
             for label in sim.move(sim.target, 50, "Settling"):
                 if self.angle() > 0.0873 or self.forces[:3].sum() > 0.15:
                     raise RuntimeError("Cover not released")

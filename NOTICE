@@ -7,7 +7,7 @@ models, textures, calibrations, policies, software or other supplied assets.
 
 The following references identify the content bundled with the viewer.
 Versions and file hashes are in configs/assets/source_catalog.json and
-configs/assets/v32.json in the source distribution. License texts and upstream
+configs/assets/v34.json in the source distribution. License texts and upstream
 notices are installed under revobench/notices/.
 
 * Desk Organization, Desk Books, Desk Pens, Desk Drawer, Desk Glasses
@@ -73,6 +73,8 @@ notices are installed under revobench/notices/.
   Converted from USDZ for the kitchen scene, including a collision model.
   https://huggingface.co/datasets/ManiTwin/ManiTwin-100K
   https://creativecommons.org/licenses/by-nc/4.0/
+* Double Dice Reorient, RevoBench. Original ONNX finger policy and
+  matching configuration for mirrored palm-up grasps.
 * KeZhang19/reorent-double-objects, 1029de3. Dice were converted to USD
   with new physics bodies. No separate model license was identified.
 

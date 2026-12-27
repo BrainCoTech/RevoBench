@@ -2,18 +2,18 @@
 
 [English](README.md) | **简体中文**
 
-[![RevoBench 75 个任务与技能总览](https://img.shields.io/badge/RevoBench-75%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
+[![RevoBench 74 个任务与技能总览](https://img.shields.io/badge/RevoBench-74%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
 [![RevoBench 官网](https://img.shields.io/badge/RevoBench-%E5%AE%98%E7%BD%91-2EA44F?style=for-the-badge)](https://braincotech.github.io/revobench-web/)
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[任务与技能总览（75 个场景）](docs/TASKS.zh-CN.md) · [任务能力分类与 DTCH 评分规范](docs/TASK_TAXONOMY.md) · [贡献指南](CONTRIBUTING.md) · [25 项桌面操作完整录像](docs/TASK_VIDEOS.md#tabletop-skills) · [五项桌面收纳完整录像](docs/TASK_VIDEOS.md#desk-skills) · [25 条 Blender 视频（1.5 倍速）](docs/TASK_VIDEOS.md#blender-25) · [RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
+[任务与技能总览（74 个场景）](docs/TASKS.zh-CN.md) · [任务能力分类与 DTCH 评分规范](docs/TASK_TAXONOMY.md) · [贡献指南](CONTRIBUTING.md) · [25 项桌面操作完整录像](docs/TASK_VIDEOS.md#tabletop-skills) · [五项桌面收纳完整录像](docs/TASK_VIDEOS.md#desk-skills) · [24 条 Blender 视频（1.5 倍速）](docs/TASK_VIDEOS.md#blender-25) · [RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
 
 **RevoBench 是面向具身智能体的双手灵巧操作与触觉评测基准。** 在精细操作中，手指常常会挡住相机视野，让接触细节难以看清。我们希望通过 RevoBench 研究机器人如何结合视觉和触觉，协调双手，及时调整抓握姿态。
 
 本仓库提供基于 Isaac Sim 的交互式查看器。在 Ubuntu 上运行 `revobench visualize`，就可以用鼠标控制 RevoTron 的双臂和手指，也可以让机器人执行内置技能。你可以从头部和腕部相机观察双手的动作，再切到触觉面板，查看指尖的接触位置，以及手指和掌面的压力分布如何随动作变化。
 
-查看完整的[**任务与技能总览**](docs/TASKS.zh-CN.md)，了解全部 75 个内置场景的截图、技能按钮与使用说明；也可以在官网的[任务库](https://braincotech.github.io/revobench-web/#tasks)查看最新进展。
+查看完整的[**任务与技能总览**](docs/TASKS.zh-CN.md)，了解全部 74 个内置场景的截图、技能按钮与使用说明；也可以在官网的[任务库](https://braincotech.github.io/revobench-web/#tasks)查看最新进展。
 
 [![机器人右手握住魔方，右侧显示十指标记位移、接触深度和双手压阻点阵，下方是手动控制与技能按钮](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
@@ -33,7 +33,7 @@ python -m pip install -e .
 revobench visualize
 ```
 
-查看器默认打开 `install_dimm_power_on`，仅用于交互式可视化。你可以在 GitHub Releases 下载[预渲染的任务视频](docs/TASK_VIDEOS.md)；数据录制、轨迹数据集和评测工具均不在查看器的功能范围内。全部 **75 个内置场景**均支持技能。右侧 **Scene** 下拉菜单按字母排序，也可以从命令行列出场景或指定初始场景（全部 75 个任务 ID 与截图见[任务与技能总览](docs/TASKS.zh-CN.md)）：
+查看器默认打开 `install_dimm_power_on`，仅用于交互式可视化。你可以在 GitHub Releases 下载[预渲染的任务视频](docs/TASK_VIDEOS.md)；数据录制、轨迹数据集和评测工具均不在查看器的功能范围内。全部 **74 个内置场景**均支持技能。右侧 **Scene** 下拉菜单按字母排序，也可以从命令行列出场景或指定初始场景（全部 74 个任务 ID 与截图见[任务与技能总览](docs/TASKS.zh-CN.md)）：
 
 ```bash
 revobench visualize --list
@@ -56,7 +56,7 @@ revobench visualize --task make_burger
 
 ## 让机器人操作物体
 
-[![浏览全部 75 个任务的截图与技能说明](https://img.shields.io/badge/RevoBench-%E6%B5%8F%E8%A7%88%E5%85%A8%E9%83%A8%2075%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
+[![浏览全部 74 个任务的截图与技能说明](https://img.shields.io/badge/RevoBench-%E6%B5%8F%E8%A7%88%E5%85%A8%E9%83%A8%2074%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
 
 在 **Viewport** 下方的 **Skills** 点击动作。需要前置操作的按钮会在上一步成功后启用，等待时保持当前姿态；支持 **Run All** / **Finish All** 的场景可一键连续完成并在步间保留物理状态。手动控制可以随时接管，**Reset** 恢复整个场景。任务失败时按提示重置后重试。
 
@@ -130,7 +130,6 @@ revobench visualize --task make_burger
 | [餐刀手柄安全交接 · Utensil Safe Handover](docs/TASKS.zh-CN.md#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | Hand over knife safely |
 | [双手稳托装柠檬平底锅 · Loaded Skillet Support](docs/TASKS.zh-CN.md#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | Move loaded skillet |
 | [抽积木叠高 · Pull Jenga Block](docs/TASKS.zh-CN.md#pull_jenga_block) | `pull_jenga_block` | Probe → Extract → Stack |
-| [Real2Sim 桌面整理 · Real2Sim Desk Tidy](docs/TASKS.zh-CN.md#real2sim_desk_tidy) | `real2sim_desk_tidy` | Clear Paper → Dock Phone → Hang Headphones |
 | [旋转弹簧旋钮 · Rotate Knob](docs/TASKS.zh-CN.md#rotate_knob) | `rotate_knob` | Turn Knob |
 | [推拉美工刀 · Slide Utility Knife](docs/TASKS.zh-CN.md#slide_utility_knife) | `slide_utility_knife` | Extend and Retract |
 | [拆解鲁班锁 · Solve Burr Puzzle](docs/TASKS.zh-CN.md#solve_burr_puzzle) | `solve_burr_puzzle` | Brace → Pull Key → Park Key → Lift Post |

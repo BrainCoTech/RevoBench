@@ -23,7 +23,7 @@ def Xform "World" (
         def Xform "pot"
         {
             float3 xformOp:scale = (0.2, 0.2, 0.2)
-            double3 xformOp:translate = (0.0051997, 0.5993004, 0.889738)
+            double3 xformOp:translate = (0, 0.6, 0.8225)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
 
             def "Model" (
@@ -37,11 +37,11 @@ def Xform "World" (
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 18.5
         float horizontalAperture = 24
-        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.5882159044490375)
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.6922550108161007)
         float verticalAperture = 15
-        matrix4d xformOp:transform = ( (-0.9295779033226578, 0.36862572028312296, 0, 0), (-0.2878592905711628, -0.7259060370924973, 0.6246578696730974, 0), (0.2302649571387667, 0.5806681527847161, 0.780898550296687, -0), (0.13528965530422654, 0.9411652198951409, 1.3666908009147998, 1) )
+        matrix4d xformOp:transform = ( (-0.9948820886545405, -0.10104271212897678, 0, 0), (0.06758026303134146, -0.6654056667701312, 0.7434165768119593, -0), (-0.07511682716272013, 0.7396118366790906, 0.6688286726219115, 0), (0.07800000000000004, 1.052, 1.3899999999999997, 1) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 }

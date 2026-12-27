@@ -3,8 +3,8 @@
     customLayerData = {
         dictionary cameraSettings = {
             dictionary Perspective = {
-                double3 position = (0.12, 1.6, 2.03)
-                double3 target = (0, 0.42, 1.175)
+                double3 position = (0, 0.435, 1.72)
+                double3 target = (0, 0.445, 1.18)
             }
             string boundCamera = "/OmniverseKit_Persp"
         }
@@ -50,11 +50,11 @@ def Xform "World" (
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 18
         float horizontalAperture = 24
         custom vector3d omni:kit:centerOfInterest = (0, 0, -0.155)
         float verticalAperture = 15
-        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -0.653233256546751, 0.7571567291791886, -0), (0, 0.7571567291791886, 0.653233256546751, -0), (0, 0.97, 1.6300000000000001, 1) )
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0.9990561583550596, 0.04343722427630698, 0), (0, -0.04343722427630698, 0.9990561583550596, 0), (0, 0.425, 1.64, 1) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 

@@ -30,7 +30,6 @@ SCENES = (
     "power_drill",
     "precision_weighing",
     "pull_jenga_block",
-    "real2sim_desk_tidy",
     "solve_burr_puzzle",
     "sop_lab_pipetting",
     "swap_dslr_lens",

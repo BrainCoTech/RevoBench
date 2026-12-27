@@ -40,7 +40,7 @@ def check():
 def check_usd():
     from pxr import UsdUtils
 
-    builtins = {"OmniPBR.mdl", "OmniGlass.mdl", "OmniPBR_Opacity.mdl", "gltf/pbr.mdl"}
+    builtins = {"OmniPBR.mdl", "OmniGlass.mdl", "OmniPBR_Opacity.mdl", "OmniSurface.mdl", "gltf/pbr.mdl"}
     layers = [*ASSETS.glob("scenes/*.usda"), *ASSETS.glob("models/*.usdc")]
     for layer in layers:
         for group in UsdUtils.ExtractExternalReferences(str(layer)):

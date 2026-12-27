@@ -2,7 +2,7 @@
 
 [English](TASKS.md) | **简体中文** · [← 返回 README](../README.zh-CN.md)
 
-RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均配有内置 **Skills**，并支持头部/双腕相机与 RevoSim MT 实时触觉反馈。各任务的能力编码见[任务能力分类与 DTCH 评分规范](TASK_TAXONOMY.md)。
+RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均配有内置 **Skills**，并支持头部/双腕相机与 RevoSim MT 实时触觉反馈。各任务的能力编码见[任务能力分类与 DTCH 评分规范](TASK_TAXONOMY.md)。
 
 > **使用说明**：运行 `revobench visualize --task <task_id>`，或在查看器右侧按字母排序的 **Scene** 下拉菜单中选择场景。多步技能会在上一步成功后自动启用下一步按钮；支持 **Run All** / **Finish All** 的场景可一键连续完成或中途续跑。随时可用鼠标 **Direct Control** 接管，或点击 **Reset** 恢复初始布局。除 `beanbag_toss` 由 MuJoCo 以 480 Hz 求解接触并在 Isaac Sim 中显示外，其余所有场景均在本地 Isaac Sim 5.1.0 PhysX 中运行。
 
@@ -29,7 +29,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 | 17 | [桌面整理并关灯 · Desk Organization](#desk_organization) | `desk_organization` | `D1-T2-C2-H2` | `Run All` / `Finish All` 或 `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off` |
 | 18 | [盖笔帽并分类插笔 · Desk Pens](#desk_pens) | `desk_pens` | `D1-T2-C3-H2` | `Run All` / `Finish All` 或 `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen` |
 | 19 | [DJ 打碟 · DJ Turntable](#dj_turntable) | `dj_turntable` | `D1-T2-C2-H2` | `DJ Set` |
-| 20 | [双手骰子翻面 · Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `D1-T2-C2-H1` | `Left`（`1`–`6`）、`Right`（`1`–`6`）→ `Turn` |
+| 20 | [双手骰子翻面 · Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `D4-T3-C2-H1` | `Left`（`1`–`6`）、`Right`（`1`–`6`）→ `Turn` |
 | 21 | [电动螺丝刀拧螺丝 · Fasten Screw](#fasten_screw) | `fasten_screw` | `D3-T3-C1-H2` | `Pick Up` → `Fasten` → `Dock` |
 | 22 | [折叠眼镜 · Fold Glasses](#fold_glasses) | `fold_glasses` | `D1-T2-C3-H2` | `Fold Temples` → `Lift & Place` |
 | 23 | [文件夹收笔 · Folder Store Pen](#folder_store_pen) | `folder_store_pen` | `D1-T2-C2-H3` | `Lift Pen` → `Open` → `Store Pen` → `Close` |
@@ -44,7 +44,7 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 | 32 | [提水桶 · Lift Bucket](#lift_bucket) | `lift_bucket` | `D1-T2-C1-H2` | `Carry Bucket` |
 | 33 | [双手搬纸箱 · Lift Carton](#lift_carton) | `lift_carton` | `D1-T3-C3-H1` | `Refresh Target`、`Move Carton` |
 | 34 | [提水壶盖 · Lift Kettle Lid](#lift_kettle_lid) | `lift_kettle_lid` | `D1-T2-C1-H1` | `Lift Lid` → `Lower Lid` |
-| 35 | [提锅盖 · Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `D1-T2-C1-H1` | `Lift Lid` → `Lower Lid` |
+| 35 | [提锅盖 · Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `D2-T2-C1-H2` | `Lift Lid` → `Lower Lid` |
 | 36 | [制作汉堡 · Make Burger](#make_burger) | `make_burger` | `D1-T1-C2-H2` | `Run All` / `Finish All` 或 `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top` |
 | 37 | [盖笔帽并收纳 · Marker Capping](#marker_capping) | `marker_capping` | `D1-T2-C3-H2` | `Cap & Store` |
 | 38 | [书架取书并摊开 · Open Book](#open_book) | `open_book` | `D1-T2-C3-H2` | `Take Book` → `Set Down` → `Open` |
@@ -76,15 +76,14 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 | 64 | [餐刀手柄安全交接 · Utensil Safe Handover](#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | `D2-T3-C3-H2` | `Hand over knife safely` |
 | 65 | [双手稳托装柠檬平底锅 · Loaded Skillet Support](#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | `D2-T3-C3-H1` | `Move loaded skillet` |
 | 66 | [抽积木叠高 · Pull Jenga Block](#pull_jenga_block) | `pull_jenga_block` | `D1-T3-C3-H3` | `Probe` → `Extract` → `Stack` |
-| 67 | [Real2Sim 桌面整理 · Real2Sim Desk Tidy](#real2sim_desk_tidy) | `real2sim_desk_tidy` | `D1-T2-C1-H2` | `Clear Paper` → `Dock Phone` → `Hang Headphones` |
-| 68 | [旋转弹簧旋钮 · Rotate Knob](#rotate_knob) | `rotate_knob` | `D2-T3-C1-H1` | `Turn Knob` |
-| 69 | [推拉美工刀 · Slide Utility Knife](#slide_utility_knife) | `slide_utility_knife` | `D3-T2-C3-H1` | `Extend and Retract` |
-| 70 | [拆解鲁班锁 · Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `D2-T3-C3-H3` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
-| 71 | [实验室移液器按压 · SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `D3-T2-C1-H2` | `Pick Up` → `Press` → `Dock` |
-| 72 | [积木叠放 · Stack Blocks](#stack_blocks) | `stack_blocks` | `D1-T2-C1-H2` | `Stack Cube` → `Add Cylinder` |
-| 73 | [单反相机换镜头 · Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `D2-T3-C3-H3` | `Remove 50mm` → `Mount 85mm` |
-| 74 | [键盘打字 · Type Text](#type_text) | `type_text` | `D1-T2-C2-H2` | `文本框` → `Type` |
-| 75 | [木制迷宫运钢珠 · Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `D2-T3-C4-H2` | `Lift Board` → `Guide Marble` → `Set Down` |
+| 67 | [旋转弹簧旋钮 · Rotate Knob](#rotate_knob) | `rotate_knob` | `D2-T3-C1-H1` | `Turn Knob` |
+| 68 | [推拉美工刀 · Slide Utility Knife](#slide_utility_knife) | `slide_utility_knife` | `D3-T2-C3-H1` | `Extend and Retract` |
+| 69 | [拆解鲁班锁 · Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `D2-T3-C3-H3` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
+| 70 | [实验室移液器按压 · SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `D3-T2-C1-H2` | `Pick Up` → `Press` → `Dock` |
+| 71 | [积木叠放 · Stack Blocks](#stack_blocks) | `stack_blocks` | `D1-T2-C1-H2` | `Stack Cube` → `Add Cylinder` |
+| 72 | [单反相机换镜头 · Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `D2-T3-C3-H3` | `Remove 50mm` → `Mount 85mm` |
+| 73 | [键盘打字 · Type Text](#type_text) | `type_text` | `D1-T2-C2-H2` | `文本框` → `Type` |
+| 74 | [木制迷宫运钢珠 · Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `D2-T3-C4-H2` | `Lift Board` → `Guide Marble` → `Set Down` |
 
 ## 全部任务详情
 
@@ -371,10 +370,10 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![双手骰子翻面](images/tasks/double_dice_reorient.jpg)](images/tasks/double_dice_reorient.jpg)
 
 - **启动命令**：`revobench visualize --task double_dice_reorient`
-- **DTCH**：`D1-T2-C2-H1`
+- **DTCH**：`D4-T3-C2-H1`
 - **Skills**：`Left`（`1`–`6`）、`Right`（`1`–`6`）→ `Turn`
-- **任务内容**：分别为左右两颗骰子指定目标朝上点数（1–6），双手同步转动骰子至指定朝向。
-- **关键说明**：手臂带动骰子转向并调平。PhysX 在双手仍握持时检查两颗骰子的目标面朝向，以及每颗骰子是否至少有两个指垫受力。
+- **任务内容**：每次 `Turn` 都独立从两颗骰子 1 点朝上的托握姿态开始。双手掌心朝上，手指在掌内主动滚动骰子，并根据朝向反馈持续纠偏。
+- **关键说明**：左右目标点数共有 36 种组合。结束时，两颗骰子的目标面都须对准正上方，且每只手至少有两根手指保持与骰子接触。
 
 ---
 
@@ -581,10 +580,10 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 [![提锅盖](images/tasks/lift_pot_lid.jpg)](images/tasks/lift_pot_lid.jpg)
 
 - **启动命令**：`revobench visualize --task lift_pot_lid`
-- **DTCH**：`D1-T2-C1-H1`
+- **DTCH**：`D2-T2-C1-H2`
 - **Skills**：`Lift Lid` → `Lower Lid`
-- **任务内容**：右手握住锅盖提手将锅盖提起，随后放回锅口并松手撤回。
-- **关键说明**：两步 PhysX 接触技能，校验提起过程中的防滑持握与放回后平稳落座。
+- **任务内容**：`Lift Lid` 用右手三指提起锅盖，放到桌面后松手。`Lower Lid` 从桌面重新抓住提手，将锅盖水平放回锅沿。
+- **关键说明**：锅盖可自由移动。每一步都须在手完全离开后，确认锅盖在指定承托面上水平停稳。锅身须全程保持原位。
 
 ---
 
@@ -1043,20 +1042,6 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 
 ---
 
-<a id="real2sim_desk_tidy"></a>
-
-### Real2Sim 桌面整理 · Real2Sim Desk Tidy (`real2sim_desk_tidy`)
-
-[![Real2Sim 桌面整理](images/tasks/real2sim_desk_tidy.jpg)](images/tasks/real2sim_desk_tidy.jpg)
-
-- **启动命令**：`revobench visualize --task real2sim_desk_tidy`
-- **DTCH**：`D1-T2-C1-H2`
-- **Skills**：`Clear Paper` → `Dock Phone` → `Hang Headphones`
-- **任务内容**：将两个纸团依次投入垃圾桶，手机放到充电座上，再把头戴式耳机挂上桌面支架。
-- **关键说明**：三步 Real2Sim PhysX 桌面整理技能，校验耳机松手后由支架持续稳妥承托。
-
----
-
 <a id="rotate_knob"></a>
 
 ### 旋转弹簧旋钮 · Rotate Knob (`rotate_knob`)
@@ -1095,8 +1080,8 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 - **启动命令**：`revobench visualize --task solve_burr_puzzle`
 - **DTCH**：`D2-T3-C3-H3`
 - **Skills**：`Brace` → `Pull Key` → `Park Key` → `Lift Post`
-- **任务内容**：一只手稳住六根木条组成的鲁班锁框架，抽出横向锁条放入托槽，再提起竖直锁柱放进方孔托座。
-- **关键说明**：四步双手协同 PhysX 拆解技能，校验撤出锁件时其余框架木条保持稳定；当前仅演示拆解，暂不含重新组装。
+- **任务内容**：从六件式鲁班锁中依次取出两根相互咬合的锁件。先将横向锁条抽出并放入托盘长槽，再将竖直锁柱提起并放入托盘方孔。
+- **关键说明**：两根锁件各自入槽即完成任务。其余四根木条保留在原位，组成的核心须全程保持稳定。
 
 ---
 
@@ -1109,8 +1094,8 @@ RevoBench 当前共内置 **75 个 Isaac Sim 交互式场景**，每个场景均
 - **启动命令**：`revobench visualize --task sop_lab_pipetting`
 - **DTCH**：`D3-T2-C1-H2`
 - **Skills**：`Pick Up` → `Press` → `Dock`
-- **任务内容**：从实验架拿起微量移液器，用拇指按压并松开顶部弹簧按钮，再将移液器放回支架。
-- **关键说明**：三步 PhysX 机械操作技能，触觉目标在 `micropipette` 与 `plunger` 间切换；仅演示空载机械动作，不含液体仿真。
+- **任务内容**：取出移液器后，`Press` 让拇指先在试剂瓶口按压柱塞，再在样品管盖上方约 6 毫米处按压一次。`Dock` 将移液器竖直放回支架并松手。
+- **关键说明**：两处均为空载按压，须分别确认柱塞按下并回弹，全程不得碰触实验器皿。任务不模拟液体，松手后移液器须在支架中停稳。
 
 ---
 

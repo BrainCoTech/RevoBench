@@ -2,7 +2,7 @@
 
 **English** | [简体中文](TASKS.zh-CN.md) · [← Back to README](../README.md)
 
-RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with built-in **Skills** and live camera & RevoSim MT tactile feedback. See the [Task Taxonomy & DTCH Rubric](TASK_TAXONOMY.md) to interpret each code.
+RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with built-in **Skills** and live camera & RevoSim MT tactile feedback. See the [Task Taxonomy & DTCH Rubric](TASK_TAXONOMY.md) to interpret each code.
 
 > **How to use**: Run `revobench visualize --task <task_id>` or pick any scene from the alphabetical **Scene** dropdown. Multi-step skills unlock the next button once the previous step succeeds; scenes with **Run All** / **Finish All** can chain all steps continuously. You can take over with mouse **Direct Control** at any time, or press **Reset** to restore the initial layout. All scenes run locally in Isaac Sim 5.1.0 PhysX (except `beanbag_toss`, which resolves contacts in MuJoCo at 480 Hz and renders in Isaac Sim).
 
@@ -29,7 +29,7 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 | 17 | [Desk Organization](#desk_organization) | `desk_organization` | `D1-T2-C2-H2` | `Run All` / `Finish All` or `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off` |
 | 18 | [Desk Pens](#desk_pens) | `desk_pens` | `D1-T2-C3-H2` | `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen` |
 | 19 | [DJ Turntable](#dj_turntable) | `dj_turntable` | `D1-T2-C2-H2` | `DJ Set` |
-| 20 | [Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `D1-T2-C2-H1` | `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn` |
+| 20 | [Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `D4-T3-C2-H1` | `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn` |
 | 21 | [Fasten Screw](#fasten_screw) | `fasten_screw` | `D3-T3-C1-H2` | `Pick Up` → `Fasten` → `Dock` |
 | 22 | [Fold Glasses](#fold_glasses) | `fold_glasses` | `D1-T2-C3-H2` | `Fold Temples` → `Lift & Place` |
 | 23 | [Folder Store Pen](#folder_store_pen) | `folder_store_pen` | `D1-T2-C2-H3` | `Lift Pen` → `Open` → `Store Pen` → `Close` |
@@ -44,7 +44,7 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 | 32 | [Lift Bucket](#lift_bucket) | `lift_bucket` | `D1-T2-C1-H2` | `Carry Bucket` |
 | 33 | [Lift Carton](#lift_carton) | `lift_carton` | `D1-T3-C3-H1` | `Refresh Target`, `Move Carton` |
 | 34 | [Lift Kettle Lid](#lift_kettle_lid) | `lift_kettle_lid` | `D1-T2-C1-H1` | `Lift Lid` → `Lower Lid` |
-| 35 | [Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `D1-T2-C1-H1` | `Lift Lid` → `Lower Lid` |
+| 35 | [Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `D2-T2-C1-H2` | `Lift Lid` → `Lower Lid` |
 | 36 | [Make Burger](#make_burger) | `make_burger` | `D1-T1-C2-H2` | `Run All` / `Finish All` or `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top` |
 | 37 | [Marker Capping](#marker_capping) | `marker_capping` | `D1-T2-C3-H2` | `Cap & Store` |
 | 38 | [Open Book](#open_book) | `open_book` | `D1-T2-C3-H2` | `Take Book` → `Set Down` → `Open` |
@@ -76,15 +76,14 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 | 64 | [Utensil Safe Handover](#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | `D2-T3-C3-H2` | `Hand over knife safely` |
 | 65 | [Loaded Skillet Support](#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | `D2-T3-C3-H1` | `Move loaded skillet` |
 | 66 | [Pull Jenga Block](#pull_jenga_block) | `pull_jenga_block` | `D1-T3-C3-H3` | `Probe` → `Extract` → `Stack` |
-| 67 | [Real2Sim Desk Tidy](#real2sim_desk_tidy) | `real2sim_desk_tidy` | `D1-T2-C1-H2` | `Clear Paper` → `Dock Phone` → `Hang Headphones` |
-| 68 | [Rotate Knob](#rotate_knob) | `rotate_knob` | `D2-T3-C1-H1` | `Turn Knob` |
-| 69 | [Slide Utility Knife](#slide_utility_knife) | `slide_utility_knife` | `D3-T2-C3-H1` | `Extend and Retract` |
-| 70 | [Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `D2-T3-C3-H3` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
-| 71 | [SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `D3-T2-C1-H2` | `Pick Up` → `Press` → `Dock` |
-| 72 | [Stack Blocks](#stack_blocks) | `stack_blocks` | `D1-T2-C1-H2` | `Stack Cube` → `Add Cylinder` |
-| 73 | [Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `D2-T3-C3-H3` | `Remove 50mm` → `Mount 85mm` |
-| 74 | [Type Text](#type_text) | `type_text` | `D1-T2-C2-H2` | `Text field` → `Type` |
-| 75 | [Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `D2-T3-C4-H2` | `Lift Board` → `Guide Marble` → `Set Down` |
+| 67 | [Rotate Knob](#rotate_knob) | `rotate_knob` | `D2-T3-C1-H1` | `Turn Knob` |
+| 68 | [Slide Utility Knife](#slide_utility_knife) | `slide_utility_knife` | `D3-T2-C3-H1` | `Extend and Retract` |
+| 69 | [Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `D2-T3-C3-H3` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
+| 70 | [SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `D3-T2-C1-H2` | `Pick Up` → `Press` → `Dock` |
+| 71 | [Stack Blocks](#stack_blocks) | `stack_blocks` | `D1-T2-C1-H2` | `Stack Cube` → `Add Cylinder` |
+| 72 | [Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `D2-T3-C3-H3` | `Remove 50mm` → `Mount 85mm` |
+| 73 | [Type Text](#type_text) | `type_text` | `D1-T2-C2-H2` | `Text field` → `Type` |
+| 74 | [Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `D2-T3-C4-H2` | `Lift Board` → `Guide Marble` → `Set Down` |
 
 ## All Tasks
 
@@ -371,10 +370,10 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 [![Double Dice Reorient](images/tasks/double_dice_reorient.jpg)](images/tasks/double_dice_reorient.jpg)
 
 - **Launch**: `revobench visualize --task double_dice_reorient`
-- **DTCH**: `D1-T2-C2-H1`
+- **DTCH**: `D4-T3-C2-H1`
 - **Skills**: `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn`
-- **What it does**: Selects desired top faces (`1`–`6`) for the left and right dice independently, then reorients both dice bimanually to match the chosen faces.
-- **Good to know**: The arms turn and level the dice. While each die is still held, the PhysX skill checks that its target face points up and at least two pads are loaded.
+- **What it does**: Each `Turn` starts independently with both dice showing 1 in upturned palms. The fingers roll each die in hand and correct its tilt using orientation feedback.
+- **Good to know**: Choose any of 36 left/right face pairs. The final check requires both target faces to point up while at least two fingertips on each hand remain in contact with its die.
 
 ---
 
@@ -581,10 +580,10 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 [![Lift Pot Lid](images/tasks/lift_pot_lid.jpg)](images/tasks/lift_pot_lid.jpg)
 
 - **Launch**: `revobench visualize --task lift_pot_lid`
-- **DTCH**: `D1-T2-C1-H1`
+- **DTCH**: `D2-T2-C1-H2`
 - **Skills**: `Lift Lid` → `Lower Lid`
-- **What it does**: Grips the pot lid handle with the right hand, lifts it off the cooking pot, then places it back onto the pot and releases.
-- **Good to know**: Two-step PhysX contact skill verifying grip retention throughout lifting and clean release back onto the rim.
+- **What it does**: `Lift Lid` uses three fingers of the right hand to lift the free lid off the pot and set it on the table. `Lower Lid` regrasps the handle from the table and seats the lid level on the rim.
+- **Good to know**: Each step ends only when the lid rests level on the intended surface with the hand clear. The pot must stay in place throughout.
 
 ---
 
@@ -1043,20 +1042,6 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 
 ---
 
-<a id="real2sim_desk_tidy"></a>
-
-### Real2Sim Desk Tidy (`real2sim_desk_tidy`)
-
-[![Real2Sim Desk Tidy](images/tasks/real2sim_desk_tidy.jpg)](images/tasks/real2sim_desk_tidy.jpg)
-
-- **Launch**: `revobench visualize --task real2sim_desk_tidy`
-- **DTCH**: `D1-T2-C1-H2`
-- **Skills**: `Clear Paper` → `Dock Phone` → `Hang Headphones`
-- **What it does**: Clears two crumpled paper balls into the bin, docks the smartphone onto its stand, and hangs the headphones onto the desktop stand.
-- **Good to know**: Three-step PhysX real-to-sim desk scene verifying sustained stand support after releasing the headphones.
-
----
-
 <a id="rotate_knob"></a>
 
 ### Rotate Knob (`rotate_knob`)
@@ -1095,8 +1080,8 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 - **Launch**: `revobench visualize --task solve_burr_puzzle`
 - **DTCH**: `D2-T3-C3-H3`
 - **Skills**: `Brace` → `Pull Key` → `Park Key` → `Lift Post`
-- **What it does**: Braces the six-piece burr frame with one hand, slides out the horizontal locking key and parks it in the tray slot, then extracts the vertical locking post and seats it in the square tray socket.
-- **Good to know**: Four-step bimanual PhysX disassembly skill verifying frame stability while removing both locking pieces; currently demonstrates disassembly only (no reassembly).
+- **What it does**: Removes the two interlocking pieces from a six-piece burr puzzle. The robot slides the horizontal key bar into the long tray slot, then lifts the vertical locking post into the square tray socket.
+- **Good to know**: The task ends with both locking pieces in their own tray slots. The other four bars must stay assembled as a stable core throughout the extraction.
 
 ---
 
@@ -1109,8 +1094,8 @@ RevoBench currently bundles **75 interactive Isaac Sim scenes**, every one with 
 - **Launch**: `revobench visualize --task sop_lab_pipetting`
 - **DTCH**: `D3-T2-C1-H2`
 - **Skills**: `Pick Up` → `Press` → `Dock`
-- **What it does**: Picks up the micropipette from its laboratory rack, presses and releases the spring-loaded top plunger with the thumb, and returns the tool to its rack.
-- **Good to know**: Three-step PhysX mechanical manipulation skill tracking `micropipette` and `plunger` in the tactile panel; demonstrates dry mechanical actuation only (no fluid simulation).
+- **What it does**: After pickup, `Press` cycles the plunger twice, first at the reagent vial mouth and then about 6 mm above the capped sample tube. `Dock` returns the micropipette upright to its stand and releases it.
+- **Good to know**: Both dry cycles require a thumb press and full spring return without touching the labware. No liquid is simulated. The tool must remain still in the stand with the hand clear.
 
 ---
 

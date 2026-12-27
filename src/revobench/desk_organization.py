@@ -37,7 +37,11 @@ class DeskOrganization(DeskTidy):
     def run(self, sim, index):
         if index < 2:
             yield from discard_paper(
-                sim, self.items[index], lambda: self.force()[index], [0, index * 0.013, 0]
+                sim,
+                self.items[index],
+                lambda: self.force()[index],
+                [0, index * 0.013, 0],
+                near_charger=index == 1,
             )
         elif index == 2:
             yield from self.phone(sim)

@@ -154,6 +154,8 @@ class RepositoryTaxonomy(unittest.TestCase):
         cls.rubric = (taxonomy.ROOT / taxonomy.RUBRIC).read_text(encoding="utf-8")
 
     def test_complete_repository(self):
+        self.assertEqual(len(self.tasks), 74)
+        self.assertNotIn("real2sim_desk_tidy", self.tasks)
         self.assertEqual(taxonomy.check_repository(), len(self.tasks))
 
     def test_single_button_milestones(self):
@@ -167,6 +169,8 @@ class RepositoryTaxonomy(unittest.TestCase):
                 self.assertGreaterEqual(len(self.tasks[task_id]["stages"]), 2)
 
     def test_public_calibration_boundaries(self):
+        self.assertEqual(self.tasks["double_dice_reorient"]["code"], "D4-T3-C2-H1")
+        self.assertEqual(self.tasks["double_dice_reorient"]["tactile_status"], "estimated")
         self.assertEqual(self.tasks["slide_utility_knife"]["D"], 3)
         self.assertEqual(self.tasks["pull_jenga_block"]["T"], 3)
         self.assertEqual(self.tasks["proposal_31_bottom_book"]["C"], 3)
@@ -177,6 +181,7 @@ class RepositoryTaxonomy(unittest.TestCase):
     def test_single_transfers_cycles_and_repetitions_omit_stages(self):
         for task_id in (
             "carry_dutch_oven",
+            "double_dice_reorient",
             "fruit_basket",
             "make_burger",
             "proposal_24_pack_tetris",
@@ -192,10 +197,12 @@ class RepositoryTaxonomy(unittest.TestCase):
             "desk_books": ("D1-T2-C3-H2", 2),
             "desk_pens": ("D1-T2-C3-H2", 3),
             "fasten_screw": ("D3-T3-C1-H2", 3),
+            "lift_pot_lid": ("D2-T2-C1-H2", 2),
             "proposal_27_reindex_tubes": ("D1-T2-C1-H3", 3),
             "proposal_58_wipe_plate_faces": ("D2-T3-C3-H3", 4),
             "proposal_65_book_ramp_ball": ("D2-T2-C2-H2", 2),
             "proposal_71_meter_dice_cup": ("D2-T3-C2-H2", 3),
+            "sop_lab_pipetting": ("D3-T2-C1-H2", 4),
         }
         for task_id, (code, count) in expected.items():
             with self.subTest(task_id=task_id):

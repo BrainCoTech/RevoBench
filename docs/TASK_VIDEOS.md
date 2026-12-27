@@ -1,6 +1,6 @@
 # RevoTron task videos · RevoTron 任务视频
 
-[25 tabletop skills · 25 项桌面操作](#tabletop-skills) · [Desk skills · 桌面收纳](#desk-skills) · [25 Blender videos · 25 条 Blender 视频](#blender-25)
+[25 tabletop skills · 25 项桌面操作](#tabletop-skills) · [Desk skills · 桌面收纳](#desk-skills) · [24 Blender videos · 24 条 Blender 视频](#blender-25)
 
 <a id="tabletop-skills"></a>
 
@@ -59,11 +59,15 @@ The Isaac Sim viewer shows all 18 steps with the Skills controls and tactile pan
 
 <a id="blender-25"></a>
 
-## RevoTron in 25 scenes · 25 个任务视频
+## RevoTron in 24 scenes · 24 个任务视频
 
-Each video plays at **1.5×** with the player set to **1×**. Blender rendered all 47,791 frames at 960 × 720. Playback shows 90 frames per second, preserving the order of the original 60 Hz motion samples.
+Each video plays at **1.5×** with the player set to **1×**. Blender rendered the videos at 960 × 720. Playback shows 90 frames per second, preserving the order of the original 60 Hz motion samples.
 
-以下 25 条视频均为 **1.5 倍速**。播放器保持 **1×** 即可。点击缩略图或时长下载单条 MP4。
+以下 24 条视频均为 **1.5 倍速**。播放器保持 **1×** 即可。点击缩略图或时长下载单条 MP4。
+
+The original ZIP and manifest retain all 25 files, including clip 24. For the full memory installation and power-on sequence, see [Install DIMM & Power On](TASKS.md#install_dimm_power_on).
+
+原始压缩包和清单仍含第 24 条，共 25 条视频。完整流程见[安装内存条并开机](TASKS.zh-CN.md#install_dimm_power_on)。
 
 [Download all 25 · 整包下载 (73.3 MB)](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/RevoBench_25_Blender.zip) · [SHA-256 and durations · 校验值与时长](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/manifest_25_blender.json)
 
@@ -92,5 +96,4 @@ Each video plays at **1.5×** with the player set to **1×**. Blender rendered a
 | 21 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/21_open_stapler__station.mp4"><img src="images/blender25/open_stapler.jpg" width="150" alt="Open and close a stapler"></a> | Open and close a stapler<br>开合订书机<br>`open_stapler` | `station` | [15.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/21_open_stapler__station.mp4) |
 | 22 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/22_hammer__tram_depot.mp4"><img src="images/blender25/hammer.jpg" width="150" alt="Hammer a nail"></a> | Hammer a nail<br>锤子敲钉<br>`hammer` | `tram_depot` | [13.53 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/22_hammer__tram_depot.mp4) |
 | 23 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/23_fasten_screw__wind_saltflats.mp4"><img src="images/blender25/fasten_screw.jpg" width="150" alt="Drive a screw"></a> | Drive a screw<br>电批拧螺钉<br>`fasten_screw` | `wind_saltflats` | [16.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/23_fasten_screw__wind_saltflats.mp4) |
-| 24 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/24_install_dimm__orbital_cupola.mp4"><img src="images/blender25/install_dimm.jpg" width="150" alt="Install a memory module"></a> | Install a memory module<br>安装内存条<br>`install_dimm` | `orbital_cupola` | [11.16 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/24_install_dimm__orbital_cupola.mp4) |
 | 25 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/25_pack_groceries__tidal_beacon.mp4"><img src="images/blender25/pack_groceries.jpg" width="150" alt="Pack groceries into a basket"></a> | Pack groceries into a basket<br>日用品装篮<br>`pack_groceries` | `tidal_beacon` | [34.10 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/25_pack_groceries__tidal_beacon.mp4) |

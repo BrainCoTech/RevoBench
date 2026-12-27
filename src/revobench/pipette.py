@@ -1,4 +1,4 @@
-"""Grip an empty tool, press its spring-loaded button and return it to its stand."""
+"""Carry the micropipette between both vessels and cycle its spring plunger at each."""
 
 import numpy as np
 from pxr import Gf
@@ -19,22 +19,11 @@ CLOSED = [
     0.2616099,
     1.5532899,
     1.1706962,
-    -0.1294191,
-    1.2800741,
-    1.0167651,
-    1.59779,
-    -0.0923448,
-    1.4963206,
-    0.8322264,
-    1.59779,
-    0.0661528,
-    1.4075801,
-    0.9061988,
-    1.59779,
-    0.17449,
-    1.1251752,
-    1.1031159,
-    1.597788,
+    # Wrap each finger at a different height on the barrel.
+    -0.058, 1.27, 0.97, 1.59,
+    -0.015, 1.395, 0.83, 1.59,
+    0.006, 1.37, 0.775, 1.59,
+    0.027, 1.155, 1.05, 1.59,
 ]
 
 
@@ -63,12 +52,10 @@ class Pipette:
             .GetChild("plunger_button")
             .GetAttribute("xformOp:translate")
         )
-        self.rigid = [
-            sim.view.create_rigid_body_view(
-                "/" + n + ("/body" if n in ("micropipette", "sample_tube") else "")
-            )
-            for n in names
+        paths = [
+            "/" + n + ("/body" if n in ("micropipette", "sample_tube") else "") for n in names
         ]
+        self.rigid = [sim.view.create_rigid_body_view(path) for path in paths]
         fingers = [
             f"{BODY}/right_{f}_{j}_Link"
             for f in ["thumb", "index", "middle", "ring", "little"]
@@ -77,6 +64,25 @@ class Pipette:
         self.contacts = sim.view.create_rigid_contact_view(
             "/micropipette/body", fingers + ["/pipette_stand"]
         )
+
+        vessels = paths[2:]
+        moving = ["/micropipette/body", "/micropipette/plunger_button"]
+        moving.extend(f"{BODY}/{link}" for link in sim.meta.link_names)
+        self.obstacles = sim.view.create_rigid_contact_view(vessels, [moving] * len(vessels))
+        self.initial = [self.pose(i) for i in range(2, len(paths))]
+
+    def before_step(self):
+        if self.obstacles.get_contact_force_matrix(STEP).any():
+            raise RuntimeError("Contact with labware")
+        # The cap and tube settle vertically by up to 0.8 mm under gravity.
+        for i, start in enumerate(self.initial, 2):
+            p = self.pose(i)
+            if (
+                np.linalg.norm(p[:2] - start[:2]) > 0.0005
+                or abs(p[2] - start[2]) > 0.001
+                or abs(np.dot(p[3:], start[3:])) < 0.99999
+            ):
+                raise RuntimeError("Labware moved")
 
     def grip(self):
         return np.linalg.norm(self.contacts.get_contact_force_matrix(STEP)[0, :-1])
@@ -98,7 +104,13 @@ class Pipette:
 
     def run(self, sim, index):
         if index == 1:
-            yield from self.press(sim)
+            # Turn the wrist into the cross-body reach while the tip is clear.
+            # The vial meniscus is 95 mm above its base.
+            vial = self.pose(5)[:3] + [0, 0, 0.093]
+            yield from self.station(sim, vial, 0.32, 152, "Aspirate")
+            # Keep the tube capped. Aim at the tube axis, 6 mm above the cap.
+            tube = np.array([*self.pose(4)[:2], self.pose(3)[2] + 0.0289 + 0.006])
+            yield from self.station(sim, tube, -0.32, 103, "Dispense")
             return
         seed = sim.home.copy()
         seed[1] = [*ARM, *OPEN]
@@ -120,6 +132,7 @@ class Pipette:
                 raise RuntimeError("Tool not held clear of stand")
             return
 
+        yield from self.carry(sim, [*self.pose(1)[:2], 1.012], 116, "Return to stand")
         # Correct tilt around the measured tool center, not the wrist.
         for h, duration in [(0.116, 46), (0.052, 62), (0.013, 45), (0.002, 36)]:
             p = self.pose()
@@ -137,23 +150,58 @@ class Pipette:
         yield from sim.move(side, 63, "Withdraw")
         yield from sim.move(high, 85, "Raise")
         yield from sim.move(sim.home, 132, "Home")
+        self.before_step()
         p = self.pose()
         offset = p[:3] - self.pose(1)[:3]
         upright = Rotation.from_quat(p[3:]).as_matrix()[2, 2]
         if (
-            np.linalg.norm(offset[:2]) > 0.012
-            or abs(offset[2] - 0.102) > 0.005
-            or upright < 0.985
+            np.linalg.norm(offset[:2]) > 0.004
+            or abs(offset[2] - 0.102) > 0.001
+            or upright < 0.999
+            or np.linalg.norm(self.rigid[0].get_velocities()) > 0.005
             or self.grip() > 0.1
         ):
             raise RuntimeError("Tool not seated in stand")
 
-    def press(self, sim):
+    def tip(self):
+        pose = self.pose()
+        return pose[:3] + Rotation.from_quat(pose[3:]).apply([0, 0, -0.088])
+
+    def carry(self, sim, goal, ticks, label, yaw=0.0):
+        # Rotate about the measured tip so wrist tilt cannot sweep it into a rim.
+        axis = Rotation.from_quat(self.pose()[3:]).apply([0, 0, 1])
+        upright = Rotation.align_vectors([0, 0, 1], axis)[0]
+        turn = (Rotation.from_rotvec([0, 0, yaw]) * upright).as_rotvec()
+        tip = self.tip()
+        arm = sim.palms(sim.target)[1, :3, 3] - tip
+        previous = 0
+        for t in np.arange(1, ticks + 1) / ticks:
+            u = t**3 * (10 + t * (6 * t - 15))
+            rot = Rotation.from_rotvec(turn * u)
+            palm = tip + (goal - tip) * u + rot.apply(arm)
+            delta = palm - sim.palms(sim.target)[1, :3, 3]
+            q = sim.shift(sim.target, [ZERO, delta], [ZERO, turn * (u - previous)])
+            yield sim.step(q, label)
+            previous = u
+            if self.grip() < 1 or self.travel() > 0.003:
+                raise RuntimeError("Unstable pipette grip")
+
+    def station(self, sim, mouth, yaw, ticks, label):
+        high = [*mouth[:2], 1.012]
+        yield from self.carry(sim, high, ticks, "Move to " + label.lower(), yaw)
+        yield from self.carry(sim, mouth, 60, "Lower tip")
+        for status in self.press(sim, label):
+            if np.linalg.norm(self.tip() - mouth) > 0.006 or self.grip() < 1:
+                raise RuntimeError("Pipette moved off station")
+            yield status
+        yield from self.carry(sim, high, 60, "Lift clear")
+
+    def press(self, sim, action):
         base = sim.target.copy()
         q = base.copy()
         q[1, 7:12] = CLOSED[:5]
         pressed = False
-        for label in sim.move(q, 55, "Push button"):
+        for label in sim.move(q, 55, action):
             yield label
             if (
                 self.travel() > 0.009
@@ -164,5 +212,9 @@ class Pipette:
         yield from sim.move(sim.target, 12, "Hold")
         yield from sim.move(base, 38, "Release button")
         yield from sim.move(base, 16, "Spring return")
-        if not pressed or self.travel() > 0.003 or self.grip() < 1:
+        if (
+            not pressed
+            or self.travel() > 0.003
+            or self.pressure.get_contact_force_matrix(STEP).any()
+        ):
             raise RuntimeError("Button cycle incomplete")

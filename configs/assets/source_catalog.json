@@ -1,7 +1,7 @@
 {
-  "selection": "v33.json",
-  "selection_sha256": "71c626edd54b264fbd45e99814892f46d56b5f56fd65944f165c8f83afffd7a4",
-  "restore": "Restore all v33 assets from this checkout or its wheel, preserving paths under revobench/. Run python tools/asset_sources.py check from the source root.",
+  "selection": "v34.json",
+  "selection_sha256": "6a6634c1bd1c3ccb5cfa05228b95f76ce3cbd5b0d8db731d081ae84d095d9c83",
+  "restore": "Restore all v34 assets from this checkout or its wheel, preserving paths under revobench/. Run python tools/asset_sources.py check from the source root.",
   "sources": [
     {
       "id": "tabletop_25_v1",
@@ -41,7 +41,7 @@
       },
       "license": "Apache-2.0 for project-authored geometry, builders and textures. Existing studio/robot terms in NOTICE and bundled third-party scan provenance files under models/*_source/PROVENANCE.md apply.",
       "processing": "All 25 scenes use dynamic PhysX rigid bodies without kinematic shortcuts, with matching visual and collision layers and the shared tabletop_revotron_physics.usdc. The slide_utility_knife blade travels on an 80 mm prismatic joint. Verify packaged files and USD relative paths via configs/assets/v33.json.",
-      "restore": "Restore v33 package files and referenced layers with paths intact from source or wheel. Run python tools/asset_sources.py check --usd to verify all 459 files and 284 USD layers."
+      "restore": "Restore the tabletop assets and referenced layers with paths intact from source or wheel. Run python tools/asset_sources.py check --usd to verify the current selection."
     },
     {
       "id": "desk_organization_v1",
@@ -53,7 +53,7 @@
         "usd_core": "24.5",
         "numpy": "1.26.0",
         "files": {
-          "scenes/desk_organization.usda": "c6897b7ae243020c1e136cf7cc57c29b67b346188d12e4f6ed7d53048392f299",
+          "scenes/desk_organization.usda": "00b5d851ec61e0328ff9f5784af9f495845c34d4386203510c7a602bceba2a5b",
           "models/desk_organization.usdc": "4d69f648bbee0ae97b972849f8b7883d0cf9aad6ac1238fc2808046d30ea1095",
           "models/desk_organization_physics.usdc": "7d91697faf70150998a49a5c8cfeb794a94f51d7bf75a8766d5049f416c0b668"
         },
@@ -64,8 +64,8 @@
         }
       },
       "license": "Apache-2.0 for project-authored content. Existing studio and robot terms in NOTICE apply.",
-      "processing": "Add an 8 mm spring-return plunger and the bulb emission and light. Retain the original loose desk objects and their collisions.",
-      "restore": "Restore v31 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_organization.py then python tools/asset_sources.py check --usd."
+      "processing": "Add an 8 mm spring-return plunger and the bulb emission and light. In v34, inline the desk objects from the retired three-step scene. Keep the shared physics layer for Desk Organization and Desk Drawer.",
+      "restore": "Restore v34 package files and referenced layers with paths intact from source or wheel. To regenerate the models from this source on Ubuntu x86_64 with usd-core 24.5 and NumPy 1.26.0, run python tools/build_desk_organization.py then python tools/asset_sources.py check --usd."
     },
     {
       "id": "desk_books_v1",
@@ -605,7 +605,7 @@
       },
       "license": "Project-authored geometry under the project license. No separate asset license was recorded.",
       "processing": "Combine desk fixtures with two paper balls, a phone, a lamp and headphones. Keep the original collision geometry and body parameters, report headphone contacts with the stand and hand, and omit display-only meshes.",
-      "restore": "Restore scenes/real2sim_desk_tidy.usda and models/real2sim_desk_tidy_physics.usdc together from the v16 selection in this checkout or wheel."
+      "restore": "Restore models/real2sim_desk_tidy_physics.usdc from the current selection alongside the desk models. The display objects are in scenes/desk_organization.usda."
     },
     {
       "id": "solve_burr_puzzle_physics_v1",
@@ -711,7 +711,7 @@
       },
       "license": "DexVerse CC BY 4.0 for the peg and socket. No separate redistribution grant identified for the prepared pipette and vessel.",
       "processing": "Rebuild the peg and socket colliders from the prepared dimensions. Retain collision geometry for the pipette and vessel, with cradle supports matching the scene. Use free tools, fixed fixtures and quaternion display rotations.",
-      "restore": "Restore both scenes and matching models/insert_*_physics.usdc from the v14 selection."
+      "restore": "Restore both scenes and matching models/insert_*_physics.usdc from the v34 source or wheel so that the pipette and cradle placements agree with the controller."
     },
     {
       "id": "dexverse_contact_v1",
@@ -999,7 +999,20 @@
       },
       "license": "Dice asset license unconfirmed.",
       "processing": "Add two free 28 mm, 25 g rigid dice with box collision. Initialize the scene and colliders in the mirrored three-finger grip, with the 1 face up.",
-      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+      "restore": "Restore scenes/double_dice_reorient.usda, models/double_dice_reorient_physics.usdc and the referenced display models and textures together from the v34 source or wheel. Keep paths relative to revobench/."
+    },
+    {
+      "id": "double_dice_reorient_policy",
+      "acquisition": "Original single-hand finger policy trained for mirrored RevoTron grasps in Isaac Sim 5.1.0 PhysX.",
+      "upstream": "RevoBench contributors. See dice.py and the training and observation definitions in policies/double_dice_reorient/config.json.",
+      "revision": {
+        "manifest": "v34.json",
+        "policies/double_dice_reorient/config.json": "aa61345fbaf9598fb3236c0c8ac03a804070fc67a9f0c704a691bec0d829c41b",
+        "policies/double_dice_reorient/policy.onnx": "008b31bb77648cd3efc83b6db7b77281e6b454dfa276ea45473115e57bae12f6"
+      },
+      "license": "Apache-2.0 for the project-authored policy and configuration. Separate terms apply to the robot and dice assets.",
+      "processing": "Use episodic cross-entropy search with settled face alignment, fingertip contact, displacement, angular speed and drift. Fit tilt gains from action perturbations. Export the linear actor to ONNX with the joint order, phase timing and feedback settings in config.json. Both hands share the 30 Hz actor and use measured orientation error.",
+      "restore": "Restore policies/double_dice_reorient/policy.onnx and policies/double_dice_reorient/config.json together from the v34 source or wheel under revobench/. Verify both hashes with python tools/asset_sources.py check --usd. Run python tests/run_dice.py in Isaac Sim to exercise all 36 face pairs."
     },
     {
       "id": "workstation_physics",
@@ -1028,8 +1041,8 @@
         "input_lift_pot_lid_physics.usdc": "d26887f1baed9ffad4d811c93e043c0b68c8b93cb2422a6ed24173103eed300a"
       },
       "license": "See dexverse. PartNet-Mobility terms apply to the pot, including access and non-commercial research/education restrictions.",
-      "processing": "Preserve the kitchen pot at 0.2 scale with a 60 mm gravity-loaded lid slide. Prepare the coffee machine at 1.8 scale, reuse the coffee_machine.usdc geometry and keep its six hinges with passive damping. Give the moving parts their own transform ops. Export the pot physics layer to a new crate without unused visual prototypes 1 and 2. Preserve collision prototypes 3 and 4. This removes all 23 absolute texture references.",
-      "restore": "Restore the packaged files from the v0.15.0 checkout or wheel. Keep paths relative to revobench/ and run python tools/asset_sources.py check from the source root."
+      "processing": "Keep the kitchen pot at 0.2 scale. Give the base and lid independent six-degree-of-freedom rigid bodies with gravity and contact support. The lid has separate colliders for its glass dome and rim assembly, handle and fittings. Show the glass dome in the display model and synchronize both poses from PhysX. Prepare the coffee machine at 1.8 scale, reuse coffee_machine.usdc and keep its six hinges with passive damping.",
+      "restore": "Restore scenes/lift_pot_lid.usda, models/partnet_kitchen_pot.usdc and models/lift_pot_lid_physics.usdc together with their referenced assets from the v34 source or wheel. Keep the coffee machine layers in their original relative paths under revobench/. Verify with python tools/asset_sources.py check --usd."
     },
     {
       "id": "manitwin_bowl",
