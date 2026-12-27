@@ -97,6 +97,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task assembly_bench`
 - **DTCH**：`D3-T3-C2-H2`
+- [下载本任务完整录像 · 0:50.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/assembly_bench.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Thread Nut`、`Mesh Gear`、`Insert Plug`（可任意顺序）
 - **任务内容**：同一张装配台上的三个可组合工位：**Thread Nut** 用左手拇指和食指分两段搓转螺母（每段内手臂指令固定），**Mesh Gear** 和 **Insert Plug** 用右手拇指对握依次装入 40 齿中间齿轮和带键槽插头。
 - **关键说明**：在 Isaac Sim 5.1.0 PhysX（480 Hz 子步、60 Hz 闭环控制）中运行；每步完成后已装工件保留在场景中，其余未完成按钮重新启用，双手 RevoSim MT 触觉自动切换至当前工件（`nut` / `gear40` / `plug`）。在固定布局下已通过 3 个单项、6 种双项和 6 种三项组合校验（连续三项约 49.3 秒，螺母旋入约 5.36 圈、下降 21.5 毫米）。按 **Reset** 恢复全部工位。
@@ -111,6 +112,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task bakery_tongs`
 - **DTCH**：`D3-T2-C1-H2`
+- [下载本任务完整录像 · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bakery_tongs.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Pick Up Tongs` → `First Loaf` → `Second Loaf` → `Return Tongs`
 - **任务内容**：右手从支架拿起面包夹，用拇指和其余手指直接捏合两条夹臂，依次把原味面包和芝麻面包夹到取餐托盘上，再将夹子放回支架。
 - **关键说明**：固定布局下的 PhysX 接触驱动技能：两条 38 克面包均为独立自由刚体，手指放松时尾部铰链弹簧自动撑开夹口。每次搬运均校验双侧夹口同时夹住悬空面包，以及松夹后托盘稳稳承托。
@@ -125,6 +127,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task beanbag_toss`
 - **DTCH**：`D2-T3-C4-H2`
+- [下载本任务完整录像 · 0:17.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/beanbag_toss.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Continuous Toss`、`Left → Right`、`Right → Left`、`Pick Up L`、`Pick Up R`
 - **任务内容**：在机器人左右掌间单次抛接沙包、从桌面左右固定点拾起并翻腕托稳，或点击 **Continuous Toss** 从当前持包手（初次从右手）连续换手抛接 6 次。左右均以机器人自身为准。
 - **关键说明**：五个按钮共用同一个 60 Hz 视触觉 DAgger 学生策略，输入仅为头部 256×192 RGB 图像、双手各 6 路法向载荷（五指与掌心，单位 N）及自身历史指令，不接收物体真值、实测关节角、按钮或示范视频。接触由 MuJoCo 以 480 Hz 求解、Isaac Sim 实时显示；连续点击时保留沙包状态与策略记忆，掉包后点 **Reset** 重置。
@@ -139,6 +142,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task bun_weighing`
 - **DTCH**：`D3-T2-C1-H2`
+- [下载本任务完整录像 · 1:09.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bun_weighing.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Target (g)`（`12` / `24` / `36` / `50`）→ `Execute`、`Add One`、`Remove One`
 - **任务内容**：右手拿起带拇指推杆的回弹夹，在餐盘和电子秤之间搬运馒头（前 3 个各 12 克、第 4 个 14 克）：可用 **Execute** 按目标克数（12 / 24 / 36 / 50 g，默认 36 g）从空秤自动称重，也可用 **Add One** / **Remove One** 沿用当前秤重逐个增减。
 - **关键说明**：四指握柄、拇指按压推杆闭合夹口，松手由弹簧复张；手、夹子与馒头间纯靠 PhysX 物理接触传力。每次搬运校验双口悬空夹持，松夹后等待 0.5 秒稳定读数（均值误差不超过 0.25 克）；单步之间悬停待命，完成后自动归还夹子。
@@ -153,6 +157,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task carry_dutch_oven`
 - **DTCH**：`D2-T2-C3-H1`
+- [下载 Blender 视频 · 1.5× · 16.56 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/02_carry_dutch_oven__bakery.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Carry Pot`
 - **任务内容**：双手同步握住铸铁锅两侧提耳，将锅抬离桌面并移至右前方放稳后松手。
 - **关键说明**：基于 PhysX 真实接触的双手搬运技能，无隐藏绑定，校验双手协同抬起与平稳落桌。
@@ -167,6 +172,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task coffee_handle_turn`
 - **DTCH**：`D1-T2-C1-H1`
+- [下载 Blender 视频 · 1.5× · 11.67 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/14_coffee_handle_turn__coast_terrace.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Turn Handle` → `Return Handle`
 - **任务内容**：右手夹住意式咖啡机手柄，沿圆弧转动约 30° 到位，再按需转回原位并松手。
 - **关键说明**：两步接触驱动的 PhysX 铰链操作技能，完成 **Turn Handle** 后解锁 **Return Handle**。
@@ -181,6 +187,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task coin_roll`
 - **DTCH**：`D4-T3-C4-H2`
+- [下载本任务完整录像 · 0:11.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/coin_roll.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Left Hand` / `Right Hand` + `Roll Left`、`Roll Right`、`Toss to L`、`Toss to R`
 - **任务内容**：让硬币沿四指指背连续翻面三次，并直接抛给对侧手接稳与回抛。可直接点 **Toss to L** / **Toss to R**（字母指接币手）完成往返，也可先选 **Left Hand** / **Right Hand** 再点 **Roll Left** / **Roll Right** 自由组合，翻币途中可预约抛接。
 - **关键说明**：在 Isaac Sim 5.1.0 PhysX（480 Hz 接触、60 Hz 固定起点离线开环规划，非 RL）中运行，查看器实时校验指背承托顺序、翻面、腾空与接稳，衔接动作沿用同一枚自由刚体硬币。食指抛出后支持回抛，小指抛出接稳即止；掉币后点 **Reset** 重试。
@@ -195,6 +202,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task cube_reorient`
 - **DTCH**：`D4-T3-C1-H4`
+- [下载本任务完整录像 · 0:07.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/cube_reorient.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Examples` / `Random 3` / `Random 6` → `Scramble` → `Solve`
 - **任务内容**：先按预设样例或随机 3/6 步打乱魔方，再由右手在掌中连续翻转魔方并逐层拧动还原，双臂伴随自然协同运动。
 - **关键说明**：结合 Kociemba 求解器与内置 PyTorch 翻转策略（`teacher.pt`），可在右侧实时查看十指视触觉和双手压阻分布。
@@ -209,6 +217,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task cup_hang`
 - **DTCH**：`D2-T2-C1-H1`
+- [下载 Blender 视频 · 1.5× · 22.28 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/16_cup_hang__pottery.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Hang Cup`
 - **任务内容**：拿起桌面上的杯子，翻转杯口套到木质杯架支杆上，确认杯架承重后再松手撤回。
 - **关键说明**：基于 PhysX 真实接触校验杯架承托状态，确保松手后杯子稳挂不掉落。
@@ -328,6 +337,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task desk_organization`
 - **DTCH**：`D1-T2-C2-H2`
+- [下载本任务完整录像 · 1:04.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/desk_organization.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Run All` / `Finish All` 或 `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off`
 - **任务内容**：分两次将桌面纸团丢入垃圾桶，手机归入充电座，耳机挂上支架，最后用左手食指按下弹簧开关关灯。
 - **关键说明**：五步可组合 **Desk** 场景，包含真实的弹簧开关触发与灯光响应，支持 **Run All** / **Finish All** 及按步切换触觉目标。
@@ -357,6 +367,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task dj_turntable`
 - **DTCH**：`D1-T2-C2-H2`
+- [下载 Blender 视频 · 1.5× · 14.41 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/07_dj_turntable__jazz.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`DJ Set`
 - **任务内容**：左手放在唱盘上来回搓碟，同时右手依次敲击四个节奏鼓垫。
 - **关键说明**：双手异步协同的 PhysX 接触驱动技能，同时演示左手连续摩擦与右手离散按键。
@@ -371,6 +382,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task double_dice_reorient`
 - **DTCH**：`D4-T3-C2-H1`
+- [下载本任务完整录像 · 0:02.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/double_dice_reorient.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Left`（`1`–`6`）、`Right`（`1`–`6`）→ `Turn`
 - **任务内容**：每次 `Turn` 都独立从两颗骰子 1 点朝上的托握姿态开始。双手掌心朝上，手指在掌内主动滚动骰子，并根据朝向反馈持续纠偏。
 - **关键说明**：左右目标点数共有 36 种组合。结束时，两颗骰子的目标面都须对准正上方，且每只手至少有两根手指保持与骰子接触。
@@ -385,6 +397,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task fasten_screw`
 - **DTCH**：`D3-T3-C1-H2`
+- [下载 Blender 视频 · 1.5× · 16.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/23_fasten_screw__wind_saltflats.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Pick Up` → `Fasten` → `Dock`
 - **任务内容**：从支架取出电动螺丝刀，对准螺钉并按下开关拧紧，再将螺丝刀放回支架。
 - **关键说明**：三步接触驱动的 PhysX 工具使用技能，按顺序逐级解锁并校验工具归位。
@@ -399,6 +412,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task fold_glasses`
 - **DTCH**：`D1-T2-C3-H2`
+- [下载 Blender 视频 · 1.5× · 33.74 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/10_fold_glasses__cinema.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Fold Temples` → `Lift & Place`
 - **任务内容**：两只食指先将左右镜腿向内合拢，再双手夹起镜框抬离桌面并放回。
 - **关键说明**：两步 PhysX 技能，左右手分别跟踪各自接触的镜腿，第二步自动切换触觉目标至镜框。
@@ -413,6 +427,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task folder_store_pen`
 - **DTCH**：`D1-T2-C2-H3`
+- [下载本任务完整录像 · 0:40.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/folder_store_pen.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Lift Pen` → `Open` → `Store Pen` → `Close`
 - **任务内容**：右手夹起桌面上的笔，左手翻开文件夹封面，将笔放入夹内后再合上封面。
 - **关键说明**：四步双手协同 PhysX 技能，按步骤在笔杆与文件夹封面间切换触觉目标。
@@ -427,6 +442,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task fridge_drinks`
 - **DTCH**：`D2-T2-C2-H2`
+- [下载本任务完整录像 · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fridge_drinks.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Open Door` → `Take Orange` → `Take Lime` → `Close Door`
 - **任务内容**：右手抓住竖把手将桌面小冰箱门拉开约 80°，左手依次取出橙汁和青柠饮料直立放在桌上，最后右手推把手关紧冰箱门。
 - **关键说明**：采用五次 B 样条平滑手臂过渡（放完橙汁后顺势伸向青柠瓶，减少无效收臂），全程 PhysX 真实接触驱动，校验悬空抓取、双瓶直立稳放及门轴被动闭合；触觉目标依次切换至门、橙汁、青柠瓶和门。
@@ -441,6 +457,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task fruit_basket`
 - **DTCH**：`D1-T1-C2-H1`
+- [下载本任务完整录像 · 0:10.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fruit_basket.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Fill Basket`
 - **任务内容**：左右手交替协同抓起五种水果（苹果、柠檬、青柠、橘子、梨）并依次放入藤篮，一只手运送时另一只手提前伸向下一颗。
 - **关键说明**：固定布局下的 PhysX 技能，五颗水果与藤篮均为自由刚体；校验拇指与对侧指尖夹持越过篮沿，松手后藤篮直立且五颗水果全部停稳于篮沿以下，触觉面板按顺序跟踪当前水果。
@@ -455,6 +472,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task hammer`
 - **DTCH**：`D2-T2-C1-H1`
+- [下载 Blender 视频 · 1.5× · 13.53 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/22_hammer__tram_depot.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Pick Up Hammer` → `Drive Nail`
 - **任务内容**：握住锤柄抬起锤子，将锤头对准木块上的钉子并将其敲入。
 - **关键说明**：两步接触驱动的 PhysX 工具操作技能，完成握持抬起后解锁敲击动作。
@@ -469,6 +487,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task insert_peg`
 - **DTCH**：`D1-T2-C1-H1`
+- [下载 Blender 视频 · 1.5× · 38.81 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/09_insert_peg__aurora_station.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Insert Peg`
 - **任务内容**：夹起桌面上的方形销钉，转腕 90° 对准底座方孔后平稳插入。
 - **关键说明**：接触驱动的 PhysX 精密插装技能，需要先完成姿态对准再沿轴向插入。
@@ -483,6 +502,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task insert_pen`
 - **DTCH**：`D1-T1-C1-H1`
+- [下载 Blender 视频 · 1.5× · 19.51 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/19_insert_pen__textile_mill.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Insert Pen`
 - **任务内容**：夹起平放的笔，转腕立起后放入笔筒并松手。
 - **关键说明**：单步 PhysX 抓取、转姿与插入技能，松手后由笔筒真实物理承托。
@@ -497,6 +517,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task insert_pipette`
 - **DTCH**：`D2-T2-C1-H1`
+- [下载本任务完整录像 · 0:17.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/insert_pipette.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Insert Pipette`
 - **任务内容**：从支架夹起移液管，转至竖直姿态后将管尖伸入玻璃容器并保持稳握。
 - **关键说明**：精密 PhysX 接触操作技能，校验移液管竖直对准并无碰撞进入容器口。
@@ -511,6 +532,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task install_dimm_power_on`
 - **DTCH**：`D1-T2-C3-H2`
+- [下载本任务完整录像 · 0:21.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/install_dimm_power_on.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Install DIMM` → `Power On`
 - **任务内容**：查看器默认启动场景：双手取出内存条对准主板插槽压入坐稳，确认后由右手食指按下机箱电源键，点亮灯带并启动风扇。
 - **关键说明**：两步 PhysX 技能，确认内存条安装到位后解锁 **Power On**，触觉目标自动从 `dimm` 切换为 `power_cap`。
@@ -525,6 +547,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task kitchen`
 - **DTCH**：`D1-T1-C1-H1`
+- [下载本任务完整录像 · 0:48.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/kitchen.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Move Potato` → `Move Meat 1` → `Move Meat 2`
 - **任务内容**：从平底锅中依次夹起一块土豆和两块肉，分别转运放入旁边的碗中。
 - **关键说明**：三步 PhysX 接触搬运技能，触觉面板按步骤自动跟踪当前食材对象。
@@ -539,6 +562,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task lift_bucket`
 - **DTCH**：`D1-T2-C1-H2`
+- [下载本任务完整录像 · 0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_bucket.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Carry Bucket`
 - **任务内容**：先提起水桶的活动提手，将水桶搬动至目标位置放稳后再松手。
 - **关键说明**：带活动提手铰链的 PhysX 接触搬运技能，校验松手后水桶保持直立平稳。
@@ -553,6 +577,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task lift_carton`
 - **DTCH**：`D1-T3-C3-H1`
+- [下载 Blender 视频 · 1.5× · 7.40 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/01_lift_carton__warehouse.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Refresh Target`、`Move Carton`
 - **任务内容**：双手合抱抬起纸箱并搬运至目标标记位放稳；搬运前可随时点 **Refresh Target** 刷新目标位置与朝向。
 - **关键说明**：支持在可达工作空间内随机刷新目标位姿，全程 PhysX 接触校验双手合抱与落位稳定性。
@@ -567,6 +592,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task lift_kettle_lid`
 - **DTCH**：`D1-T2-C1-H1`
+- [下载 Blender 视频 · 1.5× · 14.27 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/08_lift_kettle_lid__bamboo_garden.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Lift Lid` → `Lower Lid`
 - **任务内容**：右手拇指和食指捏住水壶盖提钮将盖子提起，再平稳放回壶口并松手。
 - **关键说明**：两步 PhysX 捏持技能，实时校验双指接触力与归位坐稳状态。
@@ -581,6 +607,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task lift_pot_lid`
 - **DTCH**：`D2-T2-C1-H2`
+- [下载本任务完整录像 · 0:27.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_pot_lid.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Lift Lid` → `Lower Lid`
 - **任务内容**：`Lift Lid` 用右手三指提起锅盖，放到桌面后松手。`Lower Lid` 从桌面重新抓住提手，将锅盖水平放回锅沿。
 - **关键说明**：锅盖可自由移动。每一步都须在手完全离开后，确认锅盖在指定承托面上水平停稳。锅身须全程保持原位。
@@ -595,6 +622,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task make_burger`
 - **DTCH**：`D1-T1-C2-H2`
+- [下载本任务完整录像 · 0:20.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/make_burger.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Run All` / `Finish All` 或 `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top`
 - **任务内容**：从六个独立餐盘中依次抓取食材叠放至中央装盘位：底面包、肉饼、芝士、番茄、生菜、芝麻顶包。点 **Run All** 可双臂交错连续制作（一只手叠放时另一只手已提前伸向下一盘），也可逐层点击并随时点 **Finish All** 续完。
 - **关键说明**：采用五次 B 样条平滑轨迹与双臂交错调度（六层全程约 19.0 秒，无双臂碰撞）。六层食材均为独立 PhysX 刚体，逐层校验承托稳定性并自动切换触觉跟踪目标。
@@ -609,6 +637,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task marker_capping`
 - **DTCH**：`D1-T2-C3-H2`
+- [下载本任务完整录像 · 0:27.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/marker_capping.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Cap & Store`
 - **任务内容**：左手捏起桌上的记号笔、右手捏起红色笔盖，双手转腕对准笔尖与盖口并盖紧，右手松开后左手将笔尾朝下放入笔筒。
 - **关键说明**：固定布局下的 PhysX 技能，笔杆、空心笔盖与笔筒均为独立刚体；校验盖口贴近止口、搬运中笔盖不脱落以及撤臂后笔筒稳稳托住，触觉面板跟踪笔杆。
@@ -623,6 +652,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task open_book`
 - **DTCH**：`D1-T2-C3-H2`
+- [下载本任务完整录像 · 0:22.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Take Book` → `Set Down` → `Open`
 - **任务内容**：双手从斜放 8° 的书架上抽出精装书，放到机器人面前的桌面，随后左手扶住书脊、右手从封面边缘下方勾起并将书摊平至 180°。
 - **关键说明**：三步 PhysX 接触技能，采用被动书脊铰链（暂不支持逐页翻动）；校验离架抽出与摊平后两半书体均由桌面平稳承托，触觉目标自动从书体切换至封面。
@@ -637,6 +667,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task open_fridge`
 - **DTCH**：`D2-T2-C1-H1`
+- [下载本任务完整录像 · 0:07.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Open Fridge`
 - **任务内容**：机器人正面面向落地双门冰箱，右手手指勾住竖把手后方，沿圆弧将上层冷藏门拉开约 60° 后松手，下层冷冻门保持关闭。
 - **关键说明**：带被动阻尼铰链的 PhysX 接触技能；执行期间校验多指与把手接触，撤臂后门须停稳在至少 50° 开度，点 **Reset** 恢复关门状态。
@@ -651,6 +682,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task open_stapler`
 - **DTCH**：`D1-T2-C1-H1`
+- [下载 Blender 视频 · 1.5× · 15.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/21_open_stapler__station.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Open` → `Close`
 - **任务内容**：右手捏起并掀开订书机上盖铰链，再按需将其合拢并松手。
 - **关键说明**：两步 PhysX 铰链机构接触技能，校验掀开时的稳定捏持与合盖到位。
@@ -665,6 +697,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task pen_spin`
 - **DTCH**：`D4-T3-C1-H1`
+- [下载 Blender 视频 · 1.5× · 10.00 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/06_pen_spin__classroom.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Grasp & Start`、`Forward`、`Reverse`、`Stop`
 - **任务内容**：右手抓起笔并开始连续掌中转笔，运行中可随时点击 **Forward**、**Reverse** 或 **Stop** 切换旋转方向或制动停稳。
 - **关键说明**：由内置 ONNX 强化学习策略（`policy_v40.onnx`）实时驱动，支持在右侧同步查看指尖与掌面触觉反馈。
@@ -679,6 +712,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task plug_charger`
 - **DTCH**：`D1-T2-C1-H1`
+- [下载本任务完整录像 · 0:23.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Plug In`
 - **任务内容**：左手夹起充电器插头，对准插孔平稳插入到位后松手。
 - **关键说明**：单步接触驱动的 PhysX 插装技能，校验对准精度与平稳插入。
@@ -693,6 +727,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task power_drill`
 - **DTCH**：`D2-T2-C1-H2`
+- [下载 Blender 视频 · 1.5× · 31.04 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/03_power_drill__letterpress.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Pick Up Drill` → `Align` → `Put Back`
 - **任务内容**：从桌面握起手持电钻，将钻头朝下对准目标木板上方悬停，再将电钻稳放回桌面并松手。
 - **关键说明**：三步 PhysX 工具操作技能，依次校验抓起、对准悬停与直立归位。
@@ -707,6 +742,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task precision_weighing`
 - **DTCH**：`D1-T2-C2-H2`
+- [下载本任务完整录像 · 0:15.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/precision_weighing.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Target (g)`（`1`–`100` 整数，默认 `50`）→ `Execute`
 - **任务内容**：秤自动去皮后，左手食指推动每次 8 颗金色珠（8 g）的粗加量勺，右手食指推动每次 1 颗青色珠（1 g）的微调量勺，按目标克数闭环加料至 1–100 g。
 - **关键说明**：闭环 PhysX 称重控制：每次加料后等待读数稳定再决定下一勺，界面显示滤去瞬时落珠冲击；撤臂后要求原始读数稳定 0.5 秒、平均误差 ≤ 0.25 克且盘内珠数一致，卡料、洒落或超重均报错。
@@ -1036,6 +1072,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task pull_jenga_block`
 - **DTCH**：`D1-T3-C3-H3`
+- [下载 Blender 视频 · 1.5× · 17.88 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/05_pull_jenga_block__home.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Probe` → `Extract` → `Stack`
 - **任务内容**：右手食指试探并推出积木塔中松动的一块，左手将其平稳抽出并立放到塔顶。
 - **关键说明**：三步双手协同 PhysX 精细接触技能，校验试探推出、抽出与堆叠全过程不倒塔。
@@ -1050,6 +1087,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task rotate_knob`
 - **DTCH**：`D2-T3-C1-H1`
+- [下载本任务完整录像 · 0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Turn Knob`
 - **任务内容**：夹住控制面板上的旋钮并旋转至目标角度，松手后由内部弹簧自动回位。
 - **关键说明**：带弹簧回位关节的单步 PhysX 接触技能，校验旋转到位与松手复原。
@@ -1079,6 +1117,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task solve_burr_puzzle`
 - **DTCH**：`D2-T3-C3-H3`
+- [下载本任务完整录像 · 0:51.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Brace` → `Pull Key` → `Park Key` → `Lift Post`
 - **任务内容**：从六件式鲁班锁中依次取出两根相互咬合的锁件。先将横向锁条抽出并放入托盘长槽，再将竖直锁柱提起并放入托盘方孔。
 - **关键说明**：两根锁件各自入槽即完成任务。其余四根木条保留在原位，组成的核心须全程保持稳定。
@@ -1093,6 +1132,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task sop_lab_pipetting`
 - **DTCH**：`D3-T2-C1-H2`
+- [下载本任务完整录像 · 0:31.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Pick Up` → `Press` → `Dock`
 - **任务内容**：取出移液器后，`Press` 让拇指先在试剂瓶口按压柱塞，再在样品管盖上方约 6 毫米处按压一次。`Dock` 将移液器竖直放回支架并松手。
 - **关键说明**：两处均为空载按压，须分别确认柱塞按下并回弹，全程不得碰触实验器皿。任务不模拟液体，松手后移液器须在支架中停稳。
@@ -1107,6 +1147,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task stack_blocks`
 - **DTCH**：`D1-T2-C1-H2`
+- [下载 Blender 视频 · 1.5× · 19.62 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/18_stack_blocks__coast.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Stack Cube` → `Add Cylinder`
 - **任务内容**：先夹起方块叠放到基础块上，再将圆柱平稳叠放到方块顶部。
 - **关键说明**：两步 PhysX 接触堆叠技能，按步解锁并在方块与圆柱间自动切换触觉目标。
@@ -1121,6 +1162,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task swap_dslr_lens`
 - **DTCH**：`D2-T3-C3-H3`
+- [下载本任务完整录像 · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`Remove 50mm` → `Mount 85mm`
 - **任务内容**：左手扶稳单反机身，右手旋下 50 mm 镜头放回托座，再拿起 85 mm 镜头对准卡口装入并旋紧。
 - **关键说明**：两步双手协同 PhysX 卡口换装技能，左右手分别跟踪机身与当前操作镜头（`Camera + 50mm` → `Camera + 85mm`）。
@@ -1135,6 +1177,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task type_text`
 - **DTCH**：`D1-T2-C2-H2`
+- [下载本任务完整录像 · 0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4) · [27 项查看器任务](TASK_VIDEOS.md#viewer-skills)
 - **Skills**：`文本框` → `Type`
 - **任务内容**：在输入框中输入任意文本并点击 **Type**，机器人双手按压桌面实体键盘，每次按键实时显示在场景显示器上。
 - **关键说明**：带自由文本输入的 PhysX 按键技能，逐键物理按压触发并在仿真屏幕同步输出。
@@ -1149,6 +1192,7 @@ RevoBench 当前共内置 **74 个 Isaac Sim 交互式场景**，每个场景均
 
 - **启动命令**：`revobench visualize --task wooden_labyrinth`
 - **DTCH**：`D2-T3-C4-H2`
+- [下载 Blender 视频 · 1.5× · 23.29 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/04_wooden_labyrinth__fossil_hall.mp4) · [24 条 Blender 视频](TASK_VIDEOS.md#blender-25)
 - **Skills**：`Lift Board` → `Guide Marble` → `Set Down`
 - **任务内容**：双手托起木制迷宫板，连续调整倾斜角度引导钢珠沿迷宫滚到终点，再将迷宫平稳放回桌面。
 - **关键说明**：三步双手协同 PhysX 连续平衡技能，依靠真实钢珠与迷宫槽壁的碰撞滚动完成引导。

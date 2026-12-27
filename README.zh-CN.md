@@ -7,7 +7,10 @@
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[任务与技能总览（74 个场景）](docs/TASKS.zh-CN.md) · [任务能力分类与 DTCH 评分规范](docs/TASK_TAXONOMY.md) · [贡献指南](CONTRIBUTING.md) · [25 项桌面操作完整录像](docs/TASK_VIDEOS.md#tabletop-skills) · [五项桌面收纳完整录像](docs/TASK_VIDEOS.md#desk-skills) · [24 条 Blender 视频（1.5 倍速）](docs/TASK_VIDEOS.md#blender-25) · [RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
+[**74 个内置场景 · 视频覆盖率 100%**](docs/TASK_VIDEOS.md)<br>
+[27 项查看器录像](docs/TASK_VIDEOS.md#viewer-skills) · [25 项桌面操作完整录像](docs/TASK_VIDEOS.md#tabletop-skills) · [五项桌面收纳完整录像](docs/TASK_VIDEOS.md#desk-skills) · [24 条 Blender 视频（1.5 倍速）](docs/TASK_VIDEOS.md#blender-25)
+
+[任务与技能总览](docs/TASKS.zh-CN.md) · [任务能力分类与 DTCH 评分规范](docs/TASK_TAXONOMY.md) · [贡献指南](CONTRIBUTING.md) · [RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
 
 **RevoBench 是面向具身智能体的双手灵巧操作与触觉评测基准。** 在精细操作中，手指常常会挡住相机视野，让接触细节难以看清。我们希望通过 RevoBench 研究机器人如何结合视觉和触觉，协调双手，及时调整抓握姿态。
 
