@@ -61,6 +61,19 @@ The viewer checks the robot’s link meshes along the drag path. If a motion wou
 
 Scene objects stay fixed during manual control and do not block hand motion. Use **Skills** to grasp and move objects. **Reset** stops the active skill and restores the initial pose. Switching scenes also clears manual adjustments.
 
+## Task taxonomy (DTCH)
+
+Every bundled scene is annotated with a four-axis **DTCH** capability profile (`1`–`4` per axis) rating what robust execution requires—not empirical model pass rates, and **never summed into a single difficulty score**. Multi-stage tasks also record per-stage milestones (`Peak + Stage Profile`). All `T` levels are currently marked `estimated` pending comparable tactile vs. non-tactile ablations.
+
+| Axis | Capability rated (`1` → `4`) | L1 | L2 | L3 | L4 | Total |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **D · Dexterity** | Fixed grip / push → multi-finger stability → distinct finger roles → active in-hand motion | 28 | 35 | 7 | 4 | 74 |
+| **T · Tactile demand** | Visual geometry suffices → discrete contact/stop → continuous load/slip control → hidden-property probing | 5 | 41 | 28 | 0 | 74 |
+| **C · Coordination** | Single-hand → independent dual-hand → bracing / shared carry / handover → real-time bidirectional coupling | 27 | 15 | 26 | 6 | 74 |
+| **H · Horizon & state** | Single goal → short linked sequence → ≥3 stages with preserved state/buffer → constrained planning/recovery | 22 | 44 | 7 | 1 | 74 |
+
+See the [**Task Taxonomy & DTCH Rubric**](docs/TASK_TAXONOMY.md) for level definitions, calibration veto rules, and public anchors; [**configs/tasks/dtch_scores.json**](configs/tasks/dtch_scores.json) for machine-readable scores, stages, and rationales; and [**docs/TASKS.md**](docs/TASKS.md) to browse every task with its DTCH code.
+
 ## Skills
 
 [![Browse all 74 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2074%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
