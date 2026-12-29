@@ -16,6 +16,7 @@ from unittest.mock import MagicMock, patch
 
 from PIL import Image
 
+from tools import record_tabletop_viewer
 from tools import record_viewer as recorder
 
 try:
@@ -31,13 +32,11 @@ SCENES = [
     "solve_burr_puzzle",
     "cube_reorient",
     "double_dice_reorient",
-    "precision_weighing",
     "bun_weighing",
     "desk_organization",
     "make_burger",
     "fruit_basket",
     "lift_bucket",
-    "marker_capping",
     "open_fridge",
     "plug_charger",
     "rotate_knob",
@@ -75,6 +74,23 @@ def controller_module(path):
     return module
 
 
+def tabletop_tasks():
+    """Read TASKS and the actual button titles without loading the Kit extensions."""
+    classes = {}
+    package = SRC / "tabletop"
+    for node in ast.parse((package / "__init__.py").read_text(encoding="utf8")).body:
+        if isinstance(node, ast.ImportFrom) and node.level:
+            module = controller_module(package / f"{node.module}.py")
+            for name in node.names:
+                classes[name.name] = getattr(module, name.name)
+        if isinstance(node, ast.Assign) and node.targets[0].id == "TASKS":
+            return {
+                key.value: classes[value.id]
+                for key, value in zip(node.value.keys, node.value.values, strict=True)
+            }
+    raise AssertionError("No tabletop registrations")
+
+
 @contextmanager
 def mock_panel():
     path = SRC / "skills.py"
@@ -82,7 +98,8 @@ def mock_panel():
     for node in ast.parse(path.read_text(encoding="utf8")).body:
         if isinstance(node, ast.ImportFrom) and node.level and node.module != "tabletop":
             modules["revobench." + node.module] = controller_module(SRC / f"{node.module}.py")
-    modules["revobench.tabletop"] = SimpleNamespace(TASKS={})
+    modules["revobench.appliances"].Kettle = controller_module(SRC / "kettle_lid.py").Kettle
+    modules["revobench.tabletop"] = SimpleNamespace(TASKS=tabletop_tasks())
     modules["revobench.beanbag"] = MagicMock()
     modules["revobench.coin_roll"] = MagicMock()
     ui = MagicMock()
@@ -108,10 +125,9 @@ def mock_panel():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         module.checkpoint = lambda: path  # Simulate an installed teacher.
-        for controller in module.WEIGHING:
-            controller.hint = "Target"
-            controller.grams = 0
-            controller.parse_grams = int
+        module.BunWeighing.hint = "Target"
+        module.BunWeighing.grams = 0
+        module.BunWeighing.parse_grams = int
         module.BunWeighing.capacity = 4
         yield module
 
@@ -130,7 +146,7 @@ def select(panel, name):
             field.model.get_item_value_model().as_int = 0 if name == "coin_roll" else 2
         else:
             field.model.set_value("")
-    recorder.configure(skills, recorder.RECIPES[name])
+    recorder.configure(skills, recorder.ALL_RECIPES[name])
     return skills
 
 
@@ -169,10 +185,11 @@ def simulate(skills):
             if index:
                 task.grams = 50 if index == 1 else 36
             task.result = task.grams
-        elif skills.scene == "precision_weighing":
-            task.result = task.grams
         elif skills.scene == "desk_organization":
             task.off = index == 4
+        elif skills.scene in recorder.TABLETOP or skills.scene == "coffee_handle_turn":
+            task.frames = ["Running"] * 6
+            task.result = {"verified": True}
 
     task.run = run
     return session, indices
@@ -214,7 +231,7 @@ def make_clip(path, bad_frame=None):
 
 class RecorderTests(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(recorder.RECIPES), 27)
+        self.assertEqual(len(recorder.RECIPES), 25)
         self.assertEqual(set(recorder.RECIPES), set(SCENES))
         for scene in SCENES:
             self.assertTrue((SRC / "scenes" / f"{scene}.usda").is_file())
@@ -295,9 +312,6 @@ class RecorderTests(unittest.TestCase):
     test_session_view_lift_bucket = partialmethod(check_session_view, "lift_bucket", None)
     test_session_view_fridge_drinks = partialmethod(check_session_view, "fridge_drinks", 18)
     test_session_view_folder_store_pen = partialmethod(check_session_view, "folder_store_pen", 12)
-    test_session_view_precision_weighing = partialmethod(
-        check_session_view, "precision_weighing", 12
-    )
     test_session_view_bun_weighing = partialmethod(check_session_view, "bun_weighing", 15)
     test_session_view_cube_reorient = partialmethod(check_session_view, "cube_reorient", 17)
     test_session_view_double_dice_reorient = partialmethod(
@@ -313,6 +327,60 @@ class RecorderTests(unittest.TestCase):
         for invalid in (["unknown"], ["--gpu", "-1"], ["coin_roll"] * 2):
             with self.assertRaises(SystemExit):
                 recorder.parse_args(invalid)
+
+    def test_all_scenes_is_explicit(self):
+        args = recorder.parse_args(["--all"])
+        self.assertEqual(args.scenes, list(recorder.ALL_RECIPES))
+        self.assertEqual(args.pip, "adaptive")
+        self.assertEqual(args.output, Path("build/viewer"))
+        with self.assertRaises(SystemExit):
+            recorder.parse_args(["--all", "lift_carton"])
+
+    def test_tabletop_entry_point(self):
+        kit = MagicMock()
+        app = kit.SimulationApp.return_value
+        with patch.dict(sys.modules, {"isaacsim": kit}), patch.object(recorder, "record") as run:
+            record_tabletop_viewer.main([])
+            self.assertEqual(run.call_args.args[0], app)
+            args = run.call_args.args[1]
+            self.assertEqual(args.scenes, list(tabletop_tasks()))
+            self.assertEqual(args.output, Path("build/tabletop/viewer"))
+            self.assertEqual(args.pip, "adaptive")
+            self.assertEqual(recorder.FPS, 30)
+            app.close.assert_called_once()
+
+            scenes = ["proposal_27_reindex_tubes", "slide_utility_knife"]
+            record_tabletop_viewer.main(
+                [*scenes, "--output", "videos", "--gpu", "3", "--pip", "always"]
+            )
+            args = run.call_args.args[1]
+            self.assertEqual(args.scenes, scenes)
+            self.assertEqual(args.output, Path("videos"))
+            self.assertEqual(kit.SimulationApp.call_args.args[0]["active_gpu"], 3)
+            self.assertEqual(args.pip, "always")
+
+    def test_tabletop_rejects_invalid_selection_before_kit(self):
+        for invalid in (["lift_carton"], ["slide_utility_knife"] * 2, ["--gpu", "-1"]):
+            with self.subTest(argv=invalid), self.assertRaises(SystemExit):
+                record_tabletop_viewer.main(invalid)
+
+    def test_tabletop_keeps_global_camera_even_with_inset_off(self):
+        viewer = MagicMock()
+        package = SimpleNamespace(
+            __file__=str(SRC / "__init__.py"), skills=MagicMock(), viewer=viewer
+        )
+        modules = {"isaacsim": MagicMock(), "revobench": package}
+        folder = self.enterContext(TemporaryDirectory())
+        with patch.dict(sys.modules, modules), patch.object(recorder, "Capture") as capture:
+            capture.return_value.name = None
+            record_tabletop_viewer.main(
+                ["--pip", "off", "--output", folder, "slide_utility_knife"]
+            )
+        viewer.PipController.assert_called_once_with("off")
+        # A missing controller would select the legacy Detail camera in Capture.
+        pip = viewer.PipController.return_value
+        for factory in (capture, viewer.run):
+            self.assertIs(factory.call_args.kwargs["pip_controller"], pip)
 
     def test_viewport_wait_skips_initial_callback(self):
         capture = recorder.Capture.__new__(recorder.Capture)
@@ -362,8 +430,6 @@ class SkillsTests(unittest.TestCase):
             self.assertEqual(metrics["text"], "RevoBench")
         elif scene == "bun_weighing":
             self.assertEqual(metrics["grams"], [36, 50, 36])
-        elif scene == "precision_weighing":
-            self.assertEqual(metrics["grams"], [50])
         elif scene == "assembly_bench":
             self.assertEqual(list(metrics["panel_contact_frames"]), ["nut", "gear40", "plug"])
         elif scene in ("desk_organization", "make_burger"):

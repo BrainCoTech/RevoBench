@@ -1,16 +1,27 @@
 """Native Kit panel for browsing the bundled USD scenes."""
 
+from dataclasses import replace
 from functools import partial
 from time import monotonic, sleep
 
+import numpy as np
 import omni.replicator.core as rep
 import omni.usd
 from isaacsim.core.utils.viewports import set_camera_view
 from omni import ui
-from omni.kit.viewport.utility import get_active_viewport
-from pxr import Sdf, UsdGeom
+from omni.kit.viewport.utility import get_active_viewport, get_active_viewport_window
+from PIL import Image
+from pxr import Sdf, Usd, UsdGeom
 
 from .motion import AXES, FLEX, begin_drag
+from .pip import (
+    author_camera,
+    get_pip_spec,
+    has_camera,
+    perspective_view,
+    pip_view,
+    should_show_pip,
+)
 from .skills import Skills, has_skills
 from .tactile import FIT, Touch, publish
 
@@ -170,24 +181,194 @@ def scene_name(task):
     return " ".join(spellings.get(word, word.title()) for word in task.split("_"))
 
 
-def run(app, scenes, index, *, on_frame=None):
+def _create_pip_product(stage, camera):
+    # Skills write poses at default USD time. Use spatial AA and extra samples
+    # instead of reconstructing fine finger detail from previous poses.
+    product = rep.create.render_product(camera, (768, 480), render_vars=["LdrColor"])
+    settings = {
+        "post:aa:op": "fxaa",
+        "newDenoiser:enabled": False,
+        "post:motionblur:enabled": False,
+        "directLighting:sampledLighting:denoisingTechnique": "None",
+        "directLighting:domeLight:denoisingTechnique": "None",
+        "rt:directLighting:samples": 8,
+        "rt:indirectdiffuse:enabled": False,
+        "rt:reflections:enabled": False,
+        # An off-camera arm can still cast a broad penumbra across the inset.
+        "shadows:enabled": False,
+    }
+    # Replicator owns this prim in the session layer. Keep the main viewport
+    # and the three camera previews on their original RTX settings.
+    prim = stage.GetPrimAtPath(product.path)
+    with Usd.EditContext(stage, stage.GetSessionLayer()):
+        for name, value in settings.items():
+            attr = prim.GetAttribute("omni:rtx:" + name)
+            if not attr or not attr.Set(value):
+                product.destroy()
+                raise RuntimeError(f"Could not set PiP render option {name}")
+    return product
+
+
+class PipController:
+    """A second RTX feed in the active viewport. Never advance the timeline here."""
+
+    def __init__(self, mode="manual"):
+        self.mode = mode
+        self.enabled = mode not in ("manual", "off")
+        self.active = False
+        self.view_changed = False
+        self.button = self.frame = self.product = None
+
+    def select(self, stage, layer, scene):
+        self.stage, self.layer = stage, layer
+        self.spec = get_pip_spec(scene)
+        self.available = self.mode != "off" and has_camera(stage, self.spec)
+        if self.button is not None:
+            self.button.enabled = self.available
+
+    def toggle(self):
+        self.enabled = not self.enabled
+        if not self.enabled:
+            self.hide()
+
+    def create(self):
+        self.view = self.spec.view
+        camera = author_camera(self.stage, self.layer, self.spec)
+        self.product = _create_pip_product(self.stage, camera)
+        self.rgb = rep.AnnotatorRegistry.get_annotator("rgb")
+        self.rgb.attach(self.product.path)
+        self.image = ui.ByteImageProvider()
+        self.frame = get_active_viewport_window().get_frame("revobench.pip")
+        self.frame.visible = False
+        with self.frame, ui.VStack():
+            ui.Spacer(height=42)  # Native viewport toolbar, then 12 px.
+            with ui.HStack(height=0):
+                ui.Spacer()
+                with ui.ZStack(width=294, height=205, visible=False) as self.inset:
+                    ui.Rectangle(style={"background_color": 0xEE1A1E24})
+                    with ui.VStack():
+                        ui.Label(
+                            "  PiP  ·  " + self.spec.label,
+                            height=21,
+                            style={"font_size": 14, "color": 0xFFCCDEFF},
+                        )
+                        ui.ImageWithProvider(self.image, fill_policy=FIT)
+                    ui.Rectangle(
+                        style={
+                            "background_color": 0x00000000,
+                            "border_width": 1,
+                            "border_color": 0xFF73B5ED,
+                        }
+                    )
+                ui.Spacer(width=12)
+            ui.Spacer()
+
+    def hide(self, *, stop_feed=None):
+        if self.active:
+            self.frame.visible = False
+            self.inset.visible = False
+            if stop_feed is None:
+                stop_feed = self.mode == "manual"
+            if stop_feed:
+                self.product.hydra_texture.set_updates_enabled(False)
+            self.active = False
+            self.button.checked = False
+
+    def update(self, skills):
+        if not self.enabled or self.product is None:
+            self.hide()
+            return
+        status = skills.status.text if skills.running else ""
+        if not should_show_pip(
+            self.spec,
+            enabled=self.enabled,
+            running=skills.running,
+            status_text=status,
+            mode=self.mode,
+        ):
+            self.hide()
+            return
+        view = pip_view(self.spec, status)
+        self.view_changed = view != self.view
+        if self.view_changed:
+            # Keep the existing product and annotator bound to the same prim.
+            author_camera(self.stage, self.layer, replace(self.spec, view=view))
+            self.view = view
+        if not self.active:
+            if self.mode == "manual":
+                self.product.hydra_texture.set_updates_enabled(True)
+            # Let Kit lay out the empty viewport frame while RTX prepares the
+            # first image. Keep the inset itself hidden until it has real pixels.
+            self.frame.visible = True
+            self.active = self.button.checked = True
+        if self.mode in ("manual", "on"):
+            self.publish()
+
+    def publish(self):
+        """Read only a rendered frame. Recordings call this after RTX catches up."""
+        if not self.active:
+            return False
+        pixels = self.rgb.get_data()
+        if pixels is None or not pixels.size:
+            return False
+        # Resolve this pose's 2x2 samples and keep the upload alive through
+        # presentation. The viewport can otherwise reuse a cached UI raster.
+        self.rgba = np.asarray(Image.fromarray(pixels).reduce(2))
+        publish(self.image, self.rgba)
+        self.frame.invalidate_raster()
+        width, height = self.frame.computed_width, self.frame.computed_height
+        if width and height:
+            size = min(round(width * 0.28), 384, int((height - 75) * 1.6))
+            if size < 120:
+                self.inset.visible = False
+                return False
+            if size != self.inset.computed_width:
+                self.inset.width = ui.Pixel(size)
+                self.inset.height = ui.Pixel(21 + round(size * 5 / 8))
+        self.inset.visible = True
+        return True
+
+    def close(self):
+        self.hide(stop_feed=True)
+        if self.frame is not None:
+            self.frame.clear()
+            self.frame = self.inset = None
+        if self.product is not None:
+            self.rgb.detach()
+            self.product.destroy()
+            self.product = self.rgb = self.image = self.rgba = None
+
+
+def run(app, scenes, index, *, on_frame=None, pip_controller=None):
     initial = scenes[index]
     scenes = sorted(scenes, key=lambda p: (not has_skills(p.stem), scene_name(p.stem).lower()))
     index = scenes.index(initial)
     stage = omni.usd.get_context().get_stage()
     viewport = get_active_viewport()
     edits = Sdf.Layer.CreateAnonymous("motion")
+    pip = pip_controller if pip_controller is not None else PipController()
 
     def load():
         # All scenes share the robot and the three calibrated cameras.
         layer = Sdf.Layer.FindOrOpen(str(scenes[index]))
         if not layer:
             raise SystemExit(f"Could not open {scenes[index].name}")
+        pip.close()
         edits.Clear()
-        stage.GetSessionLayer().subLayerPaths = [edits.identifier, layer.identifier]
-        view = layer.customLayerData["cameraSettings"]["Perspective"]
+        lens = Sdf.Layer.CreateAnonymous("viewer_cameras")
+        stage.GetSessionLayer().subLayerPaths = [
+            lens.identifier,
+            edits.identifier,
+            layer.identifier,
+        ]
+        pip.select(stage, lens, scenes[index].stem)
+        view = perspective_view(pip.spec, layer.customLayerData["cameraSettings"]["Perspective"])
         viewport.camera_path = "/OmniverseKit_Persp"
-        set_camera_view(view["position"], view["target"], viewport_api=viewport)
+        set_camera_view(view.eye, view.target, viewport_api=viewport)
+        if pip.mode != "manual" and (
+            pip.spec.main_view is not None or pip.spec.main_focal_length is not None
+        ):
+            viewport.camera_path = author_camera(stage, lens, pip.spec, main=True)
 
     load()
     app.update()
@@ -216,6 +397,16 @@ def run(app, scenes, index, *, on_frame=None):
             panel.visible = tabs[name].checked = name == page
         refresh_previews()
 
+    def bind_cameras():
+        # Kit needs one zero-time frame to bind new RGB outputs. Do it during
+        # scene setup, before Skills can attach its private PhysX stage.
+        if pip.available:
+            pip.create()
+        if preview_frames or pip.available:
+            rep.orchestrator.step(rt_subframes=1, delta_time=0.0)
+        if pip.available and pip.mode == "manual":
+            pip.product.hydra_texture.set_updates_enabled(False)
+
     window = ui.Window("RevoBench", width=410, height=740)
     style = {
         "Button": {"background_color": 0xFF4E443C, "border_radius": 4, "font_size": 15},
@@ -235,6 +426,16 @@ def run(app, scenes, index, *, on_frame=None):
                 name: ui.Button(name, identifier="tab_" + name, clicked_fn=partial(switch, name))
                 for name in ("Cameras", "Tactile")
             }
+            pip.button = ui.Button(
+                "PiP",
+                width=62,
+                identifier="pip",
+                enabled=pip.available,
+                tooltip="Toggle the viewport close-up",
+                clicked_fn=pip.toggle,
+            )
+            # Kit can cache the old checked color without a pointer event.
+            pip.button.set_checked_changed_fn(lambda _: window.frame.invalidate_raster())
         panels = {}
         with ui.ZStack():
             with ui.VStack(spacing=5) as panels["Cameras"]:
@@ -287,18 +488,17 @@ def run(app, scenes, index, *, on_frame=None):
                 skills.select(scenes[index].stem)
                 load()
                 touch.reset()
-                new_scene = True
                 refresh_previews()
+                new_scene = True
+            if new_scene and skills.session is None:
+                bind_cameras()
+                new_scene = False
             try:
                 if skills.update() and preview_frames < 3 and tabs["Cameras"].checked:
                     refresh_previews()
             except (RuntimeError, ValueError) as exc:
                 skills.error(exc)
             if preview_frames:
-                if new_scene:
-                    # Rebind RGB outputs after a layer swap, only with the cameras enabled.
-                    rep.orchestrator.step(rt_subframes=1, delta_time=0.0)
-                    new_scene = False
                 preview_frames -= 1
                 for product, rgb, image in feeds:
                     frame = rgb.get_data()
@@ -308,6 +508,7 @@ def run(app, scenes, index, *, on_frame=None):
                         product.hydra_texture.set_updates_enabled(False)
             if panels["Tactile"].visible:
                 touch.update()
+            pip.update(skills)
             if on_frame is not None and not on_frame(skills, switch, selection, scenes):
                 break
             # Kit's limiter only times app.update(). Include physics and sensors
@@ -316,6 +517,7 @@ def run(app, scenes, index, *, on_frame=None):
             if remaining > 0:
                 sleep(remaining)
     finally:
+        pip.close()
         skills.close()
         bar.destroy()
         for _, rgb, _ in feeds:

@@ -1,7 +1,7 @@
-"""Record verified Public Viewer skills with their native Tactile and Skills UI.
+"""Record the native Viewer at 30 fps with a fixed global view and adaptive PiP.
 
 Run in the Isaac Sim Python environment with imageio-ffmpeg installed, e.g.
-    python tools/record_viewer.py make_burger assembly_bench coin_roll --gpu 6
+    python tools/record_viewer.py --pip adaptive coffee_handle_turn lift_carton
 """
 
 import argparse
@@ -22,6 +22,7 @@ WINDOW = (1680, 1050)
 DETAIL = "/World/Detail"
 CUBE_EXAMPLE = (2, 2)
 PERCENTAGES = (5, 35, 70, 95)
+SPIN_TICKS = 6 * 60
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,6 @@ RECIPES = {
     "solve_burr_puzzle": Recipe(("Brace", "Pull Key", "Park Key", "Lift Post")),
     "cube_reorient": Recipe(("Scramble", "Solve"), (0,), detail_focal_length=17),
     "double_dice_reorient": Recipe(("Turn",), (1, 4), detail=False),
-    "precision_weighing": Recipe(("Execute",), ("50",), detail_focal_length=12),
     # At peak lift the thumb rises above the tong plunger.
     "bun_weighing": Recipe(("Execute", "Add One", "Remove One"), ("36",), detail_focal_length=15),
     "desk_organization": Recipe(("Run All",)),
@@ -54,7 +54,6 @@ RECIPES = {
     "fruit_basket": Recipe(("Fill Basket",)),
     # The lifting hand rises above even a wide Detail view during the carry.
     "lift_bucket": Recipe(("Carry Bucket",), detail=False),
-    "marker_capping": Recipe(("Cap & Store",)),
     "open_fridge": Recipe(("Open Fridge",)),
     "plug_charger": Recipe(("Plug In",)),
     "rotate_knob": Recipe(("Turn Knob",)),
@@ -66,7 +65,7 @@ RECIPES = {
         detail_focal_length=18,
         detail_view=((-0.27, -0.25, 2.25), (-0.03, 0.42, 1.04)),
     ),
-    "kitchen": Recipe(("Move Potato", "Move Meat 1", "Move Meat 2")),
+    "kitchen": Recipe(("Serve from Wok",)),
     "lift_pot_lid": Recipe(("Lift Lid", "Lower Lid")),
     "open_book": Recipe(("Take Book", "Set Down", "Open"), detail_focal_length=21),
     "sop_lab_pipetting": Recipe(("Pick Up", "Press", "Dock")),
@@ -76,15 +75,90 @@ RECIPES = {
     "type_text": Recipe(("Type",), ("RevoBench",)),
 }
 
+# Keep the CLI importable before SimulationApp starts. Importing the tabletop
+# controllers here would import USD before Kit has installed its bindings.
+TABLETOP = {
+    "slide_utility_knife": "Extend and Retract",
+    "daily_tabletop_scrub_cup_interior": "Scrub cup interior",
+    "daily_tabletop_sweep_waste_into_dustpan": "Sweep into Pan",
+    "daily_tabletop_unscrew_bottle_cap": "Unscrew bottle cap",
+    "proposal_05_erase_board": "Erase board",
+    "proposal_07_turn_bread": "Turn bread",
+    "proposal_16_extract_brushpen": "Extract brushpen",
+    "proposal_24_pack_tetris": "Pack pieces",
+    "proposal_27_reindex_tubes": "Swap tubes",
+    "proposal_28_extract_l_piece": "Turn through gap",
+    "proposal_31_bottom_book": "Unload and pull",
+    "proposal_38_two_bottles_one_grasp": "Move both bottles",
+    "proposal_40_hat_brim": "Regrip and turn",
+    "proposal_43_roll_and_catch": "Roll and catch",
+    "proposal_50_stamp_notebook": "Stamp notebook",
+    "proposal_52_two_tools_apple": "Transfer apple",
+    "proposal_55_roller_sponge": "Roll over sponge",
+    "proposal_58_wipe_plate_faces": "Wipe both faces",
+    "proposal_63_ball_plate_level": "Carry the plate",
+    "proposal_65_book_ramp_ball": "Build ramp and roll",
+    "proposal_71_meter_dice_cup": "Pour one at a time",
+    "proposal_72_cup_to_cup_ball": "Pour golf ball",
+    "proposal_75_can_pyramid": "Stack cans",
+    "proposal_76_utensil_safe_handover": "Hand over knife safely",
+    "proposal_91_loaded_skillet_support": "Move loaded skillet",
+}
 
-def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scenes", nargs="*", help="Scene names in recording order (default: all)")
-    parser.add_argument("--output", type=Path, default=Path("build/viewer"))
+ALL_RECIPES = {
+    **RECIPES,
+    **{scene: Recipe((title,)) for scene, title in TABLETOP.items()},
+    **{
+        f"desk_{desk}": Recipe(("Run All",))
+        for desk in ("books", "cup", "drawer", "glasses", "pens")
+    },
+    "carry_dutch_oven": Recipe(("Carry Pot",)),
+    "coffee_handle_turn": Recipe(("Unlock & Relock",)),
+    "dj_turntable": Recipe(("DJ Set",)),
+    "fasten_screw": Recipe(("Pick Up", "Fasten", "Dock")),
+    "hammer": Recipe(("Pick Up Hammer", "Drive Nail")),
+    "insert_peg": Recipe(("Insert Peg",)),
+    "insert_pen": Recipe(("Insert Pen",)),
+    "lift_carton": Recipe(("Move Carton",)),
+    "lift_kettle_lid": Recipe(("Lift Lid", "Lower Lid")),
+    "open_stapler": Recipe(("Open", "Load Strip", "Close")),
+    "pen_spin": Recipe(("Grasp & Start", "Stop")),
+    "power_drill": Recipe(("Pick Up Drill", "Align", "Put Back")),
+    "pull_jenga_block": Recipe(("Probe", "Extract", "Stack")),
+    "stack_blocks": Recipe(("Stack Cylinder", "Stack Cube")),
+    "wooden_labyrinth": Recipe(("Lift Board", "Guide Marble", "Set Down")),
+}
+
+
+def parse_args(argv=None, *, tabletop=False):
+    available = TABLETOP if tabletop else ALL_RECIPES
+    defaults = TABLETOP if tabletop else RECIPES
+    output = Path("build/tabletop/viewer" if tabletop else "build/viewer")
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog=f"Without scene names, record these {len(defaults)} scenes: {', '.join(defaults)}.",
+    )
+    parser.add_argument("scenes", nargs="*", help="Scene names in recording order")
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help=f"Record all {len(available)} {'tabletop ' if tabletop else ''}scenes",
+    )
+    parser.add_argument(
+        "--pip",
+        choices=("off", "adaptive", "always"),
+        default="adaptive",
+        help="Show the viewport inset during active stages (default), always, or never",
+    )
+    parser.add_argument(
+        "--output", type=Path, default=output, help="Output folder (default: %(default)s)"
+    )
     parser.add_argument("--gpu", type=int, default=0, help="Kit/Vulkan physical GPU index")
     args = parser.parse_args(argv)
-    args.scenes = args.scenes or list(RECIPES)
-    unknown = set(args.scenes) - RECIPES.keys()
+    if args.all and args.scenes:
+        parser.error("Use either --all or explicit scene names")
+    args.scenes = args.scenes or list(available if args.all else defaults)
+    unknown = set(args.scenes) - available.keys()
     if unknown:
         parser.error(f"Unknown scene(s): {', '.join(sorted(unknown))}")
     if len(set(args.scenes)) != len(args.scenes) or args.gpu < 0:
@@ -99,7 +173,9 @@ def choose_camera(stage, viewport, recipe):
     # in World0.usd. A real Detail camera also has a calibrated transform.
     if camera.IsValid() and recipe.detail and camera.GetAttribute("xformOpOrder").Get():
         if recipe.detail_focal_length is not None or recipe.detail_view is not None:
-            from pxr import Gf, Sdf, Usd
+            from pxr import Sdf, Usd
+
+            from revobench.pip import CameraView, camera_transform
 
             # Viewer.load replaces the sublayers on scene changes. Keep the
             # camera overrides separate from the motion layer that Skills clears.
@@ -110,14 +186,23 @@ def choose_camera(stage, viewport, recipe):
                 if focal is not None and not camera.GetAttribute("focalLength").Set(focal):
                     raise RuntimeError("Could not set Detail focal length")
                 if recipe.detail_view is not None:
-                    eye, target = recipe.detail_view
-                    view = Gf.Matrix4d().SetLookAt(
-                        Gf.Vec3d(*eye), Gf.Vec3d(*target), Gf.Vec3d.ZAxis()
-                    )
-                    if not camera.GetAttribute("xformOp:transform").Set(view.GetInverse()):
+                    pose = camera_transform(CameraView(*recipe.detail_view))
+                    if not camera.GetAttribute("xformOp:transform").Set(pose):
                         raise RuntimeError("Could not set Detail transform")
         viewport.camera_path = DETAIL
     return str(viewport.camera_path)
+
+
+def camera_state(stage, path):
+    """Guard against moving a camera in place as well as switching camera paths."""
+    from pxr import Usd, UsdGeom
+
+    camera = UsdGeom.Camera.Get(stage, path)
+    pose = camera.ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+    return {
+        "camera_to_world": [list(row) for row in pose],
+        "focal_length": camera.GetFocalLengthAttr().Get(),
+    }
 
 
 def configure(skills, recipe):
@@ -139,7 +224,7 @@ def check_status(skills):
 
 
 def start_step(skills, index, title):
-    if skills.running:
+    if skills.running and not (skills.scene == "pen_spin" and title == "Stop"):
         raise RuntimeError(f"{skills.scene}: still running before {title}")
     if title == "Run All":
         if skills.run_all is None or not skills.run_all.enabled or skills.index != 0:
@@ -151,6 +236,11 @@ def start_step(skills, index, title):
             key = ("pickup_right", "continuous")[index]
         elif skills.scene == "coin_roll":
             key = ("right", "toss_right_to_left", "toss_left_to_right")[index]
+        elif skills.scene == "pen_spin":
+            key = ("start", "stop")[index]
+        elif skills.scene == "lift_carton":
+            # Button 0 only randomizes the goal. Use the authored placement.
+            key = 1
         button = skills.buttons.get(key)
         if button is None or not button.enabled or button.text != title:
             raise RuntimeError(f"{skills.scene}: {title} unavailable at {key}")
@@ -161,8 +251,10 @@ def start_step(skills, index, title):
                 skills.roll(key)
             else:
                 skills.toss(key, "right" if index == 1 else "left")
+        elif skills.scene == "pen_spin":
+            skills.spin(key)
         else:
-            skills.start(index)
+            skills.start(key)
     check_status(skills)
     session = skills.session
     if not skills.running or session is None:
@@ -185,6 +277,16 @@ def verify_step(skills, session, index, title, metrics):
         if not ok:
             raise RuntimeError(f"{scene}: unverified {title} ({status})")
 
+    if scene == "pen_spin":
+        require(skills.session is session and skills.sequence is None)
+        if index == 0:
+            require(skills.running and session.tick >= SPIN_TICKS and session.last_motion_tick > 0)
+            metrics["spin_ticks"] = session.tick
+        else:
+            require(not skills.running and not skills.drive and status.endswith("Stopped"))
+            require(session.tick >= skills.brake_until)
+            metrics["physics_steps"] = session.tick * 8
+        return
     require(not skills.running and skills.sequence is None)
     if scene == "beanbag_toss":
         require(session.complete and session.side == "right")
@@ -218,13 +320,15 @@ def verify_step(skills, session, index, title, metrics):
         require(metrics.get("panel_contact_frames", {}).get(target, 0) > 0)
         require(status.startswith("Assembly complete" if index == 2 else title + " complete"))
         metrics["stations"] = task.results
-    elif scene in ("bun_weighing", "precision_weighing"):
-        expected = (36, 50, 36)[index] if scene == "bun_weighing" else 50
+    elif scene == "lift_carton":
+        require(skills.index == 0 and status.startswith("Carton placed"))
+        require(skills.buttons[0].enabled)
+    elif scene == "bun_weighing":
+        expected = (36, 50, 36)[index]
         require(
             "Stable" in status and task.grams == expected and abs(task.result - expected) <= 0.25
         )
-        if scene == "bun_weighing":
-            require(task.count == (3, 4, 3)[index])
+        require(task.count == (3, 4, 3)[index])
         metrics.setdefault("grams", []).append(float(task.result))
     elif scene == "double_dice_reorient":
         faces = task.up()
@@ -249,6 +353,12 @@ def verify_step(skills, session, index, title, metrics):
             require(not skills.chaining and metrics.get("actions") == list(task.actions))
         if scene == "desk_organization":
             require(task.off)
+        if scene in TABLETOP or scene == "coffee_handle_turn":
+            require(bool(task.result))
+            metrics["result"] = task.result
+            if scene in TABLETOP:
+                require(len(task.frames) > 0)
+                metrics["skill_ticks"] = len(task.frames)
     metrics["physics_steps"] = session.clock
 
 
@@ -267,6 +377,8 @@ def play(skills, recipe, metrics, steps):
                 break
             if skills.session is not session:
                 raise RuntimeError(f"{skills.scene}: session changed during {title}")
+            if skills.scene == "pen_spin" and index == 0 and session.tick >= SPIN_TICKS:
+                break
             if title == "Run All":
                 actions = metrics.setdefault("actions", [])
                 if skills.index == len(actions):
@@ -288,6 +400,9 @@ def play(skills, recipe, metrics, steps):
         verify_step(skills, session, index, title, metrics)
         steps.append(title)
         print("PASS", skills.scene, title, skills.status.text, flush=True)
+        if skills.scene == "pen_spin" and index == 0:
+            # Go straight into the Stop command without extra live ticks between actions.
+            continue
         for _ in range(17 if len(steps) == len(recipe.actions) else 10):
             yield 1 / FPS
 
@@ -333,11 +448,14 @@ def contact_sheet(video, task, frames):
 
 
 class Capture:
-    def __init__(self, app, folder, names, work):
+    pip = None
+
+    def __init__(self, app, folder, names, work, *, pip_controller=None):
         from omni.kit.renderer_capture import acquire_renderer_capture_interface
 
         self.app = app
         self.renderer = acquire_renderer_capture_interface()
+        self.pip = pip_controller
         self.image = Path(work).resolve() / "frame.png"
         self.folder = folder
         self.names = iter(names)
@@ -358,13 +476,29 @@ class Capture:
         subscription = viewport.subscribe_to_frame_change(on_render)
         # Kit also invokes this callback once at subscription with the old image.
         completed = 0
+        pending = self.pip is not None and self.pip.active
+        # The RGB annotator can retain one result across several viewport
+        # callbacks. Drain the pose change, and allow extra time for a lens cut.
+        publish_after = 10 if pending and self.pip.view_changed else 8
+        capture_after = 5
         try:
             for updates in range(1, 65):
                 self.app.update()
-                if completed >= 5:
+                if pending:
+                    if completed >= publish_after and self.pip.publish():
+                        # Wait for the provider upload and the subsequent UI
+                        # draw, even when RGB became ready late. No skill tick.
+                        capture_after = completed + 2
+                        pending = False
+                    continue
+                if completed >= capture_after:
                     self.render_waits.append(updates)
                     return
-            raise RuntimeError("Timed out waiting for the active viewport")
+            raise RuntimeError(
+                "Timed out waiting for PiP"
+                if pending
+                else "Timed out waiting for the active viewport"
+            )
         finally:
             del subscription
 
@@ -406,6 +540,10 @@ class Capture:
     def finish(self, skills):
         self.close()
         frames = len(self.render_waits)
+        if self.pip is not None and self.pip.enabled and self.pip.available:
+            ranges = self.metrics["pip"]["frame_ranges"]
+            if not ranges or (self.pip.mode == "always" and ranges != [[1, frames]]):
+                raise RuntimeError(f"{self.name}: missing {self.pip.mode} PiP frames")
         sheet = contact_sheet(self.path, self.name, frames)
         report = {
             "task": self.name,
@@ -425,7 +563,9 @@ class Capture:
             },
             "runtime_s": round(perf_counter() - self.started, 3),
         }
-        metadata = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
+        metadata = json.dumps(
+            report, indent=2, ensure_ascii=False, allow_nan=False, default=lambda x: x.tolist()
+        )
         sheet.save(self.folder / f"{self.name}_sheet.jpg", quality=94, subsampling=0)
         (self.folder / f"{self.name}.json").write_text(metadata + "\n", encoding="utf8")
         self.path.replace(self.folder / f"{self.name}.mp4")
@@ -448,10 +588,22 @@ class Capture:
         if self.warmup == 3:
             self.started = perf_counter()
             switch("Tactile")
-            recipe = RECIPES[self.name]
-            self.camera = choose_camera(skills.stage, viewport, recipe)
+            recipe = ALL_RECIPES[self.name]
+            # With a PiP controller, Viewer.load owns the fixed full-arm camera.
+            self.camera = (
+                str(viewport.camera_path)
+                if self.pip is not None
+                else choose_camera(skills.stage, viewport, recipe)
+            )
             configure(skills, recipe)
             self.metrics, self.steps = {}, []
+            if self.pip is not None:
+                self.metrics["fixed_view"] = camera_state(skills.stage, self.camera)
+                self.metrics["pip"] = {
+                    "mode": self.pip.mode,
+                    "label": self.pip.spec.label,
+                    "frame_ranges": [],
+                }
             if self.camera == DETAIL and recipe.detail_focal_length is not None:
                 lens = skills.stage.GetPrimAtPath(DETAIL).GetAttribute("focalLength").Get()
                 if lens != recipe.detail_focal_length:
@@ -475,6 +627,18 @@ class Capture:
             return self.finish(skills)
         self.clock += dt
         self.wait_for_viewport(viewport)
+        if (
+            self.pip is not None
+            and camera_state(skills.stage, self.camera) != self.metrics["fixed_view"]
+        ):
+            raise RuntimeError(f"{self.name}: main camera moved during recording")
+        if self.pip is not None and self.pip.active:
+            ranges = self.metrics["pip"]["frame_ranges"]
+            frame = len(self.render_waits)
+            if ranges and ranges[-1][1] == frame - 1:
+                ranges[-1][1] = frame
+            else:
+                ranges.append([frame, frame])
         self.renderer.capture_next_frame_swapchain(str(self.image))
         return True
 
@@ -488,18 +652,19 @@ def record(app, args):
     print("SOURCE", folder, flush=True)
     args.output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
-        capture = Capture(app, args.output, args.scenes, work)
+        pip = viewer.PipController(args.pip)
+        capture = Capture(app, args.output, args.scenes, work, pip_controller=pip)
         try:
             with patch.object(skills, "monotonic", lambda: capture.clock):
-                viewer.run(app, scenes, 0, on_frame=capture)
+                viewer.run(app, scenes, 0, on_frame=capture, pip_controller=pip)
             if capture.name is not None:
                 raise RuntimeError(f"Viewer closed during {capture.name}")
         finally:
             capture.close()
 
 
-if __name__ == "__main__":
-    args = parse_args()
+def main(argv=None, *, tabletop=False):
+    args = parse_args(argv, tabletop=tabletop)
     from isaacsim import SimulationApp
 
     app = SimulationApp(
@@ -530,3 +695,7 @@ if __name__ == "__main__":
         raise
     finally:
         app.close()
+
+
+if __name__ == "__main__":
+    main()
