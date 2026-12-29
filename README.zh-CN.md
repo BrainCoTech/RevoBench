@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
 [**76 个内置场景 · 原生查看器录像（1× 自适应 PiP）**](docs/TASK_VIDEOS.md)<br>
-[已发布查看器录像](docs/TASK_VIDEOS.md#viewer-skills) · [Blender 历史存档（列出 24 条，1.5 倍速）](docs/TASK_VIDEOS.md#blender-25)
+[新增 6 项任务与录像](https://github.com/BrainCoTech/RevoBench/releases/tag/viewer-skills-20261229-76) · [全部 76 项录像](docs/TASK_VIDEOS.md#viewer-skills) · [Blender 历史存档（列出 24 条，1.5 倍速）](docs/TASK_VIDEOS.md#blender-25)
 
 [任务与技能总览](docs/TASKS.zh-CN.md) · [任务能力分类与 DTCH 评分规范](docs/TASK_TAXONOMY.md) · [贡献指南](CONTRIBUTING.md) · [RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
 

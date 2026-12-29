@@ -1,7 +1,7 @@
 {
   "selection": "v36.json",
   "selection_sha256": "0fc468fdb565eef3ffc90e03441fabc067d2233215bc1d161a159167be226d3d",
-  "restore": "Restore the v35 source tree or matching wheel with all relative paths under revobench/ intact. Run python tools/asset_sources.py check --usd from the source root. The v35 manifest defines the current files and hashes. Earlier source records describe their own revisions, including retired assets.",
+  "restore": "Restore the v36 source tree or matching wheel with all relative paths under revobench/ intact. Run python tools/asset_sources.py check --usd from the source root. The v36 manifest defines the current files and hashes. Earlier source records describe their own revisions, including retired assets.",
   "sources": [
     {
       "id": "scene_assets_v35",
@@ -1233,7 +1233,7 @@
     {
       "id": "tie_cow_hitch_v36",
       "acquisition": "Project-authored 10 mm 60-link braided navy-and-flax rope with passive D6 joints, timber hitch rail with brass collars, and double-precision motion table.",
-      "upstream": "RevoBench project-authored tabletop asset built by src/revobench/tabletop/tie_cow_hitch_geometry.py.",
+      "upstream": "RevoBench project-authored rope, rail and robot motion. The packaged layers are the source for restoration. The geometry module checks rope shape and threading.",
       "revision": {
         "version": 36,
         "files": {
