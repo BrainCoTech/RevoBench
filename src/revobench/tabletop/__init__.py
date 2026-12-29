@@ -7,7 +7,11 @@ from .bottom_book import ExtractBottomBook
 from .bread import TurnBread
 from .brushpen import ExtractBrushpen
 from .can_pyramid import CanPyramid
+from .concert_cello import ConcertCello
+from .concert_harp import ConcertHarp
+from .concert_harp_model import STRINGS
 from .cup_to_cup import CupToCup
+from .drumkit import Drumkit
 from .erase import Erase
 from .faces import WipeFaces
 from .handover import UtensilHandover
@@ -16,6 +20,7 @@ from .knife import Knife
 from .l_piece import ExtractL
 from .level import LevelPlate
 from .meter import MeterDice
+from .putt_golf_ball import PuttGolfBall
 from .roll import RollAndCatch
 from .roller_sponge import RollerSponge
 from .scrub import Scrub
@@ -23,7 +28,9 @@ from .skillet import LoadedSkillet
 from .stamp import StampNotebook
 from .sweep import Sweep
 from .tetris import PackTetris
+from .tie_cow_hitch import TieCowHitch
 from .tubes import SwapTubes
+from .unroll_bamboo_mat import UnrollBambooMat
 from .unscrew import Unscrew
 
 # Left and right MT targets. A tuple combines independently moving bodies.
@@ -53,6 +60,12 @@ PAIRS = {
     CanPyramid.target: ("left_can", ("right_can", "top_can")),
     UtensilHandover.target: ("knife", "knife"),
     LoadedSkillet.target: ("skillet", "skillet"),
+    PuttGolfBall.target: ("putter", "putter"),
+    UnrollBambooMat.target: (UnrollBambooMat.slats, UnrollBambooMat.slats),
+    TieCowHitch.target: (TieCowHitch.strands, TieCowHitch.strands),
+    Drumkit.target: ("left_drumstick", "right_drumstick"),
+    ConcertHarp.target: (STRINGS, STRINGS),
+    ConcertCello.target: ("cello", "cello_bow"),
 }
 TASKS = {
     "slide_utility_knife": Knife,
@@ -80,4 +93,10 @@ TASKS = {
     "proposal_75_can_pyramid": CanPyramid,
     "proposal_76_utensil_safe_handover": UtensilHandover,
     "proposal_91_loaded_skillet_support": LoadedSkillet,
+    "putt_golf_ball": PuttGolfBall,
+    "unroll_bamboo_mat": UnrollBambooMat,
+    "tie_cow_hitch": TieCowHitch,
+    "drumkit": Drumkit,
+    "concert_harp": ConcertHarp,
+    "concert_cello": ConcertCello,
 }
