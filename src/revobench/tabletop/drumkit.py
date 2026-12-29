@@ -4,8 +4,14 @@ from functools import lru_cache
 
 import numpy as np
 
-from .drumkit_motion import BODIES, HZ, OPEN, SIDES, START, SUBSTEPS, adjust, plan
+from .drumkit_motion import BODIES, DIGITS, HZ, OPEN, SIDES, START, SUBSTEPS, adjust, plan
 from .safety import reporting_links, require
+
+TIP_CHANNELS = {
+    f"{side}_{digit}_DIP_Link": (i, j)
+    for i, side in enumerate(SIDES)
+    for j, digit in enumerate(DIGITS)
+}
 
 
 @lru_cache(maxsize=512)
@@ -123,12 +129,15 @@ class Drumkit:
                 continue
             a, ca, sa = decode(h.actor0, h.collider0)
             b, cb, sb = decode(h.actor1, h.collider1)
+            tip = TIP_CHANNELS.get(a if sa else b) if sa or sb else None
             for k in range(
                 h.contact_data_offset, h.contact_data_offset + h.num_contact_data
             ):
                 c = data[k]
                 impulse = abs(sum(x * y for x, y in zip(c.normal, c.impulse)))
                 if impulse > 0 or c.separation < 0:
+                    if tip is not None:
+                        self.loads[tip] += impulse * HZ / SUBSTEPS
                     self.contacts.append(
                         (
                             step,
@@ -181,8 +190,10 @@ class Drumkit:
             "Drive limit",
         )
         self.part = 0
+        self.loads = np.zeros_like(self.peak)
         label = self.robot.step(self.plan[self.tick], "Rock Groove")
         self.sample()
+        self.peak = np.maximum(self.peak, self.loads)
         self.frames.append(label)
         self.tick += 1
         return label

@@ -3,6 +3,8 @@
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import numpy as np
 from pxr import Usd, UsdGeom, UsdPhysics
@@ -19,6 +21,7 @@ from revobench.tabletop.drumkit_motion import (
     AXIS,
     BODIES,
     GRIP,
+    HZ,
     KIT,
     LEVER,
     PIECES,
@@ -70,6 +73,38 @@ def fixture(piece="snare"):
 
 
 class RigTests(unittest.TestCase):
+    def test_peak_counts_tip_loads_but_not_stick_impacts(self):
+        task = Drumkit.__new__(Drumkit)
+        task.robot = Mock()
+        task.read = Mock(return_value=np.zeros((len(BODIES), 7)))
+        task.robot.hand.get_link_transforms.return_value = np.zeros((1, 66, 7))
+        task.frames, task.samples, task.links, task.reports, task.contacts = [], [], [], [], []
+        task.tick, task.plan, task.lo, task.hi = 0, np.zeros((1, 2, 28)), -1, 1
+        task.peak = np.zeros((2, 5))
+        pairs = [
+            (STICKS[0], "left_thumb_DIP_Link"),
+            ("right_ring_DIP_Link", STICKS[1]),
+            (STICKS[0], "snare"),
+        ]
+        headers = [
+            SimpleNamespace(
+                actor0=a, actor1=b, collider0=0, collider1=0, num_contact_data=1, contact_data_offset=i
+            )
+            for i, (a, b) in enumerate(pairs)
+        ]
+        point = SimpleNamespace(
+            impulse=(0, 0, 0.01), normal=(0, 0, 1), separation=0, position=(0, 0, 0)
+        )
+        task.robot.sim.get_contact_report.return_value = (headers, [point] * len(headers))
+        with patch(
+            "revobench.tabletop.drumkit.decode",
+            side_effect=lambda name, _: (name, "", name.endswith("_DIP_Link")),
+        ):
+            task.step()
+        expected = np.zeros_like(task.peak)
+        expected[0, 0] = expected[1, 3] = 0.01 * HZ / SUBSTEPS
+        np.testing.assert_allclose(task.peak, expected)
+
     def test_native(self):
         self.assertIs(TASKS["drumkit"], Drumkit)
         self.assertEqual(Drumkit.robot, "tabletop_revotron")

@@ -4,8 +4,14 @@ from functools import lru_cache
 
 import numpy as np
 
-from .concert_harp_model import HZ, STRINGS, SUBSTEPS
+from .concert_harp_model import FINGERS, HZ, SIDES, STRINGS, SUBSTEPS
 from .safety import reporting_links, require
+
+TIP_CHANNELS = {
+    f"{side}_{digit}_DIP_Link": (i, j)
+    for i, side in enumerate(SIDES)
+    for j, digit in enumerate((*FINGERS, "little"))
+}
 
 
 @lru_cache(maxsize=512)
@@ -89,6 +95,7 @@ class ConcertHarp:
             a, soft_a = identify(h.actor0, h.collider0)
             b, soft_b = identify(h.actor1, h.collider1)
             kind = "soft" if soft_a or soft_b else "rigid"
+            tip = TIP_CHANNELS.get(a if soft_a else b) if kind == "soft" else None
             start = h.contact_data_offset
             for j in range(start, start + h.num_contact_data):
                 c = points[j]
@@ -96,6 +103,8 @@ class ConcertHarp:
                 depth = -1000 * c.separation
                 if force >= 1e-6 or depth > 0:
                     self.contacts.append((tick, a, b, kind, force, depth, *c.position))
+                    if tip is not None:
+                        self.loads[tip] += force / SUBSTEPS
 
     def show(self):
         from pxr import Gf
@@ -130,9 +139,11 @@ class ConcertHarp:
             else ("Finish" if tick > FIRST + 16 * BEAT + 6 else "Canon in D")
         )
         self.part = 0
+        self.loads = np.zeros_like(self.peak)
         self.previous = self.robot.target.copy()
         self.robot.step(self.plan[tick], label)
         self.sample()
+        self.peak = np.maximum(self.peak, self.loads)
         return label
 
     def run(self, sim, index):

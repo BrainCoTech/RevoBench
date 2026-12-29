@@ -9,6 +9,7 @@ from PIL import Image
 from pxr import Usd, UsdGeom, UsdPhysics, UsdShade
 from scipy.spatial.transform import Rotation
 
+from revobench.pip import get_pip_spec, pip_view, should_show_pip
 from revobench.tabletop import PAIRS, TASKS, PuttGolfBall
 from revobench.tabletop import verify_putt_golf_ball as v
 
@@ -680,6 +681,30 @@ class PuttAudit(unittest.TestCase):
 
 
 class PuttControl(unittest.TestCase):
+    def test_adaptive_closeups_follow_the_phase_not_the_action_title(self):
+        spec = get_pip_spec(v.TASK)
+
+        def status(phase):
+            return f"{PuttGolfBall.actions[0]}  /  {phase}"
+
+        for phase in ("Ready", "Reach", "Close hands", "Putt", "Watch ball"):
+            self.assertEqual(
+                should_show_pip(
+                    spec, enabled=True, running=True, status_text=status(phase), mode="adaptive"
+                ),
+                phase not in ("Ready", "Reach"),
+            )
+        for phase in ("Close hands", "Address", "Backswing"):
+            self.assertEqual(pip_view(spec, status(phase)), spec.view)
+        impact = pip_view(spec, status("Putt"))
+        roll = pip_view(spec, status("Follow through"))
+        cup = pip_view(spec, status("Watch ball"))
+        self.assertEqual(roll, pip_view(spec, status("Lift clear")))
+        self.assertLess(impact.target[2], spec.view.target[2])
+        self.assertLess(cup.target[0], roll.target[0])
+        self.assertLess(roll.target[0], impact.target[0])
+        self.assertAlmostEqual(cup.target[0], v.ORIGIN[0] + v.CUP_X / 1000, delta=0.02)
+
     def test_only_joint_targets_interpolated_between_60_hz_commands(self):
         task = PuttGolfBall.__new__(PuttGolfBall)
         # Exercise a non-trivial PhysX joint order. There are no object setters here.

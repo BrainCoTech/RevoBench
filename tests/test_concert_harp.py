@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import numpy as np
 from pxr import Usd, UsdGeom, UsdPhysics
@@ -87,6 +88,51 @@ class TestConcertHarp(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.stages = stages()
+
+    def test_peak_retains_loaded_fingers_after_string_release(self):
+        task = ConcertHarp.__new__(ConcertHarp)
+        task.robot, task.bodies = Mock(clock=1), Mock()
+        task.order = [0]
+        task.plan = [np.zeros((2, 28))]
+        task.peak = np.zeros((2, 5))
+        task.samples, task.velocities, task.links, task.contacts = [], [], [], []
+        task.robot.hand.get_link_transforms.return_value = np.zeros((1, 66, 7))
+        task.bodies.get_transforms.return_value = np.zeros((1, 7))
+        task.bodies.get_velocities.return_value = np.zeros((1, 6))
+        pairs = [(STRINGS[0], "left_index_DIP_Link"), ("right_middle_DIP_Link", STRINGS[1])]
+        headers = [
+            SimpleNamespace(
+                actor0=a, actor1=b, collider0=0, collider1=0, num_contact_data=1, contact_data_offset=i
+            )
+            for i, (a, b) in enumerate(pairs)
+        ]
+        point = SimpleNamespace(
+            impulse=(0, 0, 0.005), normal=(0, 0, 1), separation=0, position=(0, 0, 0)
+        )
+        task.robot.sim.get_contact_report.side_effect = [(headers, [point, point]), ([], [])]
+        with patch(
+            "revobench.tabletop.concert_harp.identify",
+            side_effect=lambda name, _: (name, name.endswith("_DIP_Link")),
+        ):
+            task.step()
+            task.robot.clock += 1
+            task.step()
+        expected = np.zeros_like(task.peak)
+        expected[0, 1] = expected[1, 2] = 0.005 * HZ / SUBSTEPS
+        np.testing.assert_allclose(task.peak, expected)
+        np.testing.assert_array_equal(task.loads, np.zeros_like(expected))
+
+    def test_kit_reference_contains_both_spans_of_every_string(self):
+        from tests.run_tabletop_kit import displayed_points
+
+        bodies = [self.stages[0].GetPrimAtPath("/World/Objects/" + name) for name in STRINGS]
+        cache = UsdGeom.XformCache()
+        # The string gauges differ, so their tessellations can have different sizes.
+        spans = [displayed_points([body], cache) for body in bodies]
+        np.testing.assert_array_equal(displayed_points(bodies, cache), np.concatenate(spans))
+        centres = np.array([(p.min(axis=0) + p.max(axis=0)) / 2 for p in spans])
+        np.testing.assert_allclose(centres[:, 1], np.repeat(Y, 2), atol=1e-7)
+        np.testing.assert_allclose(centres[:, 2], CENTRES.ravel(), atol=1e-7)
 
     def test_native_scene(self):
         stages = self.stages

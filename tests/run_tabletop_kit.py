@@ -4,33 +4,57 @@ import argparse
 import json
 import logging
 import traceback
+from functools import lru_cache
 from pathlib import Path
 
 import revobench
+
+
+@lru_cache(maxsize=128)
+def capsule_points(radius, height):
+    import trimesh
+
+    return trimesh.creation.capsule(radius=radius, height=height).vertices
+
+
+def displayed_points(bodies, cache):
+    """Rebuild world-space reference vertices from the current USD transforms."""
+    import numpy as np
+    from pxr import Usd, UsdGeom
+
+    verts = []
+    for body in bodies:
+        for p in Usd.PrimRange(body):
+            if p.IsA(UsdGeom.Mesh) and p.GetAttribute("faceVertexCounts").Get():
+                points = np.asarray(p.GetAttribute("points").Get())
+            elif p.IsA(UsdGeom.Capsule):
+                # Each harp string consists of two independently moving Z-axis spans.
+                capsule = UsdGeom.Capsule(p)
+                assert capsule.GetAxisAttr().Get() == "Z", p.GetPath()
+                points = capsule_points(capsule.GetRadiusAttr().Get(), capsule.GetHeightAttr().Get())
+            else:
+                continue
+            m = np.asarray(cache.GetLocalToWorldTransform(p))
+            verts.append(points @ m[:3, :3] + m[3, :3])
+    return np.concatenate(verts)
 
 
 def check_surfaces(sensor):
     """Independently compare the combined MT target to the displayed meshes."""
     import numpy as np
     import warp as wp
-    from pxr import Usd, UsdGeom
+    from pxr import UsdGeom
 
     cache = UsdGeom.XformCache()
     worst = 0.0
     for surface in set(sensor.surfaces.values()):
         if len(surface.bodies) < 2:
             continue
-        verts = []
-        for body in surface.bodies:
-            for p in Usd.PrimRange(body):
-                if p.IsA(UsdGeom.Mesh) and p.GetAttribute("faceVertexCounts").Get():
-                    points = np.asarray(p.GetAttribute("points").Get())
-                    m = np.asarray(cache.GetLocalToWorldTransform(p))
-                    verts.append(points @ m[:3, :3] + m[3, :3])
-        ref = np.concatenate(verts)
+        ref = displayed_points(surface.bodies, cache)
         frame = np.asarray(cache.GetLocalToWorldTransform(surface.target).RemoveScaleShear())
         mesh = wp.to_torch(surface.mesh.points).cpu().numpy()
         world = mesh @ frame[:3, :3] + frame[3, :3]
+        assert ref.shape == world.shape, (ref.shape, world.shape)
         error_mm = np.linalg.norm(ref - world, axis=1).max() * 1000.0
         assert error_mm < 1.0e-3, error_mm
         worst = max(worst, float(error_mm))

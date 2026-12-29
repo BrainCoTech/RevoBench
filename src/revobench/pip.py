@@ -532,8 +532,11 @@ PIP_SPECS = {
     "putt_golf_ball": PipSpec(
         "Grip & ball",
         CameraView((0.28, 1.38, 0.92), (-0.06, 0.42, 0.56), 24),
+        # The action title also contains "putt". Match the phase after the slash.
         stage_views={
-            "Putt": CameraView((0.35, 1.00, 0.44), (-0.04, 0.42, 0.16), 28),
+            "/  Putt": CameraView((0.35, 1.00, 0.44), (-0.04, 0.42, 0.16), 28),
+            "Follow through": CameraView((-0.34, 0.925, 0.625), (-0.32, 0.391, 0.18), 24),
+            "Lift clear": CameraView((-0.34, 0.925, 0.625), (-0.32, 0.391, 0.18), 24),
             "Watch ball": CameraView((-0.30, 0.96, 0.62), (-0.77, 0.42, 0.12), 28),
         },
         active_stages=(
@@ -542,7 +545,7 @@ PIP_SPECS = {
             "Lift",
             "Address",
             "Backswing",
-            "Putt",
+            "/  Putt",
             "Follow through",
             "Lift clear",
             "Watch ball",
