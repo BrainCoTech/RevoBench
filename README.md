@@ -7,8 +7,8 @@
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[**70 built-in scenes · 55 viewer recordings and 15 archival demos**](docs/TASK_VIDEOS.md)<br>
-[25 viewer recordings](docs/TASK_VIDEOS.md#viewer-skills) · [25 tabletop task recordings](docs/TASK_VIDEOS.md#tabletop-skills) · [Five desk task recordings](docs/TASK_VIDEOS.md#desk-skills) · [Blender archive (24 listed clips at 1.5×)](docs/TASK_VIDEOS.md#blender-25)
+[**70 built-in scenes · 70 native viewer recordings (1× with adaptive PiP)**](docs/TASK_VIDEOS.md)<br>
+[All 70 viewer recordings](docs/TASK_VIDEOS.md#viewer-skills) · [Blender archive (24 listed clips at 1.5×)](docs/TASK_VIDEOS.md#blender-25)
 
 [Tasks & Skills Catalog](docs/TASKS.md) · [Task Taxonomy & DTCH Rubric](docs/TASK_TAXONOMY.md) · [Contributing](CONTRIBUTING.md) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 

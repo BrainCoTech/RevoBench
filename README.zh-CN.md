@@ -7,8 +7,8 @@
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[**70 个内置场景 · 55 项查看器录像和 15 项存档演示**](docs/TASK_VIDEOS.md)<br>
-[25 项查看器录像](docs/TASK_VIDEOS.md#viewer-skills) · [25 项桌面操作完整录像](docs/TASK_VIDEOS.md#tabletop-skills) · [五项桌面收纳完整录像](docs/TASK_VIDEOS.md#desk-skills) · [Blender 历史存档（列出 24 条，1.5 倍速）](docs/TASK_VIDEOS.md#blender-25)
+[**70 个内置场景 · 全部 70 项原生查看器录像（1× 自适应 PiP）**](docs/TASK_VIDEOS.md)<br>
+[全部 70 项查看器录像](docs/TASK_VIDEOS.md#viewer-skills) · [Blender 历史存档（列出 24 条，1.5 倍速）](docs/TASK_VIDEOS.md#blender-25)
 
 [任务与技能总览](docs/TASKS.zh-CN.md) · [任务能力分类与 DTCH 评分规范](docs/TASK_TAXONOMY.md) · [贡献指南](CONTRIBUTING.md) · [RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
 

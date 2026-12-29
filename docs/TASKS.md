@@ -95,7 +95,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task assembly_bench`
 - **DTCH**: `D3-T3-C2-H2`
-- [Download full task recording · 0:50.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/assembly_bench.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:50.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/assembly_bench.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Thread Nut`, `Mesh Gear`, `Insert Plug` (any order)
 - **What it does**: Choose any station first. The left thumb and index roll the nut down a threaded post. The right hand meshes the 40-tooth center gear between two neighbors and seats the keyed plug.
 - **Good to know**: The nut advances 4 mm per turn over 32 loaded strokes in two bursts. Each completed part stays in place. Both RevoSim MT targets follow the selected part.
@@ -110,7 +110,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task bakery_tongs`
 - **DTCH**: `D3-T2-C1-H2`
-- [Download full task recording · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bakery_tongs.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:41.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/bakery_tongs.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pick Up Tongs` → `First Loaf` → `Second Loaf` → `Return Tongs`
 - **What it does**: The right hand picks up the spring tongs, serves the split loaf and then the sesame loaf, and puts the tongs back.
 - **Good to know**: Squeeze both arms until the jaws contact the crust, keep them closed during each lift and open them over the serving tray.
@@ -125,7 +125,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task beanbag_toss`
 - **DTCH**: `D2-T3-C4-H2`
-- [Download full task recording · 0:17.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/beanbag_toss.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:17.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/beanbag_toss.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Continuous Toss`, `Left → Right`, `Right → Left`, `Pick Up L`, `Pick Up R`
 - **What it does**: Throws a beanbag between the robot's left and right palms, picks it up from fixed left or right tabletop spots with palm-up recovery, or chains six alternating catches with **Continuous Toss**.
 - **Good to know**: All five buttons share a vision-and-touch DAgger student policy (60 Hz) taking 256×192 head RGB, six normal loads per hand (five fingers + palm, in N), and its own command history—no privileged object state, measured joint angles, button IDs, or demo videos. Contacts are resolved in MuJoCo at 480 Hz and rendered in Isaac Sim; physical state and policy memory persist across chained buttons. Use **Reset** after a drop.
@@ -140,7 +140,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task bun_weighing`
 - **DTCH**: `D3-T2-C1-H2`
-- [Download full task recording · 1:09.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bun_weighing.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 1:09.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/bun_weighing.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Target (g)` (`12`, `24`, `36`, `50`) → `Execute`, `Add One`, `Remove One`
 - **What it does**: Select 12, 24, 36 or 50 g. The right hand uses spring tongs to transfer buns to the scale, then returns the tongs.
 - **Good to know**: **Execute** starts a new weighing run. **Add One** and **Remove One** adjust the current load by one bun and preserve the other placements.
@@ -155,7 +155,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task carry_dutch_oven`
 - **DTCH**: `D2-T2-C3-H1`
-- [Download archived Blender video · 1.5× · 16.56 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/02_carry_dutch_oven__bakery.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:18.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/carry_dutch_oven.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Carry Pot`
 - **What it does**: Both hands take the side handles, lift the pot at least 60 mm and carry it to the target before setting it down.
 - **Good to know**: Each thumb presses from above while the index and middle fingers support the handle from below. Keep the pot level until the table takes the load.
@@ -170,7 +170,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task coffee_handle_turn`
 - **DTCH**: `D2-T2-C3-H2`
-- [Download archived Blender video · 1.5× · 11.67 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/14_coffee_handle_turn__coast_terrace.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/coffee_handle_turn.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Unlock & Relock`
 - **What it does**: The right hand turns the portafilter about 50° to unlock it while the left supports the twin spouts. The hands lower it clear of the group head, lift it through the slots and turn it back to lock.
 - **Good to know**: The portafilter is free once its three lugs clear the head. After both hands withdraw, the head must support it for at least 1.5 seconds.
@@ -185,7 +185,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task coin_roll`
 - **DTCH**: `D4-T3-C4-H2`
-- [Download full task recording · 0:11.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/coin_roll.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:11.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/coin_roll.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Left Hand` / `Right Hand` + `Roll Left`, `Roll Right`, `Toss to L`, `Toss to R`
 - **What it does**: Rolls a free coin across four finger backs (three flips per roll) and tosses it directly to the opposite hand for a catch and optional return toss. **Toss to L** / **Toss to R** runs a direct roll-and-throw to the named receiving hand.
 - **Good to know**: Runs locally in Isaac Sim 5.1.0 PhysX at 480 Hz with 60 Hz offline open-loop joint trajectories (no RL; does not adapt to arbitrary mid-air disturbances). The viewer checks support order, flips, free flight, and stable catch, and carries over the same free rigid coin across chained actions. Index launches allow a return toss; little-finger launches end on catch. Click **Reset** after a drop.
@@ -200,7 +200,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task cube_reorient`
 - **DTCH**: `D4-T3-C1-H4`
-- [Download full task recording · 0:07.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/cube_reorient.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:11.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/cube_reorient.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Examples` / `Random 3` / `Random 6` → `Scramble` → `Solve`
 - **What it does**: Scrambles the Rubik's cube (preset tested starts or 3/6 random quarter turns), then reorients the cube in the right palm and twists individual faces to solve it while both arms move naturally.
 - **Good to know**: Combines a Kociemba solver with a bundled PyTorch reorientation policy (`teacher.pt`) and live fingertip/palm tactile rendering. The built-in policy solves all seven presets with cubelet-to-cubelet penetration within 0.5 mm, while rigid hand-to-cube penetration and hand self-contact still fail the full contact check (`tests/run_cube_contacts.py`). This skill is provided as an interactive RL demonstration baseline rather than a contact-validated baseline, and preset results do not establish a success rate for random scrambles.
@@ -215,7 +215,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task daily_tabletop_scrub_cup_interior`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:24.6](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_scrub_cup_interior.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:24.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/daily_tabletop_scrub_cup_interior.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Scrub cup interior`
 - **What it does**: The left hand steadies the mug while the right inserts the brush, scrubs the inside wall and withdraws it.
 - **Good to know**: The brush must stay loaded against the inner wall as it sweeps at least 270° across three or more quadrants.
@@ -230,7 +230,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task daily_tabletop_sweep_waste_into_dustpan`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:11.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_sweep_waste_into_dustpan.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:11.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/daily_tabletop_sweep_waste_into_dustpan.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Sweep into Pan`
 - **What it does**: The left hand holds the dustpan at the table while the right sweeps three paper balls over the lip in one stroke.
 - **Good to know**: The bristles must drive each ball into the pan. All three must stay inside after the brush withdraws.
@@ -245,7 +245,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task daily_tabletop_unscrew_bottle_cap`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:18.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_unscrew_bottle_cap.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:18.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/daily_tabletop_unscrew_bottle_cap.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Unscrew bottle cap`
 - **What it does**: The left hand braces an upright 450 mL PET bottle. The right hand turns the ribbed cap until its three lugs clear the helical ramps, then lifts it off and sets it aside.
 - **Good to know**: The ramp contacts lift the cap as it turns. Keep the bottle within 20 mm of its starting position. The tactile target is `Bottle + cap`.
@@ -260,7 +260,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task desk_books`
 - **DTCH**: `D1-T2-C3-H2`
-- [Download full task recording · 0:59.1](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_books.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
+- [Download full task recording · 0:43.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/desk_books.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine`
 - **What it does**: The left fingers hook the open cover and close it as the right hand braces the book. Both hands then shelve Orbit, Atlas and Alpine in that order.
 - **Good to know**: Clamp the edges of each book with flat hands. Check support after every release, including the books already stacked on the shelf.
@@ -275,7 +275,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task desk_cup`
 - **DTCH**: `D2-T2-C1-H2`
-- [Download full task recording · 1:25.7](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_cup.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
+- [Download full task recording · 0:41.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/desk_cup.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Store Scoop` → `Remove Lid` → `Hang Cup`
 - **What it does**: The right hand puts the scoop in the tray, moves the lid from the mug to a separate compartment, then lifts and turns the mug onto a branch of the stand.
 - **Good to know**: Guide the branch under the rim as the mug turns upward. Transfer the load before release and leave the scoop and lid seated in the tray.
@@ -290,7 +290,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task desk_drawer`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download full task recording · 0:45.2](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_drawer.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
+- [Download full task recording · 0:40.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/desk_drawer.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer`
 - **What it does**: The right hand clears a paper ball into the bin and pulls the drawer open with its index finger. The left hand stores the eraser and the right stores the pocket stapler, then pushes the drawer shut.
 - **Good to know**: The drawer slides passively along a 180 mm rail. After closure, both items must still rest in their own felt-lined recesses.
@@ -305,7 +305,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task desk_glasses`
 - **DTCH**: `D2-T2-C3-H2`
-- [Download full task recording · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_glasses.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
+- [Download full task recording · 0:18.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/desk_glasses.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Fold Temples` → `Store Glasses`
 - **What it does**: The left hand folds the inner temple first, then the right folds the outer one. The opposite thumb braces the frame during each fold. The right hand lifts the folded glasses into the case.
 - **Good to know**: Keep the thumb on the frame and the index, middle and ring fingers on the folded stack until the lining supports the glasses.
@@ -320,7 +320,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task desk_organization`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download full task recording · 1:04.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/desk_organization.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 1:10.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/desk_organization.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off`
 - **What it does**: Drops two paper balls into the desk bin one by one, docks the smartphone on its charging stand, hangs the over-ear headphones on their stand, and presses the spring lamp switch with the left index finger to turn off the light.
 - **Good to know**: Five-step composable **Desk** scene with physical switch actuation, **Run All** / **Finish All**, and per-step tactile target switching (`paper_ball_2`, `paper_ball_1`, `smartphone`, `over_ear_headphones`, `switch_key`).
@@ -335,7 +335,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task desk_pens`
 - **DTCH**: `D1-T2-C3-H2`
-- [Download full task recording · 1:22.5](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_pens.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
+- [Download full task recording · 1:22.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/desk_pens.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen`
 - **What it does**: The left hand holds the marker while the right presses the cap to its shoulder. Store the capped marker in the cup, then use the right hand to sort the blue, amber and green pens into matching wells.
 - **Good to know**: A two-pad grip about 30 mm off center lets each loose pen pivot under gravity. Check all earlier placements after each release.
@@ -350,7 +350,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task dj_turntable`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download archived Blender video · 1.5× · 14.41 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/07_dj_turntable__jazz.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:13.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/dj_turntable.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `DJ Set`
 - **What it does**: The left index finger scratches the free platter forward and back on each beat. The right index plays the four spring pads in the order 1, 2, 3, 4, 3, 1, 4, 2.
 - **Good to know**: Each beat needs friction-driven motion in both directions and more than 2 mm of travel on the correct pad. Let the pad spring back between hits.
@@ -365,7 +365,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task double_dice_reorient`
 - **DTCH**: `D4-T3-C2-H1`
-- [Download full task recording · 0:02.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/double_dice_reorient.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:03.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/double_dice_reorient.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn`
 - **What it does**: Each `Turn` starts independently with both dice showing 1 in upturned palms. The fingers roll each die in hand and correct its tilt using orientation feedback.
 - **Good to know**: Choose any of 36 left/right face pairs. The final check requires both target faces to point up while at least two fingertips on each hand remain in contact with its die.
@@ -380,7 +380,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task fasten_screw`
 - **DTCH**: `D3-T3-C1-H2`
-- [Download archived Blender video · 1.5× · 16.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/23_fasten_screw__wind_saltflats.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:27.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/fasten_screw.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pick Up` → `Fasten` → `Dock`
 - **What it does**: The right hand lifts a cordless driver from its stand and fits the hex socket over the screw head. The index finger squeezes the trigger while the thumb and three lower fingers hold the handle.
 - **Good to know**: Keep the socket loaded as the screw advances 6 mm per turn. After at least 3.85 turns and 23–24.1 mm of travel, release the trigger and dock the driver.
@@ -395,7 +395,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task folder_store_pen`
 - **DTCH**: `D1-T2-C2-H3`
-- [Download full task recording · 0:40.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/folder_store_pen.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:44.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/folder_store_pen.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Lift Pen` → `Open` → `Store Pen` → `Close`
 - **What it does**: The right hand holds the pen in the air while the left index opens the folder. The right places the pen inside and withdraws, then the left closes the cover.
 - **Good to know**: Open the cover past 100° to clear the insertion path. At the end the cover must be within 5° of closed with the pen still inside.
@@ -410,7 +410,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task fridge_drinks`
 - **DTCH**: `D2-T2-C2-H2`
-- [Download full task recording · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fridge_drinks.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:30.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/fridge_drinks.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Open Door` → `Take Orange` → `Take Lime` → `Close Door`
 - **What it does**: Pulls open the tabletop mini-fridge door (~80°) by its vertical handle with the right hand, retrieves the orange and lime bottles sequentially with the left hand and sets both upright on the table, then pushes the handle shut with the right hand.
 - **Good to know**: Uses quintic B-spline arm blending to smooth transitions between waypoints (including flowing directly from placing the orange bottle to reaching the lime bottle) while keeping contact-verified grasps, upright settling checks, and passive door hinge physics. Tactile target switches across `door`, `orange`, `lime`, and `door`.
@@ -425,7 +425,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task fruit_basket`
 - **DTCH**: `D1-T1-C2-H1`
-- [Download full task recording · 0:10.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fruit_basket.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:13.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/fruit_basket.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Fill Basket`
 - **What it does**: Alternates hands continuously to pick five fruits (apple, lemon, lime, tangerine, pear) and release each into the wicker basket—while one hand carries a fruit over the basket, the other reaches for the next.
 - **Good to know**: Contact-driven PhysX skill in a fixed layout with five free rigid fruits and a free rigid basket. Checks opposing thumb-and-fingertip contact over the rim and verifies that all five fruits settle inside the upright basket below its rim. The tactile panel tracks each fruit in turn.
@@ -440,7 +440,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task hammer`
 - **DTCH**: `D2-T2-C1-H1`
-- [Download archived Blender video · 1.5× · 13.53 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/22_hammer__tram_depot.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:12.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/hammer.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pick Up Hammer` → `Drive Nail`
 - **What it does**: The right hand picks up the hammer, turns the striking face toward the nail and drives it with two to four separate blows.
 - **Good to know**: Lift the head between strikes. The nail must travel at least 50 mm, with each advance caused by an impact and no drift between blows.
@@ -455,7 +455,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task insert_peg`
 - **DTCH**: `D1-T2-C1-H1`
-- [Download archived Blender video · 1.5× · 38.81 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/09_insert_peg__aurora_station.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:17.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/insert_peg.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Insert Peg`
 - **What it does**: The left hand picks up an upright square peg, turns it 90° and feeds it horizontally through the square bore.
 - **Good to know**: Push until the amber band clears the face of the fixture. The peg must remain seated after the fingers release and withdraw.
@@ -470,7 +470,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task insert_pen`
 - **DTCH**: `D1-T1-C1-H1`
-- [Download archived Blender video · 1.5× · 19.51 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/19_insert_pen__textile_mill.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:22.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/insert_pen.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Insert Pen`
 - **What it does**: The left thumb, index and middle finger pick up the horizontal pen. The wrist turns it upright and guides the capped end into the vacant compartment of the desk organizer.
 - **Good to know**: Leave the three neighboring tools undisturbed. The pen must stand in its well for five seconds after release.
@@ -485,7 +485,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task insert_pipette`
 - **DTCH**: `D2-T2-C1-H1`
-- [Download full task recording · 0:17.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/insert_pipette.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:17.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/insert_pipette.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Insert Pipette`
 - **What it does**: The left hand lifts the pipette from its tray supports with a three-finger grip, turns it upright and lowers the tip through the flask opening.
 - **Good to know**: Hold the tip 40–60 mm below the rim for two seconds. All three pads must stay loaded and the pipette must clear the glass.
@@ -500,7 +500,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task install_dimm_power_on`
 - **DTCH**: `D1-T2-C3-H2`
-- [Download full task recording · 0:21.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/install_dimm_power_on.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:21.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/install_dimm_power_on.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Install DIMM` → `Power On`
 - **What it does**: Default startup scene: seats a memory module into the motherboard DIMM slot with both hands, then presses the chassis power button with the right index finger to turn on the LEDs and fans.
 - **Good to know**: Two-step PhysX skill checking secure DIMM seating before enabling **Power On**; tactile target switches from `dimm` to `power_cap`.
@@ -515,7 +515,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task kitchen`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:48.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/kitchen.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:46.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/kitchen.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Serve from Wok`
 - **What it does**: The left hand steadies the wok while the right serves five pieces with a spatula in three passes. Scoop the potato and carrot together, then the mushroom, then the beef and pork.
 - **Good to know**: Each piece must cross the gap on the blade and settle inside the bowl. Keep wok drift below 5 mm, return the spatula to the table and release both handles.
@@ -530,7 +530,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task lift_bucket`
 - **DTCH**: `D1-T2-C1-H2`
-- [Download full task recording · 0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_bucket.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:26.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/lift_bucket.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Carry Bucket`
 - **What it does**: The right hand approaches palm up and hooks the swinging bail from below. The grip rolls over the index finger as the handle swings upright, then the hand lifts and carries the bucket.
 - **Good to know**: Raise the handle before lifting the bucket at least 60 mm. Set the bucket down upright at the goal before releasing the bail.
@@ -545,7 +545,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task lift_carton`
 - **DTCH**: `D1-T3-C3-H1`
-- [Download archived Blender video · 1.5× · 7.40 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/01_lift_carton__warehouse.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:16.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/lift_carton.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Refresh Target`, `Move Carton`
 - **What it does**: Hugs and lifts the cardboard carton bimanually and places it at the highlighted target pose; click **Refresh Target** anytime before moving to randomize the target position and yaw.
 - **Good to know**: Supports randomized target pose generation inside the reachable workspace and verifies stable bimanual transport and placement.
@@ -560,7 +560,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task lift_kettle_lid`
 - **DTCH**: `D2-T2-C1-H2`
-- [Download archived Blender video · 1.5× · 14.27 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/08_lift_kettle_lid__bamboo_garden.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:32.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/lift_kettle_lid.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Lift Lid` → `Lower Lid`
 - **What it does**: **Lift Lid** uses the right thumb, index and middle finger to lift the loose lid by its knob and leave it upright on the table. **Lower Lid** picks it up again and returns it to the kettle.
 - **Good to know**: Let go completely between transfers. Align the lid tab with the notch so the lid sits flush after release.
@@ -575,7 +575,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task lift_pot_lid`
 - **DTCH**: `D2-T2-C1-H2`
-- [Download full task recording · 0:27.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_pot_lid.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:27.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/lift_pot_lid.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Lift Lid` → `Lower Lid`
 - **What it does**: `Lift Lid` uses three fingers of the right hand to lift the free lid off the pot and set it on the table. `Lower Lid` regrasps the handle from the table and seats the lid level on the rim.
 - **Good to know**: Each step ends only when the lid rests level on the intended surface with the hand clear. The pot must stay in place throughout.
@@ -590,7 +590,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task make_burger`
 - **DTCH**: `D1-T1-C2-H2`
-- [Download full task recording · 0:20.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/make_burger.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:20.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/make_burger.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top`
 - **What it does**: Build the burger from the bottom bun up, adding the patty, cheese, tomato, lettuce and top bun in order.
 - **Good to know**: Use **Run All** for the entire stack or choose one layer at a time. **Finish All** continues from the layers already placed.
@@ -605,7 +605,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task open_book`
 - **DTCH**: `D1-T2-C3-H2`
-- [Download full task recording · 0:22.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:21.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/open_book.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Take Book` → `Set Down` → `Open`
 - **What it does**: Both hands slide the closed book out of the shelf and set it on the desk. The left hand steadies the book while the right fingers hook and open the cover.
 - **Good to know**: Keep the book closed during the transfer. At the reading position, open it until both halves rest on the desk.
@@ -620,7 +620,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task open_fridge`
 - **DTCH**: `D2-T2-C1-H1`
-- [Download full task recording · 0:07.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:08.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/open_fridge.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Open Fridge`
 - **What it does**: RevoTron faces a freestanding fridge-freezer; the right fingertips hook behind the vertical handle and sweep along an arc to open the upper refrigerator door roughly 60° while the lower freezer stays shut.
 - **Good to know**: Contact-driven PhysX skill on a passively damped door hinge. Checks multi-finger contact on the handle during the pull and verifies that the door remains settled at ≥ 50° open after withdrawal. **Reset** closes the door.
@@ -635,7 +635,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task open_stapler`
 - **DTCH**: `D2-T2-C3-H2`
-- [Download archived Blender video · 1.5× · 15.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/21_open_stapler__station.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:27.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/open_stapler.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Open` → `Load Strip` → `Close`
 - **What it does**: The left hand braces the base while the right opens the lid. With the lid standing open, the right hand places a strip of staples in the magazine. The left hand closes the lid.
 - **Good to know**: The lid must stay open at least 95° without support. After closure it must be within 1° of shut, with both hands clear and the strip resting level on the magazine floor.
@@ -650,7 +650,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task pen_spin`
 - **DTCH**: `D4-T3-C1-H1`
-- [Download archived Blender video · 1.5× · 10.00 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/06_pen_spin__classroom.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:07.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/pen_spin.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Grasp & Start`, `Forward`, `Reverse`, `Stop`
 - **What it does**: Grasps the pen in the right hand and starts continuous in-hand pen spinning; switch between **Forward**, **Reverse**, and **Stop** interactively to change spin direction or brake and hold.
 - **Good to know**: Driven by a bundled ONNX RL policy (`policy_v40.onnx`) running in real time with full fingertip and palm tactile visualization.
@@ -665,7 +665,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task plug_charger`
 - **DTCH**: `D1-T2-C1-H1`
-- [Download full task recording · 0:23.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:20.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/plug_charger.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Plug In`
 - **What it does**: The left hand picks up the charger, aligns both flat blades with the socket slots, pushes it straight in and lets go.
 - **Good to know**: Both blades must fit inside their slots. After release the shallower tip must remain 15.5–17 mm inside the socket.
@@ -680,7 +680,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task power_drill`
 - **DTCH**: `D2-T2-C1-H2`
-- [Download archived Blender video · 1.5× · 31.04 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/03_power_drill__letterpress.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:28.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/power_drill.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pick Up Drill` → `Align` → `Put Back`
 - **What it does**: The left hand picks up the drill and points the bit down at the crosshair on the board. It then sets the drill upright on its battery and releases it.
 - **Good to know**: Hold the tip at the 55 mm gauge height above the board. Complete the alignment without touching or drilling the board.
@@ -695,7 +695,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_05_erase_board`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:28.9](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_05_erase_board.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:28.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_05_erase_board.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Erase board`
 - **What it does**: The left hand braces the chalkboard frame while the right picks up the eraser and wipes away the chalk below the header. Return the eraser to the table.
 - **Good to know**: Only the moving, loaded felt footprint erases chalk. Cover at least 90% of the target, keep the felt within 15° of flat and leave the header intact.
@@ -710,7 +710,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_07_turn_bread`
 - **DTCH**: `D2-T3-C4-H2`
-- [Download full task recording · 0:34.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_07_turn_bread.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:34.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_07_turn_bread.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Turn bread`
 - **What it does**: The left fork braces the crust as the right spatula slides under the toast. Turn the slice 180°, guide it back to the center of the plate and put both utensils down.
 - **Good to know**: Coordinate the fork and spatula throughout the turn. The plate can share the load, but the hands must never touch the toast.
@@ -725,7 +725,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_16_extract_brushpen`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:11.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_16_extract_brushpen.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:11.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_16_extract_brushpen.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Extract brushpen`
 - **What it does**: The left hand steadies a hardcover book resting on the shaft of a calligraphy brushpen while the right hand grasps the exposed bamboo barrel, draws the brushpen smoothly along its axis without disturbing the book or pressing the bristles, and sets it down clear of the cover.
 - **Good to know**: Native PhysX (480 Hz) bimanual skill with differentiated shaft/grip friction; verifies real initial book load, zero bristle contact, bounded book slip (≤20 mm) and lift (≤30 mm), final separation ≥20 mm, dorsal-up hand posture, and simultaneous bimanual RevoSim MT feedback (`Book + brushpen`).
@@ -740,7 +740,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_24_pack_tetris`
 - **DTCH**: `D2-T2-C2-H2`
-- [Download full task recording · 0:34.7](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_24_pack_tetris.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:34.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_24_pack_tetris.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pack pieces`
 - **What it does**: Both hands take turns lifting four wooden polyomino blocks (Z, T, L, I) by their chamfered sidewalls, rotating each piece in midair to match its marked outline in the walnut tray, and releasing them cleanly without mutual collisions.
 - **Good to know**: Native PhysX (480 Hz) bimanual packing skill with zero top handles; verifies real midair lift and rotation for every piece, final placement within 3 mm and 5°, full 2 s released tray stability, natural overhand posture, and 5-finger RevoSim MT feedback (`T + I  /  Z + L`).
@@ -755,7 +755,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_27_reindex_tubes`
 - **DTCH**: `D1-T2-C1-H3`
-- [Download full task recording · 0:27.3](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_27_reindex_tubes.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:27.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_27_reindex_tubes.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Swap tubes`
 - **What it does**: Using the empty fourth bore of a walnut laboratory rack as a buffer, the right hand exchanges the red and blue graduated glass sample tubes in three vertical extract-transfer-insert steps while leaving the middle amber witness tube untouched.
 - **Good to know**: Native PhysX (480 Hz) precision insertion skill with differentiated upper-barrel grip and lower-bore slide friction; verifies full vertical clearance before lateral motion, high over-tube transfer clearance, minimal rack/witness drift, upright seating (≤10°), and 3-finger RevoSim MT feedback (`Sample tubes`).
@@ -770,7 +770,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_28_extract_l_piece`
 - **DTCH**: `D2-T1-C1-H1`
-- [Download full task recording · 0:16.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_28_extract_l_piece.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:16.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_28_extract_l_piece.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Turn through gap`
 - **What it does**: The right hand grasps a chamfered wooden L-shaped block from above, feeds its long arm at low height into the narrow throat formed by a hardcover book and a tea tin, rotates smoothly in the gap to clear the trailing foot without passing over the obstacles, and places it flat in the target zone.
 - **Good to know**: Native PhysX (480 Hz) constrained-passage skill using scanned book and tea-tin meshes; verifies that the real mesh throat blocks straight pushes, low clearance (≤30 mm and below the book top), >30° in-gap rotation, zero obstacle collision, bounded obstacle shift (≤10 mm), and 5-finger RevoSim MT feedback (`L piece`).
@@ -785,7 +785,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_31_bottom_book`
 - **DTCH**: `D2-T3-C3-H3`
-- [Download full task recording · 0:15.1](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_31_bottom_book.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:15.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_31_bottom_book.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Unload and pull`
 - **What it does**: The left hand grips the opposing edges of a hardcover notebook carrying a free vintage alarm clock and lifts them slightly off the bottom book, while the right hand presses the exposed book cover to slide it completely clear before the left hand gently sets the notebook-and-clock stack onto the desk.
 - **Good to know**: Native PhysX (480 Hz) three-body stack skill with real scanned book, notebook, and alarm clock; verifies zero robot-clock contact, bounded clock relative shift (≤20 mm) and tilt (≤15°), clean horizontal extraction and 2 s hands-free rest, plus 4-finger dual-hand RevoSim MT feedback (`Notebook + book`).
@@ -800,7 +800,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_38_two_bottles_one_grasp`
 - **DTCH**: `D3-T2-C1-H1`
-- [Download full task recording · 0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_38_two_bottles_one_grasp.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:15.2](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_38_two_bottles_one_grasp.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Move both bottles`
 - **What it does**: Using the right hand alone, the thumb opposes the middle and ring fingers across a scanned perfume bottle and hydrating-oil bottle simultaneously, lifting both upright in a single grasp, transporting them across the table, and setting both upright inside the concave ceramic plate well.
 - **Good to know**: Native PhysX (480 Hz) single-hand multi-object grasp with zero left-hand contact; verifies continuous inter-bottle compression, ≥30 mm shared lift and ≥200 mm transport, upright independent plate-base support for 2 s, natural overhead posture, and simultaneous 3-finger RevoSim MT feedback (`Perfume + oil`).
@@ -815,7 +815,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_40_hat_brim`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_40_hat_brim.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:14.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_40_hat_brim.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Regrip and turn`
 - **What it does**: The left hand lifts the cap by the visor. The right wraps around the crown, takes the load in midair and turns the cap upright beside the notebook.
 - **Good to know**: Both hands must support the cap together for at least 0.2 seconds. The right hand finishes the turn alone, keeping the cap clear of the notebook.
@@ -830,7 +830,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_43_roll_and_catch`
 - **DTCH**: `D2-T2-C3-H2`
-- [Download full task recording · 0:18.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_43_roll_and_catch.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:18.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_43_roll_and_catch.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Roll and catch`
 - **What it does**: The right hand pushes a baseball so it rolls across the table past the tissue box. The open left hand stops the ball, grasps it once it is still, lifts it and sets it gently back on the table.
 - **Good to know**: The ball must roll freely for at least 150 mm between hands and travel no more than 50 mm beyond the receiving zone. The 480 Hz PhysX checks also track slip, the stop before pickup and any contact with the tissue box. The RevoSim MT target is `Baseball`.
@@ -845,7 +845,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_50_stamp_notebook`
 - **DTCH**: `D2-T2-C1-H2`
-- [Download full task recording · 0:19.1](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_50_stamp_notebook.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:19.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_50_stamp_notebook.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Stamp notebook`
 - **What it does**: The right hand aligns the stamp with each of two frames on an open notebook page. Press the die flat, lift it clear between the frames and return the stamp upright to the desk.
 - **Good to know**: Loaded die contact leaves a directional ink mark. Hold each impression for 0.3–0.8 seconds and limit slip to 2 mm.
@@ -860,7 +860,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_52_two_tools_apple`
 - **DTCH**: `D2-T3-C4-H2`
-- [Download full task recording · 0:25.6](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_52_two_tools_apple.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:26.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_52_two_tools_apple.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Transfer apple`
 - **What it does**: The left hand holds a serving spoon and the right hand holds a spatula to cradle a scanned red apple from underneath and the side, lifting it ≥30 mm and transferring it ≥150 mm into a concave ceramic plate without ever touching the apple with the hands before returning both utensils to the desk.
 - **Good to know**: Native PhysX (480 Hz) bimanual tool-collaboration skill with scanned apple and concave plate; verifies continuous dual-tool support throughout elevated transfer, zero robot-apple contact, 2 s settled rest inside the plate well, natural overhead posture, and synchronized dual-hand RevoSim MT feedback (`Spoon + spatula`).
@@ -875,7 +875,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_55_roller_sponge`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:20.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_55_roller_sponge.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:20.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_55_roller_sponge.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Roll over sponge`
 - **What it does**: Both hands grasp the ends of a rigid rolling pin and roll it across the sponge and back. Lift the pin clear and set it on the desk.
 - **Good to know**: The sponge surface follows 23 independently sprung strips as they compress and rebound. Roll under load over at least 80% of the span in each direction.
@@ -890,7 +890,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_58_wipe_plate_faces`
 - **DTCH**: `D2-T3-C3-H3`
-- [Download full task recording · 0:38.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_58_wipe_plate_faces.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:39.2](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_58_wipe_plate_faces.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Wipe both faces`
 - **What it does**: The left hand directly pinches the rim of a scanned ceramic plate with no auxiliary handle while the right hand holds a scanned kitchen sponge to scrub three zones on the inner face, then tilts and flips the suspended plate in midair to wipe three zones on the outer bottom face before setting both upright on the desk.
 - **Good to know**: Native PhysX (480 Hz) handleless bimanual dish-washing skill; verifies continuous fingertip rim support across all airborne substeps, zero table strikes, 6/6 back-and-forth loaded wipe zones across inner and outer faces, 2 s upright hands-free rest, and dual-hand RevoSim MT feedback (`Plate and sponge`).
@@ -905,7 +905,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_63_ball_plate_level`
 - **DTCH**: `D2-T3-C4-H1`
-- [Download full task recording · 0:17.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_63_ball_plate_level.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:18.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_63_ball_plate_level.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Carry the plate`
 - **What it does**: Both hands grip opposite edges of a ceramic plate and carry it level to a spot beside the coaster. The golf ball is free to roll, and neither hand may touch it.
 - **Good to know**: The plate must clear the table by at least 40 mm during a horizontal carry of at least 200 mm. The ball’s horizontal offset from the plate center must not exceed 50% of the effective radius. The 480 Hz PhysX checks include a two-second rest after set-down. The RevoSim MT target is `Plate rim`.
@@ -920,7 +920,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_65_book_ramp_ball`
 - **DTCH**: `D2-T2-C2-H2`
-- [Download full task recording · 0:20.9](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_65_book_ramp_ball.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:20.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_65_book_ramp_ball.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Build ramp and roll`
 - **What it does**: The left hand lifts a scanned hardcover book and props one edge onto a soup can to form a freestanding inclined ramp facing a tray, then the right hand places and releases a free golf ball at the upper edge so gravity rolls it down the ramp into the tray.
 - **Good to know**: Native PhysX (480 Hz) tool-construction and gravity-rolling skill with four scanned objects; verifies freestanding ramp stability without hand support, hands-free gravity rolling down the incline into the tray well, 2 s post-release rest, natural hand posture, and synchronized RevoSim MT feedback (`Book + golf ball`).
@@ -935,7 +935,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_71_meter_dice_cup`
 - **DTCH**: `D2-T3-C2-H2`
-- [Download full task recording · 0:43.5](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_71_meter_dice_cup.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:43.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_71_meter_dice_cup.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pour one at a time`
 - **What it does**: The right hand loads three scanned dice one by one into a hollow measuring cup, then the left hand lifts the loaded cup over a red plate and meters out the three dice one at a time via controlled tilt-and-recovery cycles before setting the cup upright back on the desk.
 - **Good to know**: Native PhysX (480 Hz) bimanual loading and single-item pouring skill with real hollow cup scans; verifies sequential loading, single-die rim exits separated by ≥0.3 s with sustained cup-and-wrist tilt recovery pauses, zero finger entry into the cup bore, 2 s upright rest, and RevoSim MT feedback (`Cup + dice`).
@@ -950,7 +950,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_72_cup_to_cup_ball`
 - **DTCH**: `D2-T2-C3-H2`
-- [Download full task recording · 0:18.1](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_72_cup_to_cup_ball.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:19.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_72_cup_to_cup_ball.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pour golf ball`
 - **What it does**: Both hands directly grasp the outer walls of two real hollow cups—a blue source cup containing a free golf ball and an empty orange receiver cup—lift both clear of the desk, bring the rims close together, pour the ball cleanly from the blue cup into the orange cup, and set both upright back down.
 - **Good to know**: Native PhysX (480 Hz) handleless bimanual aerial pouring skill; verifies zero ball-robot, ball-table, and cup-cup contacts, rim-to-rim transfer gap <30 mm, continuous dual-cup elevation and rolling exit, 2 s settled rest with the ball on the orange cup floor, and simultaneous dual-hand RevoSim MT feedback (`Blue + orange cups`).
@@ -965,7 +965,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_75_can_pyramid`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download full task recording · 0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_75_can_pyramid.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:25.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_75_can_pyramid.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Stack cans`
 - **What it does**: Places two scanned soup cans side by side horizontally on the desk as a base row, then lifts and seats the third horizontal can into the saddle formed between them to build a freestanding 2+1 pyramid.
 - **Good to know**: Native PhysX (480 Hz) free-cylinder stacking skill on the flat desk with zero stoppers or grooves; verifies simultaneous upward load from both base cans, zero upper-can desk contact, axial alignment within <10°, 3.0 s freestanding post-release hold, and synchronized RevoSim MT feedback (`Soup cans`).
@@ -980,7 +980,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_76_utensil_safe_handover`
 - **DTCH**: `D2-T3-C3-H2`
-- [Download full task recording · 0:17.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_76_utensil_safe_handover.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:18.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_76_utensil_safe_handover.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Hand over knife safely`
 - **What it does**: The right hand lifts a rosewood-handled knife strictly by its handle and offers the handle end to the left hand; the left hand establishes a firm opposing grip on the handle before the right hand releases, then places the knife safely inside a scanned tray with the tip pointing inward.
 - **Good to know**: Native PhysX (480 Hz) safety-critical bimanual handover skill; verifies zero blade or tip contact across all 66 robot links, continuous mid-air dual-hand handle overlap (~0.95 s), blade-inward tray seating with 2 s hands-free rest, natural posture, and simultaneous dual-hand RevoSim MT feedback (`Knife handle`).
@@ -995,7 +995,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task proposal_91_loaded_skillet_support`
 - **DTCH**: `D2-T3-C3-H1`
-- [Download full task recording · 0:16.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_91_loaded_skillet_support.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:17.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/proposal_91_loaded_skillet_support.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Move loaded skillet`
 - **What it does**: The right hand grips the handle while the left supports the lower outside of the skillet. Together they carry the skillet and its loose lemon to a stone coaster and release only after the coaster takes the load.
 - **Good to know**: Both hands must support the skillet during a horizontal carry of at least 200 mm. Maximum tilt is 3°. The lemon must stay within the central half-radius of the skillet without touching the robot or table. PhysX runs at 480 Hz and checks for two seconds of rest. The RevoSim MT target is `Skillet`.
@@ -1010,7 +1010,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task pull_jenga_block`
 - **DTCH**: `D2-T3-C3-H3`
-- [Download archived Blender video · 1.5× · 17.88 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/05_pull_jenga_block__home.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:39.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/pull_jenga_block.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Probe` → `Extract` → `Stack`
 - **What it does**: The right index tests the fourth row for a sliding block. The left hand draws it out in two grips and stands it on the table, then regrasps it and balances it upright on the tower.
 - **Good to know**: The probe uses resistance and displacement. The default scene uses `b_3_1`. Programmatic sessions can select `b_3_0` or use a seed. Keep the tower stable through both regrips.
@@ -1025,7 +1025,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task rotate_knob`
 - **DTCH**: `D2-T3-C1-H1`
-- [Download full task recording · 0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/rotate_knob.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Turn Knob`
 - **What it does**: The left hand grips the spring-loaded knob with all five pads, turns it to 35° and lets go.
 - **Good to know**: Keep the grip loaded through the turn. Once the fingers clear the knob, its spring must return it to zero.
@@ -1040,7 +1040,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task slide_utility_knife`
 - **DTCH**: `D3-T2-C3-H1`
-- [Download full task recording · 0:11.4](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/slide_utility_knife.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
+- [Download full task recording · 0:11.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/slide_utility_knife.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Extend and Retract`
 - **What it does**: The left hand steadies the utility knife on the table while the right thumb pushes the slider to extend the blade, then pulls it back to retract it.
 - **Good to know**: The blade must reach at least 80% of the 80 mm rail travel and return to at most 10% extension. The 480 Hz PhysX checks require the right thumb pad to maintain contact with the slider throughout the stroke. The RevoSim MT target is `Grip + slider`.
@@ -1055,7 +1055,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task solve_burr_puzzle`
 - **DTCH**: `D2-T3-C3-H3`
-- [Download full task recording · 0:51.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:51.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/solve_burr_puzzle.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Brace` → `Pull Key` → `Park Key` → `Lift Post`
 - **What it does**: Removes the two interlocking pieces from a six-piece burr puzzle. The robot slides the horizontal key bar into the long tray slot, then lifts the vertical locking post into the square tray socket.
 - **Good to know**: The task ends with both locking pieces in their own tray slots. The other four bars must stay assembled as a stable core throughout the extraction.
@@ -1070,7 +1070,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task sop_lab_pipetting`
 - **DTCH**: `D3-T2-C1-H2`
-- [Download full task recording · 0:31.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:31.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/sop_lab_pipetting.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pick Up` → `Press` → `Dock`
 - **What it does**: The right hand lifts the micropipette from its stand. **Press** runs two dry strokes, first at the reagent vial mouth and then about 6 mm above the capped sample tube. **Dock** returns the tool upright.
 - **Good to know**: Four fingers hold the body while the thumb depresses the plunger. Check full spring return after each stroke and avoid contact with the labware. No liquid is simulated.
@@ -1085,7 +1085,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task stack_blocks`
 - **DTCH**: `D1-T2-C1-H2`
-- [Download archived Blender video · 1.5× · 19.62 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/18_stack_blocks__coast.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:22.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/stack_blocks.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Stack Cylinder` → `Stack Cube`
 - **What it does**: The right hand lifts a horizontal walnut cylinder, turns it upright without regrasping and stands it on the maple base. It then places the beech cube on top.
 - **Good to know**: Use the painted marks to align the stack. After release, check centering within 2 mm and yaw within 3°. The tactile target switches from `object_2_primitive_cylinder` to `object_1_primitive_cube`.
@@ -1100,7 +1100,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task swap_dslr_lens`
 - **DTCH**: `D2-T3-C3-H3`
-- [Download full task recording · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/swap_dslr_lens.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Remove 50mm` → `Mount 85mm`
 - **What it does**: Braces the DSLR body with the left hand while the right hand twists off the 50 mm lens and parks it in its cradle, then picks up, aligns, and locks the 85 mm lens onto the bayonet mount.
 - **Good to know**: Two-step bimanual PhysX bayonet-mount skill with dual-target tactile tracking (`Camera + 50mm` → `Camera + 85mm`).
@@ -1115,7 +1115,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task type_text`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download full task recording · 0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:15.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/type_text.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Text field` → `Type`
 - **What it does**: Enter text and select **Type**. Both index fingers operate the 61 spring-loaded keys, and the monitor displays the characters produced by the physical presses.
 - **Good to know**: Shift combinations produce capitals and symbols. For other Unicode characters the robot presses Fn, enters the hexadecimal code and confirms with Enter.
@@ -1130,7 +1130,7 @@ The links below include 55 viewer recordings and 15 [archived Blender clips](TAS
 
 - **Launch**: `revobench visualize --task wooden_labyrinth`
 - **DTCH**: `D2-T3-C4-H2`
-- [Download archived Blender video · 1.5× · 23.29 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/04_wooden_labyrinth__fossil_hall.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- [Download full task recording · 0:41.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261229/wooden_labyrinth.mp4) · [All 70 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Lift Board` → `Guide Marble` → `Set Down`
 - **What it does**: Lifts the wooden labyrinth board with both hands, tilts it smoothly along roll and pitch to guide the steel marble through the maze to the goal, and lowers the board back onto the table.
 - **Good to know**: Three-step bimanual PhysX continuous balancing skill driven by real marble-and-wall contact dynamics.
