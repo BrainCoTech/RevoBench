@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import numpy as np
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.spatial import ConvexHull
 

@@ -1,20 +1,12 @@
-"""A reading desk at closing time. Build after open_book, with usd-core 24.5 (mm)."""
+"""A reading desk at closing time. Build after open_book (mm)."""
 
-from book_art import AQUA, BLUE, EMBER, GOLD, NAVY, PAPER, Print
-from build_bun_weighing import slab
-from build_precision_weighing import MODELS, box, mm, physx, rigid, xform
+from book_art import AQUA, BLUE, EMBER, GOLD, HALF, NAVY, PAPER, Print, binding
+from build_common import MODELS, mm, xform
 from pxr import Gf, Usd, UsdGeom
 
 
-def binding(root, atlas):
+def jacket(root, atlas):
     """Two smaller cloth-bound volumes, each printed on a different subject."""
-    cloth = (0.025, 0.18, 0.17) if atlas else (0.47, 0.042, 0.032)
-    for i, z in enumerate((-26, 26)):
-        slab(root, "board_" + str(i), (0, 0, z), (150, 160, 4), 4, cloth, 0.6)
-    slab(root, "pages", (1, 0, 0), (142, 155, 48), 2, PAPER, 0.5)
-    slab(root, "spine", (-70.5, 0, 0), (9, 160, 55.8), 4, cloth)
-    for i, y in enumerate((-67, -62, 62, 67)):
-        box(root, f"band_{i}", (-75, y, 0), (0.25, 2, 51), GOLD)
     ink = Print(28.05)
     for x in (-56, 61):
         ink.bar(GOLD, x, -68, 1, 136)
@@ -51,17 +43,16 @@ def main():
         shelf.GetAttribute("xformOp:orient").Set(Gf.Quatf(1))
         for name, x, degrees in (("book", 75, 0), ("cover", -75, -180)):
             half = stage.GetPrimAtPath(prefix + name)
-            half.GetAttribute("xformOp:translate").Set(mm((x, 314, 910.7)))
+            half.GetAttribute("xformOp:translate").Set(mm((x, 314, 878.7 + HALF)))
             half.GetAttribute("xformOp:orient").Set(turn((0, 1, 0), degrees))
-        for name, x, y, yaw in (("atlas", -177, 346, 3), ("alpine", 124, 324, -5)):
+        for name, x, y, yaw in (("atlas", -170, 382, 3), ("alpine", 98, 332, -5)):
             root = xform(stage, prefix + name, (x, y, 850.6))
             UsdGeom.Xformable(root).AddOrientOp().Set(turn((0, 0, 1), yaw))
+            atlas = name == "atlas"
+            cloth = (0.025, 0.18, 0.17) if atlas else (0.47, 0.042, 0.032)
+            binding(root, visual, cloth, 160, 28, (-1, 1))
             if visual:
-                binding(root, name == "atlas")
-            else:
-                rigid(root, 0.185)
-                physx(root, "ContactReport", "threshold", 0)
-                box(root, "block", (0, 0, 0), (150, 160, 56), None)
+                jacket(root, atlas)
         stage.GetRootLayer().Export(str(MODELS / ("desk_books" + suffix)))
 
 

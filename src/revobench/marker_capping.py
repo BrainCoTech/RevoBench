@@ -18,6 +18,8 @@ WIDE = np.array(
 )
 ZERO = [0, 0, 0]
 HOLD = [0.85, 0.77]
+# Abduct the spare fingers before curling them so the index can straighten.
+TUCK = [-0.24, 1.01, 1.37, 1.1, -0.15, 1.32, 1.37, 1.25, -0.07, 1.38, 1.37, 1.28]
 
 
 def seated(points, axes):
@@ -51,7 +53,7 @@ class MarkerCapping:
     target = "marker"
 
     def __init__(self, sim):
-        sim.set_hand_friction(1.2, 1.0)
+        sim.set_hand_friction(0.95, 0.85)
         paths = ["/marker", "/cap", "/cup"]
         self.items = [sim.view.create_rigid_body_view(p) for p in paths]
         self.parts = [sim.stage.GetPrimAtPath("/World/Objects" + p) for p in paths]
@@ -100,18 +102,20 @@ class MarkerCapping:
         opened = sim.home.copy()
         opened[:, :7] = ARM
         opened[:, 7:16] = OPEN
-        opened[:, 16:] = [0, 1.37, 1.37, 1.32] * 3
+        opened[:, 16:] = TUCK
         # Nominal pinch points in the open pose, in metres.
         ref = np.array([[-0.207, 0.36, 0.8318], [0.207, 0.36, 0.8318]])
         radius = sim.palms(opened)[:, :3, 3] - ref
         turn = rot[:2]
-        delta = start[:2] - ref + turn.apply(radius) - radius
+        # Pinch through the mass centres so neither part pendulums on the two pads.
+        centers = np.array([body.get_coms()[0, :3] for body in self.items[:2]])
+        delta = start[:2] - ref + turn.apply(radius + centers) - radius
         opened = sim.shift(opened, delta, turn.as_rotvec())
         high = sim.shift(opened, [[0, 0, 0.125]] * 2)
         closed = opened.copy()
         closed[:, 7:16] = OPEN + np.asarray(HOLD)[:, None] * (PINCH - OPEN)
         yield from sim.move(high, 100, "Reach")
-        yield from sim.move(opened, 86, "Lower")
+        yield from sim.move(sim.shift(opened, [[0, 0, 0.0012]] * 2), 86, "Lower")
         yield from sim.move(closed, 50, "Pinch")
         yield from sim.move(closed, 16, "Secure")
         yield from sim.translate([[0, 0, 0.132], [0, 0, 0.17]], 88, "Lift")
@@ -181,10 +185,10 @@ class MarkerCapping:
     def carry(self, sim):
         p, _ = self.poses()
         top = p[2] + [0, 0, 0.200]
-        yield from self.align(sim, [p[0] + [0, 0, 0.037], None], 48, "Raise")
+        yield from self.align(sim, [p[0] + [-0.012, 0.032, 0.032], None], 48, "Raise")
         yield from self.align(sim, [top, None], 88, "Carry")
         yield from self.align(sim, [top - [0, 0, 0.018], None], 32, "Center")
-        yield from self.align(sim, [top + [0.005, 0, -0.074], None], 71, "Store", 0.065)
+        yield from self.align(sim, [top + [0.007, 0, -0.083], None], 80, "Store", 0.085)
 
     def store(self, sim):
         for label in self.carry(sim):

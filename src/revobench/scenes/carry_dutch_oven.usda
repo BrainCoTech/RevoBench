@@ -28,7 +28,7 @@ def Xform "World" (
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def "Model" (
-                prepend references = @../models/dutch_oven.usdc@
+                prepend references = @../models/carry_dutch_oven.usdc@
             )
             {
             }

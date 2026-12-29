@@ -39,7 +39,7 @@ revobench = [
     "models/utility_source/*.usd", "models/utility_source/resource/*.usd",
     "models/utility_source/resource/img/*.png", "models/utility_source/resource/v_0/*.usd",
     "models/scrub_cup_source/*.png", "models/scrub_cup_source/*.md",
-    "models/scrub_cup_source/025_mug/*.png", "models/scrub_cup_source/025_mug/*.usd",
+    "models/scrub_cup_source/025_mug/textures/*.png", "models/scrub_cup_source/025_mug/*.usd",
     "models/erase_board_source/*.png", "models/erase_board_source/*.md",
     "models/erase_board_source/*/*.glb",
     "policies/assembly_bench/parameters.json", "policies/assembly_bench/parameters_v2.json",

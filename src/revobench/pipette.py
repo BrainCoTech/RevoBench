@@ -28,11 +28,14 @@ CLOSED = [
 
 
 class Pipette:
+    robot = "sop_lab_revotron"
     actions = ("Pick Up", "Press", "Dock")
-    targets = ("micropipette", "plunger", "micropipette")
+    targets = ("micropipette",) * 3
 
     def __init__(self, sim):
-        sim.set_hand_friction(1.0, 0.9)
+        from .lab_motion import LabMotion
+
+        self.motion = LabMotion(sim)
         self.button = sim.view.create_rigid_body_view("/micropipette/plunger_button")
         self.pressure = sim.view.create_rigid_contact_view(
             "/micropipette/plunger_button", [BODY + "/right_thumb_DIP_Link"]
@@ -83,6 +86,7 @@ class Pipette:
                 or abs(np.dot(p[3:], start[3:])) < 0.99999
             ):
                 raise RuntimeError("Labware moved")
+        self.motion.before_step()
 
     def grip(self):
         return np.linalg.norm(self.contacts.get_contact_force_matrix(STEP)[0, :-1])
@@ -105,7 +109,7 @@ class Pipette:
     def run(self, sim, index):
         if index == 1:
             # Turn the wrist into the cross-body reach while the tip is clear.
-            # The vial meniscus is 95 mm above its base.
+            # Dry cycle inside the open neck, 13 mm above the buffer.
             vial = self.pose(5)[:3] + [0, 0, 0.093]
             yield from self.station(sim, vial, 0.32, 152, "Aspirate")
             # Keep the tube capped. Aim at the tube axis, 6 mm above the cap.
@@ -114,6 +118,9 @@ class Pipette:
             return
         seed = sim.home.copy()
         seed[1] = [*ARM, *OPEN]
+        # Leave clearance to the palm and the little MCP during the reach.
+        offset = sim.palms(seed)[1, :3, :3] @ [-0.0011, 0, 0.0017]
+        seed = sim.shift(seed, [ZERO, offset])
         high = sim.shift(seed, [ZERO, [0.081, 0.013, 0.15]])
         side = sim.shift(seed, [ZERO, [0.081, 0.013, 0]])
         if index == 0:
@@ -121,7 +128,12 @@ class Pipette:
             yield from sim.move(side, 81, "Lower")
             yield from sim.translate([ZERO, [-0.081, -0.013, 0]], 63, "Reach")
             q = sim.target.copy()
-            q[1, 7:] = CLOSED
+            q[1, 12:] = (
+                -0.058, 1.259, 0.989, 1.59,
+                -0.015, 1.401, 0.866, 1.59,
+                0.006, 1.373, 0.878, 1.59,
+                0.027, 1.147, 1.058, 1.575,
+            )
             # Wrap four fingers while leaving the thumb just above the button.
             q[1, 7:12] = np.array(CLOSED[:5]) * 0.29 + np.array(OPEN[:5]) * 0.71
             yield from sim.move(q, 45, "Grip")
@@ -150,6 +162,14 @@ class Pipette:
         yield from sim.move(side, 63, "Withdraw")
         yield from sim.move(high, 85, "Raise")
         yield from sim.move(sim.home, 132, "Home")
+        # Require several quiet samples on the seat after the hand has left.
+        quiet = 0
+        for label in sim.move(sim.home, 90, "Checking stand"):
+            yield label
+            speed = np.linalg.norm(self.rigid[0].get_velocities())
+            quiet = quiet + 1 if speed <= 0.005 else 0
+            if quiet == 4:
+                break
         self.before_step()
         p = self.pose()
         offset = p[:3] - self.pose(1)[:3]
@@ -158,10 +178,11 @@ class Pipette:
             np.linalg.norm(offset[:2]) > 0.004
             or abs(offset[2] - 0.102) > 0.001
             or upright < 0.999
-            or np.linalg.norm(self.rigid[0].get_velocities()) > 0.005
+            or quiet < 4
             or self.grip() > 0.1
         ):
             raise RuntimeError("Tool not seated in stand")
+        self.result = self.motion.verify()
 
     def tip(self):
         pose = self.pose()
@@ -197,6 +218,8 @@ class Pipette:
         yield from self.carry(sim, high, 60, "Lift clear")
 
     def press(self, sim, action):
+        # Follow the thumb on the plunger and the four pads during transport.
+        self.targets = ("micropipette", "plunger", "micropipette")
         base = sim.target.copy()
         q = base.copy()
         q[1, 7:12] = CLOSED[:5]
@@ -212,6 +235,7 @@ class Pipette:
         yield from sim.move(sim.target, 12, "Hold")
         yield from sim.move(base, 38, "Release button")
         yield from sim.move(base, 16, "Spring return")
+        self.targets = type(self).targets
         if (
             not pressed
             or self.travel() > 0.003

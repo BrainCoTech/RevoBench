@@ -1,18 +1,54 @@
 """Pick up a free pair of spring tongs and move steamed buns to a kitchen scale."""
 
 import numpy as np
+from pxr import Gf
 from scipy.spatial.transform import Rotation
 
 from .physics import BODY, STEP, show_pose
-from .pipette import ARM, CLOSED, OPEN, ZERO
-from .precision_weighing import TOLERANCE, ScaleTask
+from .pipette import ZERO
+
+# The thumb depresses the side slider while the other four fingers keep
+# their grip on the barrel.
+ARM = [1.6003549, -0.9631744, -1.7260881, -1.5861933, -0.6054322, 0.0694614, -0.5391182]
+# fmt: off
+OPEN = np.array([
+    1.776254, 1.4257, -0.048641, 0.988392, 0.149072,
+    -0.002701, 0.506412, 0.21987, 0.97351,
+    -0.004398, 0.40983, 0.66843, 0.795854,
+    -0.005095, 0.456802, 0.473051, 0.886595,
+    -0.006144, 0.562053, 0.01045, 0.888569,
+])
+HOLD = np.array([
+    1.797103, 1.420111, 0.428726, 0.726286, -0.052826,
+    0.02343, 0.640848, 0.393439, 0.976317,
+    0.004923, 0.588769, 0.810297, 0.681293,
+    -0.016945, 0.615123, 0.635292, 0.808462,
+    -0.031812, 0.676943, 0.159702, 1.014142,
+])
+# fmt: on
+PRESSED = np.array([1.873517, 1.364534, 0.495872, 0.5905, -0.06004])
+APPROACH = np.array([0.088, 0.0, 0.0])
 
 # Tray order, nearest the robot first. Only whole buns may be moved.
 TARGETS = (12, 24, 36, 50)
 LOADS = (0, *TARGETS)
+TOLERANCE = 0.25
+# Clockwise from the top, then the centre bar.
+DIGITS = (
+    "012345",
+    "12",
+    "01643",
+    "01236",
+    "5612",
+    "05623",
+    "056432",
+    "012",
+    "0123456",
+    "012356",
+)
 
 
-class BunWeighing(ScaleTask):
+class BunWeighing:
     actions = ("Execute", "Add One", "Remove One")
     capacity = len(TARGETS)
     target = "handle"
@@ -27,7 +63,21 @@ class BunWeighing(ScaleTask):
         raise ValueError("Whole buns only. Choose 12, 24, 36 or 50 g")
 
     def __init__(self, sim):
-        super().__init__(sim)
+        self.balance = sim.view.create_articulation_view("/Balance")
+        self.pan = self.balance.shared_metatype.dof_names.index("pan_slide")
+        obj = sim.stage.GetPrimAtPath("/World/Objects")
+        self.pan_attr = obj.GetChild("pan").GetAttribute("xformOp:translate")
+        self.pan_rest = self.pan_attr.Get()
+        self.segments = [
+            [
+                sim.stage.GetPrimAtPath(f"/World/Display/d{i}_{j}").GetAttribute("visibility")
+                for j in range(7)
+            ]
+            for i in range(3)
+        ]
+        self.indicated = 0.0
+        self.display = None
+        self.tare = None
         self.tool = sim.view.create_articulation_view("/Tongs/handle")
         if self.tool.shared_metatype.fixed_base:
             raise RuntimeError("Tongs must be free to lift")
@@ -47,7 +97,6 @@ class BunWeighing(ScaleTask):
             "press": "thumb_press",
             "handle": "handle",
         }
-        obj = sim.stage.GetPrimAtPath("/World/Objects")
         self.tong_prims = [obj.GetChild(names[n]) for n in self.links]
         self.bun_prims = [obj.GetChild(p[1:]) for p in self.buns.prim_paths]
         tips = [BODY + "/" + n for n in sim.meta.link_names if n.startswith("right_")]
@@ -58,7 +107,25 @@ class BunWeighing(ScaleTask):
         self.contacts = sim.view.create_rigid_contact_view(
             "/bun_*", ["/Tongs/left", "/Tongs/right", "/Balance/pan", "/Balance/base"]
         )
-        self.tare = None
+
+    def net(self, joints):
+        # 120 N/m linear load cell. Subtract the measured empty-pan deflection.
+        return (self.tare - float(joints[self.pan])) * 120_000 / 9.81
+
+    def sample(self):
+        # Filter the display at 60 Hz. Always check stability on raw readings.
+        g = self.net(self.balance.get_dof_positions()[0])
+        self.indicated = max(0.0, self.indicated + 0.14 * (g - self.indicated))
+        return g
+
+    def settle(self, sim, ticks):
+        values = []
+        for _ in range(120):
+            values.append(self.sample())
+            yield sim.step(sim.target, f"{self.indicated:.1f} / {self.grams} g  ·  Settling")
+            if len(values) >= ticks and np.ptp(values[-ticks:]) < 0.12:
+                return float(np.mean(values[-ticks:]))
+        raise RuntimeError("Scale did not settle")
 
     def pose(self):
         return self.tool.get_root_transforms()[0].astype(float)
@@ -78,29 +145,35 @@ class BunWeighing(ScaleTask):
         return np.linalg.norm(self.contacts.get_contact_force_matrix(STEP), axis=-1)[self.order]
 
     def show(self):
-        super().show()
+        offset = float(self.balance.get_dof_positions()[0, self.pan])
+        self.pan_attr.Set(self.pan_rest + Gf.Vec3d(0, 0, offset))
+        value = round(self.indicated)
+        if value != self.display:
+            for segments, char in zip(self.segments, f"{value:3}"):
+                lit = "" if char == " " else DIGITS[int(char)]
+                for j, attr in enumerate(segments):
+                    attr.Set("inherited" if str(j) in lit else "invisible")
+            self.display = value
         for obj, pose in zip(self.tong_prims, self.tool.get_link_transforms()[0]):
             show_pose(obj, pose)
         for obj, pose in zip(self.bun_prims, self.buns.get_transforms()):
             show_pose(obj, pose)
 
     def grasp(self, sim):
-        # Same diameter and four-finger wrap as the pipette. The thumb stays free.
+        # Approach along the gap between thumb and fingertips.
         seed = sim.home.copy()
         seed[1] = [*ARM, *OPEN]
         # After parking, the tool may sit a few millimetres off centre.
         delta = self.pose()[:3] - self.dock
-        side = sim.shift(seed, [ZERO, delta + [0.081, 0.013, 0.0485]])
+        side = sim.shift(seed, [ZERO, delta + APPROACH])
         high = sim.shift(side, [ZERO, [0, 0, 0.135]])
         yield from sim.move(high, 102, "Reach")
         if self.tare is None:
             self.tare = float(self.balance.get_dof_positions()[0, self.pan])
         yield from sim.move(side, 55, "Approach")
-        yield from sim.translate([ZERO, [-0.081, -0.013, 0]], 58, "Align")
+        yield from sim.translate([ZERO, -APPROACH], 58, "Align")
         q = sim.target.copy()
-        q[1, 7:] = np.array(CLOSED) * 0.955 + np.array(OPEN) * 0.045
-        q[1, 7:12] = np.array(CLOSED[:5]) * 0.29 + np.array(OPEN[:5]) * 0.71
-        self.open = q[1, 7:12].copy()
+        q[1, 7:] = HOLD
         yield from sim.move(q, 45, "Grip handle")
         yield from sim.move(q, 18, "Secure")
         yield from sim.translate([ZERO, [0, 0, 0.17]], 87, "Lift tongs")
@@ -110,12 +183,17 @@ class BunWeighing(ScaleTask):
         yield from self.place(sim, [0.13, 0.505, 1.01], 65, "Clear rack")
 
     def press(self, sim, factor, label, ticks):
-        # Only the five thumb joints move. The passive yoke and hinges have no commands.
-        self.target = "thumb_press"
+        # Pressing off-axis rolls the barrel slightly in the fingertips. Keep
+        # the pads centred on the bun as the passive yoke moves down or up.
+        center = self.center()
         q = sim.target.copy()
-        q[1, 7:12] = self.open + factor * (np.array(CLOSED[:5]) - self.open)
-        yield from sim.move(q, ticks, label)
-        self.target = "handle"
+        q[1, 7:12] = HOLD[:5] + factor * (PRESSED - HOLD[:5])
+        for goal in sim.interpolate(q, ticks):
+            error = center - self.center()
+            correction = np.clip(error * [0.11, 0.13, 0.08], -0.0012, 0.0012)
+            target = sim.shift(sim.target, [ZERO, correction])
+            target[1, 7:12] = goal[1, 7:12]
+            yield sim.step(target, label)
 
     def center(self):
         poses = self.tool.get_link_transforms()[0]
@@ -149,14 +227,14 @@ class BunWeighing(ScaleTask):
         yield from self.place(sim, pos + [0, 0, 0.021], 24, "Line up")
         if self.angles().max() > 3:
             raise RuntimeError("Tongs did not open")
-        yield from self.press(sim, 0.68, "Squeeze", 38)
+        yield from self.press(sim, 1, "Squeeze", 38)
         yield from sim.move(sim.target, 15, "Pinch")
         if self.load()[1] < 0.3 or self.angles().min() < 4:
             raise RuntimeError("Thumb did not close both jaws")
         yield from self.place(sim, top, 48, "Raise")
         x, y = self.tray[i]
         if adding:
-            x = self.parts["pan"][2][0]
+            x = self.pan_rest[0]
         # Each bun must travel unsupported, with pressure from both jaws.
         held = 0
         for label in self.place(sim, [x, y, top[2]], 60, "Transfer"):
@@ -172,11 +250,11 @@ class BunWeighing(ScaleTask):
             raise RuntimeError("Bun lost in transit")
         z = self.tray_z
         if adding:
-            z = self.parts["pan"][2][2] + float(self.balance.get_dof_positions()[0, self.pan])
+            z = self.pan_rest[2] + float(self.balance.get_dof_positions()[0, self.pan])
         yield from self.place(
             sim, [x, y, z + 0.022], 42 if adding else 52, f"Lower onto {destination}"
         )
-        yield from self.press(sim, -0.1, "Release", 35)
+        yield from self.press(sim, 0, "Release", 35)
         yield from sim.move(sim.target, 10, "Open")
         yield from self.place(sim, [x, y, top[2]], 42, f"Clear {destination}")
         if self.angles().max() > 3:
@@ -191,7 +269,7 @@ class BunWeighing(ScaleTask):
         q = sim.target.copy()
         q[1, 7:] = OPEN
         yield from sim.move(q, 58, "Let go")
-        yield from sim.translate([ZERO, [0.10, 0.014, 0]], 53, "Withdraw")
+        yield from sim.translate([ZERO, APPROACH], 53, "Withdraw")
         yield from sim.translate([ZERO, [0.0, 0.0, 0.1]], 50, "Back")
         yield from sim.move(sim.home, 96, "Home")
 
@@ -234,7 +312,7 @@ class BunWeighing(ScaleTask):
             raise ValueError("Unknown weighing action")
         self.target = "handle"
         if not self.holding:
-            sim.set_hand_friction(1.0, 0.9)
+            sim.set_hand_friction(0.95, 0.85)
             yield from self.readout(self.grasp(sim))
             self.holding = True
         while self.count != goal:

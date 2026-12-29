@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from pxr import Gf, UsdGeom, Vt
 
+from .motion import joint_spline
 from .physics import INDEX_PADS
 
 # The rows match key_00 through key_60 in the workstation model.
@@ -19,7 +20,21 @@ SHIFTED = KEYS.translate(
 )
 SHIFT_KEYS = (41, 52)
 FN = 58
-HOVER = np.array([0, 0, 0.042])
+HOVER = np.array([0, 0, 0.018])
+# Stop at the mechanical travel limit. Overdriving the spring lets the
+# rigid nail reach the cap after the silicone pad has already actuated it.
+PRESS = 0.004
+# Displacement of the lowest rubber point from INDEX_PADS with the distal
+# joint extended. The cap meets the pad diagonally, clear of the rigid nail.
+PAD_OFFSET = np.array([[0.0112, 0.0196, 0.0172], [-0.0112, 0.0196, 0.0172]])
+
+
+def key_pose(sim, pads):
+    # Bias towards the back of the cap to clear the row nearer the wrists.
+    q = sim.point(pads - PAD_OFFSET + [0, 0.0015, 0])
+    q[:, 13:16] = (0.53, 0.35, -0.10)
+    q[:, 16:] = (0, 0.10, 0.28, 0.19) * 3
+    return q
 
 
 def strokes(ch):
@@ -74,6 +89,7 @@ def font():
 
 
 class Typing:
+    robot = "tabletop_revotron"
     actions = ("Type",)
     target = "keyboard"
 
@@ -97,7 +113,7 @@ class Typing:
 
     def show(self):
         depth = -self.keyboard.get_dof_positions()[0, self.ids]
-        for i in np.flatnonzero(abs(depth - self.depth) > 0.00005):
+        for i in np.flatnonzero(depth != self.depth):
             self.caps[i].Set(Gf.Vec3d(*self.surface[i]) - Gf.Vec3d(0, 0, float(depth[i])))
             self.depth[i] = depth[i]
         text = self.output + ("" if self.compose is None else "U+" + self.compose) + "_"
@@ -128,33 +144,44 @@ class Typing:
         self.output = ""
         self.target = "keyboard"
         self.compose = None
-        above = sim.point(INDEX_PADS + [0, 0, 0.12])
+        above = key_pose(sim, INDEX_PADS + [0, 0, 0.12])
         yield from sim.move(above, 92, "Approaching")
         hover = INDEX_PADS + HOVER
-        yield from sim.move(sim.point(hover), 44, "Ready")
+        yield from sim.move(key_pose(sim, hover), 44, "Ready")
         for i, ch in enumerate(self.text):
             label = f"Typing {i + 1}/{len(self.text)}"
             for k, shift in strokes(ch):
-                self.target = f"key_{k:02d}"
                 a = int(self.keys[k, 0] >= 0.02)
                 b = 1 - a
+                self.target = f"key_{k:02d}"
                 aim = hover.copy()
                 aim[a] = self.keys[k] + HOVER
                 if shift:
+                    pair = [self.target, self.target]
+                    pair[b] = f"key_{SHIFT_KEYS[b]:02d}"
+                    self.target = tuple(pair)
                     aim[b] = self.keys[SHIFT_KEYS[b]] + HOVER
                 elif aim[1, 0] - aim[0, 0] < 0.102:
                     # Move the idle hand out of the way near the keyboard centre.
                     aim[b] = INDEX_PADS[b] + HOVER + [(2 * b - 1) * 0.038, 0, 0]
-                distance = np.linalg.norm(aim - hover, axis=1).max()
+                # A long joint-space traverse can dip through intervening rows.
+                # Lift each moving hand over the keys, then press from a low hover.
+                distance = np.linalg.norm(aim - hover, axis=1)
+                ticks = int(10 + distance.max() * 212)
+                arc = (aim + hover) / 2
+                arc[:, 2] += 0.15 * distance
                 hover = aim.copy()
-                ready = sim.point(hover)
-                yield from sim.move(ready, int(10 + distance * 212), label)
+                ready = key_pose(sim, hover)
+                for q in joint_spline(
+                    sim.target, (ticks // 2, key_pose(sim, arc)), (ticks - ticks // 2, ready)
+                ):
+                    yield sim.step(q, label)
                 if shift:
-                    aim[b, 2] = self.keys[SHIFT_KEYS[b], 2] - 0.0058
-                    yield from sim.move(sim.point(aim), 12, label)
-                aim[a, 2] = self.keys[k, 2] - 0.0058
-                pressed = sim.point(aim)
-                yield from sim.move(pressed, 12, label)
+                    aim[b, 2] = self.keys[SHIFT_KEYS[b], 2] - PRESS
+                    yield from sim.move(key_pose(sim, aim), 15, label)
+                aim[a, 2] = self.keys[k, 2] - PRESS
+                pressed = key_pose(sim, aim)
+                yield from sim.move(pressed, 15, label)
                 yield from sim.move(pressed, 5, label)
                 yield from sim.move(ready, 14, label)
             if self.output != self.text[: i + 1]:

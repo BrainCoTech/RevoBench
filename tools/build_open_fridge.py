@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from build_bun_weighing import hull, object_pair, slab
-from build_precision_weighing import MODELS, box, layer, mm, xform
+from build_common import MODELS, box, layer, mm, xform
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.spatial.transform import Rotation
 

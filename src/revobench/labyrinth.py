@@ -58,7 +58,7 @@ class Labyrinth:
     target = "labyrinth_board"
 
     def __init__(self, sim):
-        sim.set_hand_friction(1.25, 1.05)
+        sim.set_hand_friction(0.95, 0.85)
         self.board = sim.view.create_rigid_body_view("/board")
         self.ball = sim.view.create_rigid_body_view("/marble")
         paths = [
@@ -106,12 +106,16 @@ class Labyrinth:
         yield from (self.lift, self.guide, self.release)[index](sim)
 
     def lift(self, sim):
-        outside = sim.shift(OPEN, [[-0.06, 0, 0.006], [0.06, 0, 0.006]])
+        # Keep the curled fingertips above the desk as the pads take the
+        # weight of the rim. Retrace the elevated open pose on both exits.
+        self.open = sim.shift(OPEN, [0, 0, 0.0014])
+        closed = sim.shift(CLOSED, [0, 0, 0.0024])
+        outside = sim.shift(self.open, [[-0.06, 0, 0.006], [0.06, 0, 0.006]])
         yield from sim.move(sim.shift(outside, [0, 0, 0.08]), 130, "Approaching")
         yield from sim.move(outside, 80, "Lowering")
         yield from sim.translate([[0.06, 0, -0.006], [-0.06, 0, -0.006]], 95, "Sliding under rim")
-        yield from sim.move(CLOSED, 78, "Gripping")
-        p = sim.palms(CLOSED)
+        yield from sim.move(closed, 78, "Gripping")
+        p = sim.palms(closed)
         self.radius = p[:, :3, 3] - [0, 0.47, 0.8445]
         self.r0 = R.from_matrix(p[:, :3, :3])
         self.trim = np.zeros(2)
@@ -164,7 +168,7 @@ class Labyrinth:
         # Withdraw one hand at a time. The free index pad counteracts drag
         # on the opposite rail while the remaining fingers slide out.
         opened = sim.target.copy()
-        opened[0] = OPEN[0]
+        opened[0] = self.open[0]
         opened[0, 7:12] = THUMB
         yield from sim.move(opened, 55, "Opening left hand")
         yield from sim.translate([[-0.066, 0, 0], [0, 0, 0]], 90, "Withdrawing left")
@@ -174,7 +178,7 @@ class Labyrinth:
         yield from sim.move(brace, 95, "Reaching over rim")
         yield from sim.translate([[0, 0, -0.108], [0, 0, 0]], 64, "Bracing board")
         opened = sim.target.copy()
-        opened[1] = OPEN[1]
+        opened[1] = self.open[1]
         yield from sim.move(opened, 45, "Opening right hand")
         yield from sim.translate([[0, 0, 0], [0.068, 0, 0]], 75, "Withdrawing right")
         yield from sim.translate([[0, 0, 0.10], [0, 0, 0.09]], 65, "Releasing")

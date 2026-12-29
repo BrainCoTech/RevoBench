@@ -1,154 +1,246 @@
-"""Move each ingredient with a right-hand pinch and release it over the bowl."""
+"""Hold the wok, serve the food with a spatula and release both handles."""
+
+from collections import defaultdict
+from functools import lru_cache
+from math import isfinite
+from pathlib import Path
 
 import numpy as np
-from pxr import Usd, UsdGeom
-from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
-from .physics import BODY, STEP, show_pose
+from .tabletop.safety import RIGID_MM, reporting_links, require, verify_hand_posture, verify_motion
 
-# Two approach angles keep the unused fingers clear of the pan. The nominal
-# pinch center is (0, 0.53, 0.86). Translate it to the measured ingredient.
-SIDE_ARM = (1.014125, -1.292028, -0.870985, -1.314216, 1.377737, -0.600273, -0.263815)
-SIDE_CURL = (0, 1.12, 1.32, 0.9, 0, 1.480769, 1.449079, 1, 0, 1.5, 1.45, 1)
-FRONT_ARM = (1.104242, -1.329884, -0.710659, -1.490273, 1.087219, 0.451585, -0.44545)
-FRONT_CURL = (
-    0,
-    1.12,
-    1.32,
-    0.9,
-    0.001573,
-    1.56713,
-    1.466649,
-    1,
-    0.000054,
-    1.500002,
-    1.449761,
-    1,
+FOODS = ("meat_chunk_0", "meat_chunk_1", "potato_chunk_0", "carrot_slice", "mushroom_slice")
+BODIES = ("cooking_pot", "spatula", "empty_bowl", *FOODS)
+DIGITS = ("thumb", "index", "middle", "ring", "little")
+SIDES = ("left", "right")
+SUBSTEPS = 8
+RATE = 480
+GRASP = 186
+RELEASE = 2469
+PHASES = (
+    (126, "Reaching for both handles"),
+    (186, "Gripping wok and spatula"),
+    (346, "Lifting spatula over rim"),
+    (535, "Scooping potato and carrot"),
+    (639, "Lifting vegetables"),
+    (790, "Carrying vegetables"),
+    (868, "Tipping vegetables into bowl"),
+    (1047, "Returning to far wall"),
+    (1210, "Following wall under mushroom"),
+    (1279, "Lifting mushroom"),
+    (1429, "Carrying mushroom"),
+    (1517, "Tipping mushroom into bowl"),
+    (1671, "Returning to near wall"),
+    (1849, "Scooping beef and pork"),
+    (1972, "Lifting meat"),
+    (2122, "Carrying meat"),
+    (2220, "Tipping meat into bowl"),
+    (2391, "Returning spatula to table"),
+    (RELEASE, "Lowering spatula"),
+    (RELEASE + 46, "Releasing handles"),
+    (2693, "Withdrawing hands"),
+    (2753, "Checking bowl"),
 )
 
-# Arm, open thumb and index, remaining fingers, closed thumb and index, pinch height.
-GRIPS = (
-    (
-        SIDE_ARM,
-        (1.483629, 1.4267, 0.344169, 0.670389, -0.056415, -0.161241, 0.690658, 0.037555, 0.943713),
-        SIDE_CURL,
-        (1.484578, 1.4267, 0.847311, 0.071022, 0.022888, -0.1735, 0.681819, 0.616625, 0.475589),
-        0.006,
-    ),
-    (
-        SIDE_ARM,
-        (1.483541, 1.4267, 0.303375, 0.700688, -0.045621, -0.160357, 0.670182, 0.032642, 0.944145),
-        SIDE_CURL,
-        (1.484437, 1.4267, 0.794143, 0.124576, 0.028065, -0.1735, 0.67228, 0.572756, 0.527023),
-        0.008,
-    ),
-    (
-        FRONT_ARM,
-        (1.466531, 1.4267, 0.187045, 0.847054, -0.116353, -0.1735, 0.876418, 0.006357, 0.93019),
-        FRONT_CURL,
-        (1.47656, 1.4267, 0.670291, 0.352571, -0.111388, -0.1735, 0.944976, 0.478976, 0.452701),
-        0.008,
-    ),
-)
+# The bowl's nine rows of flat panels join these inner rings, in millimetres.
+ANGLES = np.linspace(0, np.deg2rad(77), 10)
+HEIGHT = 9 + 70 * (1 - np.cos(ANGLES))
+RADIUS = 34 + 50 * np.sin(ANGLES)
 
 
-def ingredient_hull(model):
-    # The visual mesh has the same geometry as the collision decomposition source.
-    mesh = next(p for p in Usd.PrimRange(model) if p.IsA(UsdGeom.Mesh))
-    local = np.asarray(UsdGeom.XformCache().ComputeRelativeTransform(mesh, model)[0])
-    points = np.asarray(mesh.GetAttribute("points").Get())
-    points = (points @ local[:3, :3] + local[3, :3]) * model.GetAttribute("xformOp:scale").Get()
-    return points[ConvexHull(points).vertices]
+def in_bowl(food, bowl, vertices_mm, velocity):
+    """Check the whole cut against the inner wall in the moving bowl's frame."""
+    if (
+        not np.all(np.isfinite(velocity))
+        or np.linalg.norm(velocity[:3]) >= 0.025
+        or np.linalg.norm(velocity[3:]) >= 0.5
+    ):
+        return False
+    world = Rotation.from_quat(food[3:]).apply(vertices_mm) + (food[:3] - bowl[:3]) * 1000
+    x, y, z = Rotation.from_quat(bowl[3:]).inv().apply(world).T
+    # Project onto the nearest of the 60 facet normals, then compare apothems.
+    half = np.pi / 60
+    angle = np.arctan2(y, x) % (2 * half) - half
+    distance = np.hypot(x, y) * np.cos(angle)
+    limit = np.interp(z, HEIGHT, RADIUS) * np.cos(half)
+    return bool(
+        z.min() >= HEIGHT[0] - RIGID_MM
+        and z.max() <= HEIGHT[-1]
+        and np.all(distance <= limit + RIGID_MM)
+    )
+
+
+@lru_cache(maxsize=2048)
+def decode(actor, collider):
+    from pxr import PhysicsSchemaTools
+
+    name = PhysicsSchemaTools.intToSdfPath(actor).name
+    path = str(PhysicsSchemaTools.intToSdfPath(collider))
+    return name, "_DIP_rubber_link/" in path, path.rsplit("/", 1)[-1]
+
+
+def plan(sim):
+    """The motion layer contains only the 56 drive targets at 60 Hz."""
+    from pxr import Usd
+
+    path = Path(__file__).with_name("models") / "kitchen_motion.usdc"
+    stage = Usd.Stage.Open(str(path))
+    q = np.asarray(stage.GetDefaultPrim().GetAttribute("jointTargetsRad").Get()).reshape(-1, 2, 28)
+    low, high = sim.bounds.transpose(2, 0, 1)
+    require(np.all((low <= q) & (q <= high)), "Kitchen joint limit")
+    require(np.max(abs(np.diff(q, axis=0))) * 60 <= 2, "Kitchen joint speed")
+    require(len(q) == PHASES[-1][0], "Incomplete kitchen motion")
+    return [(next(label for end, label in PHASES if i < end), row) for i, row in enumerate(q)]
+
 
 
 class Kitchen:
-    actions = ("Move Potato", "Move Meat 1", "Move Meat 2")
-    targets = ("potato_chunk_0", "meat_chunk_1", "meat_chunk_0")
-    target = targets[0]
+    robot = "tabletop_revotron"
+    actions = ("Serve from Wok",)
+    target = "Wok + spatula"
 
     def __init__(self, sim):
-        names = (*self.targets, "cooking_pot", "empty_bowl")
-        self.objects = [sim.view.create_rigid_body_view("/" + n) for n in names]
-        self.models = [sim.stage.GetPrimAtPath("/World/Objects/" + n) for n in names]
-        self.hulls = [ingredient_hull(model) for model in self.models[:3]]
-        self.bowl = self.objects[-1]
-        fingers = ("thumb", "index", "middle", "ring", "little")
-        tips = [f"{BODY}/right_{f}_DIP_Link" for f in fingers]
-        self.contacts = sim.view.create_rigid_contact_view(tips, [["/" + n for n in self.targets]] * 5)
-        materials = sim.hand.get_material_properties()
-        materials[..., :2] = (1.0, 0.9)
-        sim.hand.set_material_properties(materials, np.array([0], np.int32))
+        from .physics import STEP
+
+        require(STEP == 1 / RATE, "Expected 480 Hz physics")
+        self.sim = sim
+        self.links = reporting_links(sim)
+        require(len(self.links) == 66, "Incomplete robot reporting")
+        names = sim.meta.link_names
+        self.elbows = [names.index("Link4_" + side) for side in "LR"]
+        self.palms = [names.index(side + "_hand_base_link") for side in SIDES]
+        self.views = [sim.view.create_rigid_body_view("/" + name) for name in BODIES]
+        require(all(view.count == 1 for view in self.views), "Missing kitchen object")
+        self.models = [sim.stage.GetPrimAtPath("/World/Objects/" + name) for name in BODIES]
+        self.food_meshes = [
+            np.vstack([np.asarray(p.GetAttribute("points").Get()) for p in obj.GetChildren()])
+            for obj in self.models[3:]
+        ]
+        sim.set_hand_friction(1.0, 0.9)
+        self.plan = plan(sim)
+        self.frames = []
+        self.hand_pose = []
+        self.command = np.empty((1, 56), np.float32)
+        self.indices = np.zeros(1, np.int32)
+        self.max_elbow = 0.0
+        self.pair_depth = defaultdict(float)
+        self.reports = 0
+        self.result = None
+        self.poses = self.read()
+        self.initial = self.poses.copy()
+
+    def read(self):
+        return np.stack([view.get_transforms()[0] for view in self.views])
 
     def show(self):
-        for model, body in zip(self.models, self.objects):
-            show_pose(model, body.get_transforms()[0])
+        from .physics import show_pose
 
-    def forces(self):
-        return np.linalg.norm(self.contacts.get_contact_force_matrix(STEP), axis=-1)
+        for model, pose in zip(self.models, self.poses):
+            show_pose(model, pose)
 
-    def center(self, i):
-        state = self.objects[i].get_transforms()[0]
-        v = Rotation.from_quat(state[3:]).apply(self.hulls[i]) + state[:3]
-        lo, hi = v.min(0), v.max(0)
-        return (lo + hi) / 2, lo[2], hi[2]
+    def before_step(self):
+        # Manipulation fetches one substep at a time. Sample the preceding one
+        # before sending the next interpolated joint command.
+        if self.part:
+            self.sample()
+        self.part += 1
+        q = self.previous + (self.sim.target - self.previous) * (self.part / SUBSTEPS)
+        self.command[0, self.sim.ids] = q
+        self.sim.hand.set_dof_position_targets(self.command, self.indices)
 
-    def placed(self, i):
-        center, bottom, top = self.center(i)
-        return (
-            np.linalg.norm(center[:2] - self.bowl.get_transforms()[0, :2]) < 0.060
-            and 0.825 < bottom < top < 0.927
-            and np.linalg.norm(self.objects[i].get_velocities()[0, :3]) < 0.025
-            and self.forces()[:, i].max() < 0.15
-        )
+    def sample(self):
+        links = self.sim.hand.get_link_transforms()[0]
+        self.max_elbow = max(self.max_elbow, float(links[self.elbows, 2].max()))
+        self.poses = self.read()
+        self.hand_pose.append((links[self.palms, 3:], self.poses[:2, 3:]))
+        heads, data = self.sim.sim.get_contact_report()
+        self.reports += 1
+        for h in heads:
+            if not h.num_contact_data:
+                continue
+            a, soft_a, ca = decode(h.actor0, h.collider0)
+            b, soft_b, cb = decode(h.actor1, h.collider1)
+            if b in self.links or (b == "spatula" and a in FOODS):
+                a, b, ca, cb = b, a, cb, ca
+            key = a, b, "soft" if soft_a or soft_b else "rigid"
+            for j in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+                c = data[j]
+                v, n = c.impulse, c.normal
+                force = abs(v[0] * n[0] + v[1] * n[1] + v[2] * n[2]) * RATE
+                depth = -1000 * c.separation
+                require(isfinite(force) and isfinite(depth), "Invalid kitchen contact")
+                if force < 1e-6 and depth <= 0:
+                    continue
+                self.pair_depth[key] = max(self.pair_depth[key], depth)
+                if a in self.links and b in BODIES[:2]:
+                    side, _, part = a.partition("_")
+                    digit = part.partition("_")[0]
+                    i = BODIES.index(b)
+                    if side == SIDES[i] and digit in DIGITS:
+                        self.loads[i, DIGITS.index(digit)] += force / SUBSTEPS
+                elif a == "spatula" and b in FOODS and ca.startswith("blade_"):
+                    self.support[FOODS.index(b)] += force / SUBSTEPS
+
+    def step(self):
+        self.previous = self.sim.target
+        self.part = 0
+        self.loads = np.zeros((2, 5))
+        self.support = np.zeros(len(FOODS))
+        label, q = self.plan[len(self.frames)]
+        self.sim.step(q, label)
+        self.sample()
+        self.frames.append((self.poses, self.loads, self.support))
+        if label == "Checking bowl":
+            for view, pose, vertices, name in zip(
+                self.views[3:], self.poses[3:], self.food_meshes, FOODS
+            ):
+                require(
+                    in_bowl(pose, self.poses[2], vertices, view.get_velocities()[0]),
+                    f"{name} outside bowl or still moving",
+                )
+        return label
 
     def run(self, sim, index):
-        if not all(self.placed(i) for i in range(index)):
-            raise RuntimeError("Previous ingredient moved")
-        yield from sim.move(sim.home, 42, "Settling")
-        center, _, _ = self.center(index)
-        body = self.objects[index]
-        start_z = body.get_transforms()[0, 2]
-        arm, opened, curled, closed, dz = GRIPS[index]
-        ready = sim.home.copy()
-        ready[1] = (*arm, *opened, *curled)
-        contact = center + [0, 0, dz]
+        require(sim is self.sim and index == 0 and not self.frames, "Reset the kitchen first")
+        for _ in self.plan:
+            yield self.step()
+        self.result = self.verify()
 
-        def pose(goal, pinch=False):
-            q = sim.shift(ready, np.array([np.zeros(3), goal - [0.0, 0.53, 0.86]]))
-            if pinch:
-                q[1, 7:16] = closed
-            return q
-
-        yield from sim.move(pose(contact + [0, 0, 0.145]), 118, "Approaching")
-        yield from sim.move(pose(contact + [0, 0, 0.032]), 68, "Lowering hand")
-        yield from sim.move(pose(contact), 46, "Aligning")
-        yield from sim.move(pose(contact, True), 60, "Grasping")
-        raised = contact + [0, 0, 0.154]
-        yield from sim.move(pose(raised, True), 94, "Lifting")
-        for _ in range(30):
-            yield sim.step(sim.target, "Checking pinch")
-            force = self.forces()[:, index]
-            if (
-                body.get_transforms()[0, 2] - start_z <= 0.1
-                or force[:2].min() <= 0.08
-                or force[2:].max() >= 0.15
-            ):
-                raise RuntimeError("Ingredient slipped")
-
-        offset = ((0.022, 0.022), (0.016, -0.026), (-0.025, 0.012))[index]
-        goal = self.bowl.get_transforms()[0, :2] + offset
-        above = raised.copy()
-        above[:2] += goal - self.center(index)[0][:2]
-        yield from sim.move(pose(above, True), 152, "Moving to bowl")
-        if self.forces()[:2, index].min() < 0.08:
-            raise RuntimeError("Ingredient slipped")
-        drop = above + np.r_[goal, 0.943] - self.center(index)[0]
-        yield from sim.move(pose(drop, True), 62, "Lowering")
-        yield from sim.move(pose(drop), 46, "Releasing")
-        yield from sim.move(pose(drop + [0, 0, 0.072]), 54, "Withdrawing")
-        yield from sim.move(sim.home, 108, "Returning home")
-        for _ in range(60):
-            yield sim.step(sim.home, "Checking bowl")
-            if not all(self.placed(i) for i in range(index + 1)):
-                raise RuntimeError("Outside bowl")
+    def verify(self):
+        require(self.reports == SUBSTEPS * len(self.plan), "Missing kitchen contact reports")
+        safety = verify_motion(self.max_elbow, self.pair_depth, self.links, worktops=("Table",))
+        poses, loads, support = map(np.array, zip(*self.frames))
+        hands, tools = map(np.array, zip(*self.hand_pose))
+        held = slice(GRASP * SUBSTEPS, RELEASE * SUBSTEPS)
+        posture = {}
+        for i, side in enumerate(SIDES):
+            axes = Rotation.from_quat(tools[held, i]).apply([-1, 0, 0])
+            posture[side] = verify_hand_posture(
+                hands[held, i], side, tool_axes=axes, min_down=0.25, min_web_cos=0.8
+            )
+        # Require opposed, load-bearing digits on both handles throughout the work.
+        force = loads[GRASP:RELEASE]
+        require(np.all(force[:, :, 0] > 0.05), "Thumb lost its handle")
+        require(np.all((force[:, :, 1:] > 0.05).sum(2) >= 2), "Lost finger support")
+        require(np.max(loads[-60:]) == 0, "Handles still held")
+        drift = 1000 * np.linalg.norm(poses[:, 0, :2] - self.initial[0, :2], axis=1)
+        require(drift.max() < 5, "Wok slid")
+        # Count only blade-supported crossings between the two vessel rims.
+        food = poses[:, 3:, :3]
+        crossing = (
+            (food[:, :, 0] > poses[:, 0, 0, None] + 0.135)
+            & (food[:, :, 0] < poses[:, 2, 0, None] - 0.083)
+            & (food[:, :, 2] > poses[:, 2, 2, None] + 0.065)
+            & (support > 0.01)
+        )
+        ticks = crossing.sum(axis=0)
+        require(np.all(ticks >= 5), "Missing supported transfer")
+        return {
+            "safety": safety,
+            "posture": posture,
+            "physics_steps": self.reports,
+            "wok_drift_mm": float(drift.max()),
+            "supported_ticks": dict(zip(FOODS, ticks.tolist())),
+            "retained": list(FOODS),
+        }

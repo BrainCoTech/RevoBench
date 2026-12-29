@@ -8,7 +8,8 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
-from build_precision_weighing import layer, physx
+import trimesh
+from build_common import layer, physx, rigid
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 from scipy.spatial.transform import Rotation
 
@@ -26,17 +27,17 @@ MUG_RPY_DEG = (0.0, 0.0, 0.0)
 MUG_OFFSET = np.array([-0.008857000000000004, 0.0173395, -0.000532])
 
 # The axis runs from the grip end to the centre of the rounded tip (+Z).
-# Each convex section meets the next on its exact boundary ring. The narrow
-# channels between rows model the exposed surface of a dense bottle brush.
-# Cook each frustum independently. Larger multi-ring convex hulls lose
-# vertices during PhysX cooking even when they meet the vertex count limit.
+# Each frustum is cooked separately so the solver retains the channels
+# between the bristle rows. The wet tuft ends form the contact envelope.
 SIDES = 16
-HANDLE = [(0, 9.8), (3, 10), (123, 10)]
-SHOULDER = [(135, 13), (142, 18)]
+AZIMUTH = 2 * np.pi * (np.arange(SIDES) + 0.5) / SIDES
+XY = np.column_stack((np.cos(AZIMUTH), np.sin(AZIMUTH)))
+HANDLE = [(0, 7.6), (0.7, 9), (3, 10), (16, 10), (123, 10)]
+SHOULDER = [(126, 9.1), (127, 9.6), (132, 10.4), (135, 13), (142, 18)]
 ROWS = [(z, 17.2 if z % 6 == 1 else 18) for z in range(145, 191, 3)]
-TIP = [(194, 17.5), (199, 15.5), (205, 12)]
+TIP = [(194, 17.5), (199, 15.5), (202, 12.6), (204, 9.2), (205, 5.5)]
 PROFILE = HANDLE + SHOULDER + ROWS + TIP
-SECTIONS = list(pairwise(PROFILE))
+
 
 # When placed on the table, a flat of each supporting ring makes contact.
 # Use the mug's 0.4 mm release clearance at both ends.
@@ -47,84 +48,190 @@ BRUSH_TABLE_XYZ = np.array([0.030278, -0.081, 0.0004 + TAIL * 0.001])
 BRUSH_RPY_DEG = (0.0, 90 - np.degrees(SLOPE), 5.0)
 
 MUG_MASS_KG = 0.350  # 025_mug/usd_decomposition_linux/config.yaml
-BRUSH_MASS_KG = 0.064  # 38 g moulded polypropylene grip + 26 g core and tufts
+BRUSH_MASS_KG = 0.064  # 38 g sealed grip + 26 g ferrule, core and tufts
 FRICTION = (0.95, 0.85, 0.0)  # static, dynamic, restitution
 
 # Bench2Dex/Assets bf65215f844d1fca30750e4cc70d7266650abf0a.
 ASSETS = {
     "025_mug/textured.usd": "4259ddd477face970f8e97acccc9f9d97b3dd219fff3ca7a45579641192a40b7",
-    "025_mug/texture_map.png": "1131a0ee591d59e0a77e55ff9d72aeac07af76a0f9ed09cbd01489498649ef1f",
+    "025_mug/textures/texture_map.png": "1131a0ee591d59e0a77e55ff9d72aeac07af76a0f9ed09cbd01489498649ef1f",
 }
 
 
+def eyelet():
+    """Bore through the tail along X, with a bevel at each opening.
+
+    Split at both the facets of the handle and the chords of the bore.
+    Each slab is convex, so cooking cannot bridge the hole.
+    """
+    r = 3.8
+    circle = r * np.cos(np.linspace(0, np.pi, 13))
+    cuts = np.unique(np.round(np.r_[10 * XY[:, 1], circle], 10))
+    y, x = np.unique(np.round(10 * XY[:, 1], 10), return_index=True)
+    width = abs(10 * XY[x, 0])
+
+    for a, b in pairwise(cuts):
+        inside = abs((a + b) / 2) < r
+        for side in [-1, 1] if inside else [1]:
+            points = []
+            for u in (a, b):
+                extent = np.interp(u, y, width)
+                h = np.sqrt(max(0, r**2 - u**2))
+                for sign in (-1, 1):
+                    v = sign * extent
+                    points.append((v, u, 9.5 + side * 6.5))
+                    if inside:
+                        points.append((v, u, 9.5 + side * (h + 0.86)))
+                        points.append((v - sign * 0.86, u, 9.5 + side * h))
+                    else:
+                        points.append((v, u, 3))
+            yield np.array(points)
+
+
+def brush_parts():
+    for a, b in pairwise(PROFILE):
+        if a[0] == 3:
+            yield from eyelet()
+        else:
+            yield np.vstack([np.column_stack((XY * r, np.full(SIDES, z))) for z, r in (a, b)])
+
+
 def brush_inertia():
-    """Integrate two bulk densities along the faceted solid, in SI units."""
-    # Three quadrature nodes integrate all polynomials through degree four.
-    t, w = np.polynomial.legendre.leggauss(3)
-    axial = radial = first = 0.0
-    for mass, parts in [(0.038, HANDLE), (0.026, PROFILE[len(HANDLE) - 1 :])]:
-        p = np.asarray(parts) * 0.001
-        delta = np.diff(p, axis=0)
-        z, r = (p[:-1, :, None] + delta[:, :, None] * (t + 1) / 2).transpose(1, 0, 2)
-        volume = delta[:, 0:1] * r**2 * w
-        dm = mass * volume / volume.sum()
-        first += (dm * z).sum()
-        axial += (dm * z**2).sum()
-        radial += (dm * r**2).sum() * (2 + np.cos(2 * np.pi / SIDES)) / 6
-    center = first / BRUSH_MASS_KG
-    transverse = axial - BRUSH_MASS_KG * center**2 + radial / 2
-    return Gf.Vec3f(0, 0, center), Gf.Vec3f(transverse, transverse, radial)
+    """Integrate the 38 g sealed handle and 26 g ferrule, core and tufts."""
+    pieces = [trimesh.convex.convex_hull(p * 0.001) for p in brush_parts()]
+    volume = np.array([p.volume for p in pieces])
+    handle = np.array([p.center_mass[2] < 0.123 for p in pieces])
+    dm = np.empty_like(volume)
+    for mask, mass in ((handle, 0.038), (~handle, 0.026)):
+        dm[mask] = mass * volume[mask] / volume[mask].sum()
+    center = np.average([p.center_mass for p in pieces], axis=0, weights=dm)
+    inertia = np.zeros(3)
+    for part, mass in zip(pieces, dm, strict=True):
+        offset = part.center_mass - center
+        inertia += mass * (np.diag(part.moment_inertia) / part.volume + offset @ offset - offset**2)
+    return Gf.Vec3f(0, 0, center[2]), Gf.Vec3f(*inertia)
 
 
-def brush_finish(stage, mesh, rings, xy):
-    """Paint dense nylon tuft ends on the same envelope sampled by MT."""
-    from PIL import Image
+def surface(stage, path, points, faces):
+    mesh = UsdGeom.Mesh.Define(stage, path)
+    mesh.CreatePointsAttr((points * 0.001).astype(np.float32))
+    mesh.CreateFaceVertexCountsAttr([3] * len(faces))
+    mesh.CreateFaceVertexIndicesAttr(np.asarray(faces, np.int32).ravel())
+    mesh.CreateSubdivisionSchemeAttr("none")
+    return mesh
 
-    # Cylindrical unwrap, 8 texels/mm. The two solid swatches below the
-    # bristles cover the moulded grip and collar. Keep the azimuth periodic.
-    width, height = 896, 864
-    z, u = np.mgrid[:height, :width]
-    z = (z + 0.5) / 8 + 100
-    u = (u + 0.5) / width
-    rng = np.random.default_rng(27)
-    row = np.rint((z - 142) / 6)
-    x = (u * 32 + 0.5 * row) % 1 - 0.5
-    y = (z - 142) / 6 - row
-    # Bundles catch more light at the centre than between adjacent tufts.
-    distance = np.hypot(x, y)
-    roots = np.clip((0.54 - distance) * 7, 0, 1)
-    grain = rng.normal(0, 0.09, z.shape)
-    fibres = np.cos(u * (2 * np.pi * 256) + 5 * x * y + grain * 4)
-    light = np.clip(0.56 + 0.43 * roots + 0.09 * fibres + grain, 0.23, 1.15)
-    tint = np.where((row % 3 == 0)[..., None], [52, 185, 174], [233, 248, 241])
-    color = light[..., None] * tint
-    color[z < 135] = [32, 146, 142]
-    color[z < 122] = [242, 158, 42]
-    texture = M / "scrub_cup_source" / "round_brush.png"
-    Image.fromarray(color[::-1].clip(0, 255).astype(np.uint8)).save(texture)
 
-    uv = []
-    for (a, _), (b, _) in pairwise(rings):
-        lower, upper = (a - 100) / 108, (b - 100) / 108
-        if a < 123:
-            lower, upper = 0.04, 0.17
-        elif a < 135:
-            lower, upper = 0.23, 0.30
-        for j in range(SIDES):
-            left, right = j / SIDES, (j + 1) / SIDES
-            uv.extend([(left, lower), (right, lower), (right, upper)])
-            uv.extend([(left, lower), (right, upper), (left, upper)])
-    for j in range(1, SIDES - 1):
-        uv.extend([xy[i] * 0.06 + [0.5, 0.1] for i in (0, j + 1, j)])
-        uv.extend([xy[i] * 0.11 + [0.5, 0.69] for i in (0, j, j + 1)])
-    st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray)
-    st.SetInterpolation("faceVarying")
-    st.Set(np.asarray(uv, np.float32))
+def add_brush(stage, material=None):
+    geo = body(stage, "brush", BRUSH_TABLE_XYZ, BRUSH_RPY_DEG, BRUSH_MASS_KG, material is not None)
+    path = str(geo.GetPath()) + "/"
+    pieces = []
+    for i, points in enumerate(brush_parts()):
+        part = trimesh.convex.convex_hull(points)
+        if material is not None:
+            name = "handle" if part.center_mass[2] < 135 else "tuft"
+            mesh = surface(stage, path + f"{name}_{i:02d}", part.vertices, part.faces)
+            collision(mesh.GetPrim(), "convexHull", material)
+        else:
+            pieces.append(part)
+    if material is None:
+        shape = trimesh.util.concatenate(pieces)
+        mesh = surface(stage, path + "mesh", shape.vertices, shape.faces)
+        brush_finish(stage, mesh, shape)
 
-    mat = UsdShade.Material.Define(stage, "/World/materials/brush_mat")
+
+def paint_brush():
+    """Unrolled oiled ash, turned stainless and natural fibre bundles."""
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import gaussian_filter
+
+    rng = np.random.default_rng(8105)
+    height, width = 2480, 1152
+    z, u = np.mgrid[:height, :width].astype("f")
+    z, u = (z + 0.5) / 10 - 3, (u + 0.5) / width
+
+    def noise(sigma):
+        a = gaussian_filter(rng.standard_normal(u.shape, dtype="f"), sigma, mode="wrap")
+        return a / a.std()
+
+    phase = np.pi * 2 * u
+    grain = 7.5 * np.cos(phase) + 0.33 * np.sin(z / 18 + phase) + 0.12 * noise((50, 12))
+    pore = np.maximum(0, np.cos(5 * grain)) ** 8
+    value = 8 * np.sin(grain) - 13 * pore + 6 * noise((29, 1)) + 4 * noise(0)
+    color = [182, 123, 68] + value[..., None] * [1, 0.85, 0.65]
+    # End binding, then three shallow burnished rings ahead of the grip.
+    for at in (2.8, 19, 115, 117.2, 119.4):
+        color[abs(z - at) < 0.43] *= 0.58
+    steel = (z >= 123) & (z < 135)
+    lines = 6 * noise((0.15, 19)) + 3 * noise(0)
+    color[steel] = np.array([170, 177, 174]) + lines[steel, None]
+    for at in (124.1, 126.1, 132.1, 133.6):
+        color[abs(z - at) < 0.32] *= 0.5
+
+    # A tightly packed field of slightly splayed strands. The spaces
+    # between tuft rows expose the deeper, less illuminated fibres.
+    fibres = Image.new("L", (width, height), 56)
+    draw = ImageDraw.Draw(fibres)
+    for _ in range(48000):
+        x = rng.integers(width)
+        y = rng.integers(1370, 2480)
+        length = rng.uniform(5, 30)
+        slope = rng.normal(0.26 * np.cos(2 * np.pi * x / width), 0.18)
+        draw.line((x, y, x + length * slope, y + length), int(rng.uniform(5, 255)), 2)
+    gaps = np.cos((z - 142 + 0.23 * noise((9, 9))) * np.pi / 3)
+    shade = 0.64 + np.asarray(fibres) / 410 + 0.09 * noise((7, 2)) + 0.05 * noise(0)
+    shade += np.where(z < 194, 0.095 * gaps, 0)
+    shade *= np.clip(0.57 + (z - 135) * 0.062, 0.5, 1)
+    tuft = z >= 135
+    color[tuft] = [213, 193, 151] * shade[tuft, None]
+    Image.fromarray(color[::-1].clip(0, 255).astype("uint8")).save(
+        M / "scrub_cup_source" / "round_brush.png"
+    )
+
+
+def brush_finish(stage, mesh, shape):
+    tri = shape.triangles
+    x, y, z = tri.transpose(2, 0, 1)
+    # Put the seam on the underside. Unwrap it per triangle so no facet
+    # interpolates backwards across a full turn.
+    u = np.arctan2(y, -x) / (2 * np.pi) + 0.5
+    u[(np.ptp(u, axis=1)[:, None] > 0.5) & (u < 0.5)] += 1
+    v = (z + 3) / 248
+    tip = z.min(1) == 205
+    u[tip] = 0.5 + x[tip] / 112
+    v[tip] = (227 + y[tip]) / 248
+    st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar(
+        "st", Sdf.ValueTypeNames.TexCoord2fArray, "faceVarying"
+    )
+    st.Set(np.column_stack((u.ravel(), v.ravel())).astype("f"))
+
+    normals = np.repeat(shape.face_normals[:, None], 3, axis=1)
+    skin = (abs(shape.face_normals[:, 2]) < 0.95) & (np.ptp(z, axis=1) > 0)
+    # Preserve both the bore and its bevel. Only shade along the round
+    # outside of the handle, collar and bristle channels.
+    skin &= np.min(np.hypot(x, y), axis=1) >= 9.8
+    radius = np.linalg.norm(tri[skin, :, :2], axis=2, keepdims=True)
+    normals[skin, :, :2] = tri[skin, :, :2] / radius * np.sqrt(1 - normals[skin, :, 2:] ** 2)
+    mesh.SetNormalsInterpolation("faceVarying")
+    mesh.CreateNormalsAttr(normals.reshape(-1, 3).astype("f"))
+
+    binding = UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim())
+    binding.Bind(brush_material(stage, "ash", 0.56))
+    for name, mask, roughness, metallic in (
+        ("ferrule", (z.mean(1) >= 123) & (z.mean(1) < 135), 0.29, 0.86),
+        ("bristles", z.mean(1) >= 135, 0.93, 0.0),
+    ):
+        subset = binding.CreateMaterialBindSubset(name, np.flatnonzero(mask).tolist())
+        UsdShade.MaterialBindingAPI.Apply(subset.GetPrim()).Bind(
+            brush_material(stage, name, roughness, metallic)
+        )
+
+
+def brush_material(stage, name, roughness, metallic=0.0):
+    mat = UsdShade.Material.Define(stage, "/World/materials/" + name)
     shader = UsdShade.Shader.Define(stage, mat.GetPath().AppendChild("surface"))
     shader.CreateIdAttr("UsdPreviewSurface")
-    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.68)
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(roughness)
+    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(metallic)
     reader = UsdShade.Shader.Define(stage, mat.GetPath().AppendChild("uv"))
     reader.CreateIdAttr("UsdPrimvarReader_float2")
     reader.CreateInput("varname", Sdf.ValueTypeNames.String).Set("st")
@@ -134,6 +241,7 @@ def brush_finish(stage, mesh, rings, xy):
         Sdf.AssetPath("./scrub_cup_source/round_brush.png")
     )
     tex.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
+    tex.CreateInput("wrapS", Sdf.ValueTypeNames.Token).Set("repeat")
     tex.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
         reader.CreateOutput("result", Sdf.ValueTypeNames.Float2)
     )
@@ -143,41 +251,7 @@ def brush_finish(stage, mesh, rings, xy):
     mat.CreateSurfaceOutput().ConnectToSource(
         shader.CreateOutput("surface", Sdf.ValueTypeNames.Token)
     )
-    UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim()).Bind(mat)
-
-
-def surface(stage, path, rings, paint=False):
-    """Triangulate a closed surface of revolution with shared ring vertices."""
-    mesh = UsdGeom.Mesh.Define(stage, path)
-    azimuth = 2 * np.pi * (np.arange(SIDES) + 0.5) / SIDES
-    xy = np.column_stack((np.cos(azimuth), np.sin(azimuth)))
-    points = np.vstack([np.column_stack((xy * r, np.full(SIDES, z))) for z, r in rings])
-    faces = []
-    for i in range(len(rings) - 1):
-        for j in range(SIDES):
-            a, b = i * SIDES + j, i * SIDES + (j + 1) % SIDES
-            faces.extend([(a, b, b + SIDES), (a, b + SIDES, a + SIDES)])
-    end = len(points) - SIDES
-    for j in range(1, SIDES - 1):
-        faces.extend([(0, j + 1, j), (end, end + j, end + j + 1)])
-    mesh.CreatePointsAttr((points * 0.001).astype(np.float32))
-    mesh.CreateFaceVertexCountsAttr([3] * len(faces))
-    mesh.CreateFaceVertexIndicesAttr(np.asarray(faces, np.int32).ravel())
-    mesh.CreateSubdivisionSchemeAttr("none")
-    if paint:
-        # Smooth the polymer around the axis but retain crisp top and tail edges.
-        normals = []
-        for (z0, r0), (z1, r1) in pairwise(rings):
-            normal = np.column_stack((xy * (z1 - z0), np.full(SIDES, r0 - r1)))
-            normal /= np.linalg.norm(normal, axis=1, keepdims=True)
-            for j, a in enumerate(normal):
-                b = normal[(j + 1) % SIDES]
-                normals.extend([a, b, b, a, b, a])
-        normals.extend(([(0, 0, -1)] * 3 + [(0, 0, 1)] * 3) * (SIDES - 2))
-        mesh.SetNormalsInterpolation("faceVarying")
-        mesh.CreateNormalsAttr(np.asarray(normals, np.float32))
-        brush_finish(stage, mesh, rings, xy)
-    return mesh.GetPrim()
+    return mat
 
 
 def quat_from_rpy_deg(rpy_deg):
@@ -206,20 +280,23 @@ def add_physx_material(stage, path, static_f, dynamic_f, restitution):
 def body(stage, name, xyz, rpy, mass, physical):
     path = "/" + name if physical else "/World/Objects/" + name
     obj = UsdGeom.Xform.Define(stage, path)
-    obj.AddTranslateOp().Set(Gf.Vec3d(*(ORIGIN + xyz)))
-    obj.AddOrientOp().Set(quat_from_rpy_deg(rpy))
+    position = Gf.Vec3d(*(ORIGIN + xyz))
+    rotation = quat_from_rpy_deg(rpy)
     if physical:
+        obj.AddTranslateOp().Set(position)
+        obj.AddOrientOp().Set(rotation)
         prim = obj.GetPrim()
-        UsdPhysics.RigidBodyAPI.Apply(prim)
-        api = UsdPhysics.MassAPI.Apply(prim)
-        api.CreateMassAttr(mass)
+        rigid(prim, mass)
         if name == "brush":
             center, inertia = brush_inertia()
+            api = UsdPhysics.MassAPI(prim)
             api.CreateCenterOfMassAttr(center)
             api.CreateDiagonalInertiaAttr(inertia)
             api.CreatePrincipalAxesAttr(Gf.Quatf(1))
-        physx(prim, "RigidBody", "sleepThreshold", 0.0)
         physx(prim, "ContactReport", "threshold", 0.0)
+    else:
+        transform = Gf.Matrix4d().SetRotate(Gf.Rotation(rotation))
+        obj.AddTransformOp().Set(transform.SetTranslateOnly(position))
     return UsdGeom.Xform.Define(stage, path + "/geometry")
 
 
@@ -229,17 +306,6 @@ def collision(mesh, approximation, material):
     physx(mesh, "Collision", "contactOffset", 0.00025)
     physx(mesh, "Collision", "restOffset", 0.0)
     UsdShade.MaterialBindingAPI.Apply(mesh).Bind(material, materialPurpose="physics")
-
-
-def add_brush(stage, material=None):
-    geo = body(stage, "brush", BRUSH_TABLE_XYZ, BRUSH_RPY_DEG, BRUSH_MASS_KG, material is not None)
-    path = str(geo.GetPath()) + "/"
-    if material is None:
-        surface(stage, path + "mesh", PROFILE, paint=True)
-        return
-    for i, section in enumerate(SECTIONS):
-        mesh = surface(stage, path + (f"handle_{i}" if i < 2 else f"tuft_{i:02d}"), section)
-        collision(mesh, "convexHull", material)
 
 
 def add_mug(stage, source, material=None):
@@ -318,7 +384,7 @@ def visuals(mug):
     Sdf.CopySpec(mug, "/textured/geometry/Looks/material_0", dst, "/World/materials/mug_mat")
     mug_shader = stage.GetPrimAtPath("/World/materials/mug_mat/material_0")
     mug_shader.GetAttribute("inputs:diffuse_texture").Set(
-        Sdf.AssetPath("./scrub_cup_source/025_mug/texture_map.png")
+        Sdf.AssetPath("./scrub_cup_source/025_mug/textures/texture_map.png")
     )
 
     add_mug(stage, mug)
@@ -366,6 +432,7 @@ def scene():
 if __name__ == "__main__":
     folder = verified()
     mug = Usd.Stage.Open(str(folder / "025_mug/textured.usd")).Flatten()
+    paint_brush()
     physics(mug)
     visuals(mug)
     scene()

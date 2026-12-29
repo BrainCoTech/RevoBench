@@ -61,6 +61,33 @@ class Policy:
             for key in ("roll_steps", "close_steps", "feedback_start", "feedback_end")
         )
         self.error = np.zeros((2, 3))
+        self.offsets = np.stack(
+            [self.clearance(i, side) for i, side in enumerate(("left", "right"))], axis=1
+        )
+
+    def clearance(self, i, side):
+        """Finger offsets fitted at 0.95/0.85 friction, in mirrored goal order."""
+        # Hold both grasps through the longest feedback window. The two
+        # hands share the actor but need slightly different pad clearances.
+        ticks = np.arange(1, max(self.cfg["feedback_end"]) + 1)
+        offsets = np.zeros((len(ticks), 21))
+        goal = self.cfg["clearance_rad"][self.goals[i]]
+        if not goal:
+            return offsets
+        # Fan the two unused fingers away from the rolling middle finger.
+        offsets[:, [13, 17]] = np.minimum(ticks / 9, 1)[:, None] * goal["spread"]
+        fit = goal[side]
+        grip = offsets[:, :13]
+        if "roll" in fit:
+            progress, arc = phase(ticks, self.roll[i]).astype(float).T
+            grip += progress[:, None] * fit["roll"] + arc[:, None] * fit["arc"]
+        if "settle" in fit:
+            close = phase(ticks - self.roll[i], 13)[:, 0].astype(float)
+            grip += close[:, None] * fit["settle"]
+        for start, end, delta in fit.get("ramps", ()):
+            t = np.clip((ticks - start) / (end - start), 0, 1)
+            grip += (0.5 - 0.5 * np.cos(np.pi * t))[:, None] * delta
+        return offsets
 
     def command(self, step, up):
         # Up is measured in each die's local frame. The two reflected grasps
@@ -98,6 +125,7 @@ class Dice:
     faces = (2, 5)
 
     def __init__(self, sim):
+        sim.set_hand_friction(0.95, 0.85)
         self.policy = Policy()
         self.dice = [sim.view.create_rigid_body_view("/die_" + k) for k in "ab"]
         self.models = [sim.stage.GetPrimAtPath("/World/Objects/die_" + k) for k in "ab"]
@@ -145,10 +173,10 @@ class Dice:
             yield sim.step(q, "Cradling")
         low, high = sim.bounds[:, 7:].transpose(2, 0, 1)
         # Hold each 30 Hz command for two 60 Hz frames (16 PhysX substeps).
-        for step in range(int(policy.end.max())):
+        for step, offset in enumerate(policy.offsets):
             up = self.rotations().as_matrix()[:, 2]
             q = q.copy()
-            q[:, 7:] = np.clip(policy.command(step, up), low, high)
+            q[:, 7:] = np.clip(policy.command(step, up) + offset, low, high)
             a, b = (up @ NORMALS.T).argmax(axis=1) + 1
             for _ in range(2):
                 yield sim.step(q, f"Rolling  ·  L {a}   R {b}")

@@ -1,12 +1,11 @@
 """Overhand handle grasp with a second hand cupping the lower curved wall."""
 
 import numpy as np
-from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation
 
 from ..motion import joint_spline, reach
 from .safety import require
-from .verify_skillet import DESK, START
+from .verify_skillet import DESK, START, START_YAW
 
 # Palm frames relative to the skillet centre (translations in mm). The
 # 21 finger joints and seven arm joints below are in radians, left first.
@@ -76,133 +75,48 @@ CLOSED = np.array(
         ],
     ]
 )
-# IK seeds at the start and finish, each at table and approach heights.
+# Redundant arm IK seeds at the two ends of the diagonal carry. Keep each
+# elbow on the same branch while passing the skillet across the body.
 SEEDS = np.array(
     [
         [
-            [
-                [
-                    0.958834462,
-                    -1.290041251,
-                    -0.885737562,
-                    -1.458681349,
-                    1.155585888,
-                    0.867295706,
-                    -1.233586174,
-                ],
-                [
-                    1.622295955,
-                    -1.378296827,
-                    -0.77722492,
-                    -2.061800711,
-                    2.002613764,
-                    0.836750977,
-                    -1.081202685,
-                ],
-            ],
-            [
-                [
-                    0.785537573,
-                    -1.225059279,
-                    -0.847029379,
-                    -1.585583873,
-                    1.255722437,
-                    0.922028829,
-                    -1.560799922,
-                ],
-                [
-                    1.570519312,
-                    -1.537158365,
-                    -0.826794122,
-                    -2.241719512,
-                    2.24061839,
-                    0.586803197,
-                    -1.387262994,
-                ],
-            ],
+            [1.61, -1.93, -1.55, -1.65, 2.24, 0.90, -1.40],
+            [0.55, -1.70, -1.27, -0.82, 1.91, 0.96, -1.35],
         ],
         [
-            [
-                [
-                    0.800181091,
-                    -1.890669754,
-                    -0.819629595,
-                    -0.90613045,
-                    1.318200726,
-                    1.037199881,
-                    -1.07554863,
-                ],
-                [
-                    1.984141344,
-                    -0.741079713,
-                    -1.354009029,
-                    -2.278059533,
-                    1.081541622,
-                    0.741795847,
-                    -0.552056494,
-                ],
-            ],
-            [
-                [
-                    0.688761692,
-                    -1.875265943,
-                    -0.825697883,
-                    -1.070119704,
-                    1.629844745,
-                    1.037199881,
-                    -1.534964845,
-                ],
-                [
-                    1.923886082,
-                    -0.716858111,
-                    -1.540599129,
-                    -2.487436943,
-                    1.147415735,
-                    0.725307998,
-                    -0.931222447,
-                ],
-            ],
+            [1.98, -1.37, -1.19, -2.14, 2.01, 0.86, -1.18],
+            [0.82, -1.80, -1.17, -1.29, 1.95, 0.91, -1.18],
         ],
     ]
-)
-# Keep the redundant left elbow on the same solution branch during travel.
-GUIDE = CubicSpline(
-    [0, 0.25, 0.5, 0.75, 1],
-    [
-        [0.663, -1.32, -0.68, -1.284, 1.21, 0.92, -1.53],
-        [0.59, -1.43, -0.58, -1.185, 1.17, 1.0, -1.54],
-        [0.60, -1.61, -0.64, -1.04, 1.32, 1.0, -1.53],
-        [0.57, -1.82, -0.71, -0.82, 1.37, 1.0, -1.47],
-        [0.46, -2.06, -0.83, -0.44, 1.28, 1.0, -1.22],
-    ],
 )
 MCP = [2, 6, 10, 14, 18]
 GRASP = CLOSED.copy()
 GRASP[:, MCP] += [[0.319, 0.173, 0.161, 0.168, 0.184], [0.209, 0.070, 0.090, 0.113, 0.122]]
-GRASP[0, [3, 7, 11, 15, 19]] += [0.012, 0.05, 0.05, 0.05, 0.05]
+# Seat the thumb against the inner lip and wrap the little finger around
+# the outside curve before taking the weight of the pan.
+GRASP[0, [3, 4, 7, 11, 15, 19]] += [0.012, -0.10, 0.05, 0.05, 0.05, 0.11]
 OPEN = CLOSED.copy()
 OPEN[:, MCP] -= [[0.13, 0.14, 0.14, 0.14, 0.14], [0.12, 0.10, 0.10, 0.10, 0.10]]
 
 
-def pose(robot, u, z, fingers=GRASP, angle=(0, 0, 0)):
-    """Solve both palms at horizontal progress u and wrist lift z (mm)."""
-    pivots = (1 - u) * SEEDS[0] + u * SEEDS[1]
-    seeds = pivots[0] + (pivots[1] - pivots[0]) * z / 92
-    seeds[0] += (
-        (1 - u) * (-angle[0] / 8.5) * np.array([-0.038, 0.015, 0.068, 0, -0.070, 0.032, 0.064])
-    )
-    seeds[0] += u * np.array([0.031, -0.034, -0.06, 0, 0.11, -0.045, -0.052])
-    seeds[0] += (-angle[0] / 8.5) * (GUIDE(u) - seeds[0])
+def pose(robot, u, z, fingers, load=0, offset=(0, 0)):
+    """Solve both wrists along the worktop path, in mm relative to the skillet."""
+    # The left fingers span the restored arc. The right web faces the bowl.
     goals = PALMS.copy()
-    goals[:, :3] = Rotation.from_euler("xyz", angle, degrees=True).as_matrix() @ goals[:, :3]
-    goals[:, :3, 3] += [*(START[0, :2] + u * (START[2, :2] - START[0, :2])), z]
-    goals[0, 2, 3] += 5.9
-    goals[1, 2, 3] -= 2.0
+    for i, yaw in enumerate((35, START_YAW)):
+        goals[i, :3] = Rotation.from_euler("z", yaw, degrees=True).as_matrix() @ goals[i, :3]
+    # Compensate for unequal pad and wrist deflection as the load shifts.
+    angles = load * np.array([-5.5 - 2 * u, 5.1 + 2 * u, 0])
+    goals[:, :3] = Rotation.from_euler("xyz", angles, degrees=True).as_matrix() @ goals[:, :3]
+    xy = (1 - u) * START[0, :2] + u * START[2, :2] + offset
+    goals[:, :2, 3] += xy
+    goals[:, 2, 3] += z
+    goals[:, 2, 3] += [3.2, -2.0]
     goals[:, :3, 3] = DESK + goals[:, :3, 3] * 0.001
     q = []
     for i, (links, axes, mount) in enumerate(robot.arms):
         arm = links.copy()
-        base = seeds[i]
+        base = (1 - u) * SEEDS[i, 0] + u * SEEDS[i, 1]
         arm[:, :3, :3] = (
             links[:, :3, :3]
             @ Rotation.from_rotvec(axes * (base - robot.home[i, :7])[:, None]).as_matrix()
@@ -231,44 +145,48 @@ def plan(robot):
         add(label, [rows[-1][1]] * n)
 
     add("Reach", [robot.home])
-
-    def reach_path(u, n):
-        end = pose(robot, u, 81 + 10 * u, OPEN)
-        a = ramp(n)[:, None, None]
-        path = robot.home + a * (end - robot.home)
-        path[:, 1 - u, :7] += 4 * a[:, 0] * (1 - a[:, 0]) * np.array([-0.21, 0, 0, -0.265, 0, 0, 0])
-        return path
-
-    add("Reach", reach_path(0, 165))
-    add("Descend", [pose(robot, 0, 11 + (1 - u) * 70, OPEN) for u in ramp(52)])
+    # Arc over the trivet, then approach the wall almost vertically.
+    edge = pose(robot, 0, 66, OPEN, offset=(-15, 35))
+    approach = joint_spline(robot.home.ravel(), (166, edge.ravel()))
+    t = ramp(166)
+    approach[:, 0] -= 0.11 * 4 * t * (1 - t)
+    add("Reach", approach)
+    add(
+        "Descend",
+        [pose(robot, 0, 11 + 55 * t, OPEN, offset=(-15 * t * t, 35 * t * t)) for t in 1 - ramp(60)],
+    )
     pause("Align", 10)
     pre = CLOSED.copy()
     pre[0, MCP] -= [0.122, 0.038, 0.038, 0.038, 0.038]
     pre[1, MCP] += [0.085, 0.032, 0.032, 0.03, 0.026]
-    move("Close", 28, pose(robot, 0, 3, pre))
-    move("Clamp", 40, pose(robot, 0, 2))
+    move("Close", 28, pose(robot, 0, [6, 3], pre))
+    clamp = GRASP.copy()
+    clamp[0, [2, 14]] += [0.044, -0.024]
+    move("Clamp", 55, pose(robot, 0, 2, clamp))
     pause("Grip", 12)
     firm = GRASP.copy()
-    firm[:, MCP] += [[0.065, 0.027, 0.026, 0.026, 0.027], [0.027, 0.018, 0.009, 0.009, 0.009]]
-
-    # Counter the unequal deflection of the pads under load by adjusting
-    # the commanded palm frames. Only the robot joint drives are actuated.
-    def lift(u):
-        v = min(1, u / 0.59)
-        return pose(
-            robot, 0, 2 + u * 51, GRASP + (firm - GRASP) * u, angle=np.array([-8.5, 7.0, 0]) * v
-        )
-
-    add("Lift", [lift(u) for u in ramp(60)])
-    add("Transfer", [pose(robot, u, 53, firm, angle=[-8.5, 7.0, 0]) for u in ramp(142)])
-    add("Lower", [pose(robot, 1, 53 - 11.7 * u, firm, angle=[-8.5, 7.0, 0]) for u in ramp(65)])
+    firm[:, MCP] += [[0.095, 0.027, 0.026, 0.026, 0.012], [0.027, 0.018, 0.009, 0.009, 0.009]]
+    add(
+        "Lift",
+        [
+            pose(robot, 0, 2 + 41 * u, clamp + (firm - clamp) * u, min(1, u / 0.61))
+            for u in ramp(60)
+        ],
+    )
+    add("Transfer", [pose(robot, u, 43, firm, 1) for u in ramp(108)])
+    add("Lower", [pose(robot, 1, 43 - 10 * u, firm, 1) for u in ramp(29)])
     pause("Seat", 8)
     loose = OPEN.copy()
     loose[0, 2] -= 0.21
     loose[1, 2] -= 0.07
-    move("Release", 48, pose(robot, 1, 41.3, loose, [-8.5, 7.0, 0]))
-    move("Clear", 60, pose(robot, 1, 91, OPEN))
-    add("Withdraw", reach_path(1, 130)[::-1])
+    move("Release", 65, pose(robot, 1, 33, loose, 1))
+    move("Clear", 60, pose(robot, 1, 78, OPEN))
+    # Keep the open right fingers above the projecting handle during return.
+    retreat = joint_spline(rows[-1][1], (166, robot.home.ravel()))
+    t = ramp(166)
+    retreat[:, 28] -= 0.21 * 4 * t * (1 - t)
+    retreat[:, 31] -= 0.22 * 4 * t * (1 - t)
+    add("Withdraw", retreat)
     pause("Settle", 145)
     q = np.stack([q for _, q in rows]).reshape(-1, 2, 28)
     require(

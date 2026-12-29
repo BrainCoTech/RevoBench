@@ -34,6 +34,7 @@ class LevelPlate:
             "Unexpected physics setup",
         )
         self.robot = robot
+        robot.set_hand_friction(0.95, 0.85)
         self.robot_links = reporting_links(robot)
         require(len(self.robot_links) == 66, "Incomplete robot reporting")
         physics = UsdUtils.StageCache.Get().Find(robot.sid)

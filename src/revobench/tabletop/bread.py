@@ -110,10 +110,13 @@ class TurnBread:
         self.poses = np.stack([body.get_transforms()[0] for body in self.bodies])
 
     def show(self):
-        from ..physics import show_pose
+        from pxr import Gf
 
-        for obj, pose in zip(self.objs, self.poses, strict=True):
-            show_pose(obj, pose)
+        from ..physics import matrices
+
+        # Use the same full-precision transforms as the MT fingertips.
+        for obj, matrix in zip(self.objs, matrices(self.poses), strict=True):
+            obj.GetAttribute("xformOp:transform").Set(Gf.Matrix4d(matrix.T.tolist()))
 
     def before_step(self):
         if self.part:

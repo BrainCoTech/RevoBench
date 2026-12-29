@@ -9,7 +9,17 @@ from scipy.interpolate import CubicSpline
 
 from ..motion import joint_spline
 from .safety import reporting_links, require, verify_motion
-from .verify_erase import DIGITS, SUBSTEPS, Contact, Sample, check
+from .verify_erase import (
+    DIGITS,
+    SIZE,
+    SUBSTEPS,
+    TARGET,
+    Chalk,
+    Contact,
+    Sample,
+    check,
+    footprint,
+)
 
 # Offline IK solutions in Public joint_names order (radians). Finger targets
 # come from the exposed rubber surfaces, including the oblique thumb tip.
@@ -857,6 +867,17 @@ def decode(actor, collider):
     return ("desk" if name == "Table" else name), "_DIP_rubber_link/" in path
 
 
+@lru_cache(maxsize=1)
+def slate_texture():
+    """Keep the Kit texture alive after Skills releases the completed session."""
+    from omni import ui
+
+    # A PNG is decoded as sRGB. DynamicTextureProvider accepts linear RGBA8.
+    v = np.arange(256) / 255
+    linear = np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+    return ui.DynamicTextureProvider("RevoBenchSlate"), np.rint(linear * 255).astype("uint8")
+
+
 class Erase:
     robot = "tabletop_revotron"
     actions = ("Erase board",)
@@ -882,15 +903,28 @@ class Erase:
         self.report_count = 0
         self.result = None
         self.poses = self.read()
+        self.chalk = Chalk()
+        self.published = None
+        self.texture = robot.stage.GetPrimAtPath("/World/materials/slate/diffuseTexture")
 
     def read(self):
         return tuple(tuple(map(float, body.get_transforms()[0])) for body in self.bodies)
 
     def show(self):
+        from pxr import Sdf
+
         from ..physics import show_pose
 
         for prim, pose in zip(self.objects, self.poses, strict=True):
             show_pose(prim, np.asarray(pose))
+        if self.published != self.chalk.sliding_steps:
+            provider, linear = slate_texture()
+            provider.set_data_array(linear[self.chalk.rgba()], [SIZE, SIZE])
+            if self.published is None:
+                self.texture.GetAttribute("inputs:file").Set(
+                    Sdf.AssetPath("dynamic://RevoBenchSlate")
+                )
+            self.published = self.chalk.sliding_steps
 
     def before_step(self):
         # Manipulation.step installs this tick's endpoint. Interpolate only
@@ -942,7 +976,9 @@ class Erase:
                     finger = DIGITS.index(digit) if digit in DIGITS else 5
                     self.row.loads[int(side == "right"), finger] += force / SUBSTEPS
         index, little = links[self.knuckles, 2]
-        self.row.samples.append(Sample(*self.poses, elbow, contacts, float(index - little) * 1000))
+        sample = Sample(*self.poses, elbow, contacts, float(index - little) * 1000)
+        self.row.samples.append(sample)
+        self.chalk.update(sample)
 
     def step(self):
         label, q = self.plan[len(self.frames)]
@@ -969,7 +1005,10 @@ class Erase:
             np.allclose(self.masses_kg, [0.35, 0.06], rtol=0, atol=1e-6),
             "Unexpected runtime masses",
         )
-        return {**check(self.frames), "safety": motion}
+        mask = footprint()
+        result = check(self.frames, mask=mask)
+        require(np.array_equal(mask, self.chalk.wiped[TARGET]), "Live wipe differs from trace")
+        return {**result, "safety": motion}
 
     def run(self, sim, index):
         require(sim is self.robot and index == 0 and not self.frames, "Reset the scene first")

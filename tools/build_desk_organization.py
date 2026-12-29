@@ -1,14 +1,42 @@
 """Add a spring-loaded desk lamp switch (usd-core 24.5, mm)."""
 
-from build_bun_weighing import IVORY, PAD, orient, slab
-from build_precision_weighing import MODELS, box, layer, mm, physx, rigid, xform
+import math
+
+from build_bun_weighing import IVORY, orient, slab
+from build_common import MODELS, box, layer, mm, physx, rigid, xform
 from pxr import Gf, Sdf, UsdGeom, UsdLux, UsdPhysics, UsdShade
 
 SWITCH = (-318, 467, 827.5)
+PAD = (0.035, 0.085, 0.113)
+
+
+def earcups(sim):
+    # Match the original earcup cylinders with a finer rolling surface.
+    # The low-resolution default collision tessellation rocks on the mat.
+    n = 64
+    for side in ("left", "right"):
+        path = f"/over_ear_headphones/Colliders/hp_earcup_{side}"
+        cup = UsdGeom.Mesh.Define(sim, path)
+        pts = [
+            Gf.Vec3f(0.036 * math.cos(a), 0.036 * math.sin(a), z)
+            for z in (-0.019, 0.019)
+            for a in (math.tau * i / n for i in range(n))
+        ]
+        faces = [list(reversed(range(n))), list(range(n, 2 * n))]
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append([i, j, n + j, n + i])
+        cup.CreatePointsAttr(pts)
+        cup.CreateFaceVertexCountsAttr([len(f) for f in faces])
+        cup.CreateFaceVertexIndicesAttr([v for f in faces for v in f])
+        cup.CreateExtentAttr(UsdGeom.PointBased.ComputeExtent(pts))
+        cup.CreateSubdivisionSchemeAttr("none")
+        UsdPhysics.MeshCollisionAPI.Apply(cup.GetPrim()).CreateApproximationAttr("convexHull")
 
 
 def main():
     display, sim = layer(), layer()
+    earcups(sim)
     display.SetDefaultPrim(UsdGeom.Xform.Define(display, "/World").GetPrim())
     UsdGeom.Xform.Define(display, "/World/Objects")
     grip = UsdPhysics.MaterialAPI.Apply(UsdShade.Material.Define(sim, "/Guide").GetPrim())

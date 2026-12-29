@@ -23,7 +23,7 @@ def Xform "World" (
         def Xform "pipette"
         {
             quatf xformOp:orient = (1, 0, 0, 0)
-            double3 xformOp:translate = (-0.321, 0.38, 0.8585)
+            double3 xformOp:translate = (-0.321, 0.38, 0.86015)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
@@ -35,9 +35,9 @@ def Xform "World" (
 
         def Xform "glassware"
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
+            quatf xformOp:orient = (1, 0, 0, 0)
             double3 xformOp:translate = (-0.08, 0.55, 0.8225)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/insert_pipette_glassware.usdc@
@@ -48,29 +48,53 @@ def Xform "World" (
 
         def Cube "Stand"
         {
-            color3f[] primvars:displayColor = [(0.12, 0.15, 0.18)]
+            color3f[] primvars:displayColor = [(0.019, 0.035, 0.057)]
             double size = 1
-            float3 xformOp:scale = (0.075, 0.06, 0.03)
-            double3 xformOp:translate = (-0.2835, 0.38, 0.8375)
+            float3 xformOp:scale = (0.05, 0.014, 0.002)
+            double3 xformOp:translate = (-0.27, 0.38, 0.8522000000000001)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Xform "Housing" (
+                references = @../models/insert_pipette_stand.usdc@
+            )
+            {
+                float3 xformOp:scale = (20, 71.42857, 500)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
         }
 
         def Cube "Rest0"
         {
-            color3f[] primvars:displayColor = [(0.12, 0.15, 0.18)]
+            color3f[] primvars:displayColor = [(0.019, 0.035, 0.057)]
             double size = 1
-            float3 xformOp:scale = (0.025, 0.004, 0.012)
-            double3 xformOp:translate = (-0.3035, 0.3863, 0.8585)
+            float3 xformOp:scale = (0.03, 0.0024, 0.0058000004)
+            double3 xformOp:translate = (-0.277, 0.3885, 0.8562000000000001)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Xform "Housing" (
+                references = @../models/insert_pipette_rest0.usdc@
+            )
+            {
+                float3 xformOp:scale = (33.333332, 416.66666, 172.41379)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
         }
 
         def Cube "Rest2"
         {
-            color3f[] primvars:displayColor = [(0.12, 0.15, 0.18)]
+            color3f[] primvars:displayColor = [(0.019, 0.035, 0.057)]
             double size = 1
-            float3 xformOp:scale = (0.025, 0.004, 0.012)
-            double3 xformOp:translate = (-0.3035, 0.3737, 0.8585)
+            float3 xformOp:scale = (0.03, 0.0024, 0.0058000004)
+            double3 xformOp:translate = (-0.277, 0.3715, 0.8562000000000001)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+            def Xform "Housing" (
+                references = @../models/insert_pipette_rest2.usdc@
+            )
+            {
+                float3 xformOp:scale = (33.333332, 416.66666, 172.41379)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
         }
     }
 

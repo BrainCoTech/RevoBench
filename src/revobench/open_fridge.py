@@ -17,7 +17,7 @@ HOOK = np.array([
     0, 0.12, 1.12, 0.57,
 ])
 GRASP = np.array([
-    1.40, 1.26, 0.79, 0.49, 0.22,
+    1.40, 1.26, 0.70, 0.49, 0.22,
     0, 0.33, 1.29, 0.60,
     0, 0.44, 1.31, 0.60,
     0, 0.38, 1.31, 0.61,
@@ -33,6 +33,7 @@ class OpenFridge:
     handle = HANDLE
 
     def __init__(self, sim):
+        sim.set_hand_friction(0.95, 0.85)
         self.model = sim.stage.GetPrimAtPath("/World/Objects/door")
         self.door = sim.view.create_rigid_body_view("/Door")
         self.pivot = self.pose()[:3].copy()
@@ -88,12 +89,12 @@ class OpenFridge:
         q[1, 7:] = fingers
         return q
 
-    def pull(self, sim, degrees, ticks):
+    def pull(self, sim, degrees, ticks, grasp=GRASP):
         self.pull_frames = 0
         self.contact_angle = 0.0
         for t in np.arange(1, ticks + 1) / ticks:
             angle = degrees * t * t * (3 - 2 * t)
-            yield sim.step(self.reach(sim, angle, GRIP, GRASP), "Pulling")
+            yield sim.step(self.reach(sim, angle, GRIP, grasp), "Pulling")
             if np.count_nonzero(self.grip_forces() > 0.1) >= 2:
                 self.pull_frames += 1
                 self.contact_angle = max(self.contact_angle, self.angle())
@@ -109,9 +110,13 @@ class OpenFridge:
         yield from sim.move(ready, 67, "Reaching")
         yield from sim.move(self.reach(sim, 0, [0.106, -0.139, 0]), 22, "Aligning")
         yield from sim.move(self.reach(sim, 0, [0.044, -0.134, 0]), 28, "Hooking")
-        yield from sim.move(self.reach(sim, 0, GRIP, GRASP), 22, "Gripping")
-        yield from self.pull(sim, 60, 114)
-        yield from sim.move(self.reach(sim, 60, [0.054, -0.137, 0]), 15, "Releasing")
+        # Keep the middle knuckle behind the handle as the thumb lets go.
+        grasp = GRASP.copy()
+        grasp[2] = 0.60
+        grasp[10] = 0.565
+        yield from sim.move(self.reach(sim, 0, GRIP, grasp), 22, "Gripping")
+        yield from self.pull(sim, 60, 114, grasp)
+        yield from sim.move(self.reach(sim, 60, [0.060, -0.139, 0]), 20, "Releasing")
         yield from sim.move(self.reach(sim, 60, [0.113, -0.144, 0]), 27, "Clearing")
         yield from sim.move(self.reach(sim, 60, [0.118, -0.184, 0]), 28, "Withdrawing")
         yield from sim.move(rest, 70, "Lowering arm")

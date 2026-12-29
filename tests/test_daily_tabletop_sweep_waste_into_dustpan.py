@@ -183,12 +183,19 @@ class SweepTests(unittest.TestCase):
             ],
             [0.95, 0.85, 0],
         )
-        for name, mass in zip(BODIES, [0.11, 0.08, 0.006, 0.006, 0.006], strict=True):
+        for name, mass in zip(BODIES, [0.11, 0.08, 0.0009, 0.0012, 0.0008], strict=True):
             p = physics.GetPrimAtPath("/" + name)
             self.assertTrue(p.HasAPI(UsdPhysics.RigidBodyAPI))
             self.assertFalse(UsdPhysics.RigidBodyAPI(p).GetKinematicEnabledAttr().Get())
             self.assertAlmostEqual(UsdPhysics.MassAPI(p).GetMassAttr().Get(), mass)
             self.assertEqual(p.GetAttribute("physxContactReport:threshold").Get(), 0)
+            self.assertFalse(p.GetAttribute("physxRigidBody:disableGravity").Get())
+            displayed = scene.GetPrimAtPath("/World/Objects/" + name)
+            self.assertEqual(set(displayed.GetChildrenNames()), set(p.GetChildrenNames()))
+            self.assertEqual(
+                displayed.GetAttribute("xformOp:transform").Get(),
+                p.GetAttribute("xformOp:transform").Get(),
+            )
             for c in p.GetChildren():
                 self.assertTrue(c.HasAPI(UsdPhysics.CollisionAPI))
                 self.assertAlmostEqual(
@@ -196,12 +203,32 @@ class SweepTests(unittest.TestCase):
                 )
                 self.assertEqual(c.GetAttribute("physxCollision:restOffset").Get(), 0)
                 v = scene.GetPrimAtPath("/World/Objects" + str(c.GetPath()))
+                for attr in ("points", "faceVertexIndices", "faceVertexCounts"):
+                    self.assertEqual(c.GetAttribute(attr).Get(), v.GetAttribute(attr).Get())
                 dirs = np.random.default_rng(28).normal(size=(3, 128))
 
                 def extent(mesh, dirs=dirs):
                     return (np.array(mesh.GetAttribute("points").Get()) @ dirs).max(0)
 
                 np.testing.assert_allclose(extent(c), extent(v), atol=1e-7)
+
+    def test_construction(self):
+        stage = Usd.Stage.Open(str(ROOT / "models" / (NAME + ".usdc")))
+        objects = stage.GetPrimAtPath("/World/Objects")
+        brush = objects.GetChild("brush")
+        bundles = [p for p in brush.GetChildren() if p.GetName().startswith("bristles_")]
+        self.assertEqual(len(bundles), 66)
+        self.assertEqual(Sweep.actions, ("Sweep into Pan",))
+        widths, prints = set(), set()
+        for name in PAPERS:
+            item = objects.GetChild(name)
+            self.assertTrue(any(p.GetName().startswith("crease_") for p in item.GetChildren()))
+            core = item.GetChild("paper")
+            widths.add(round(np.ptp(np.asarray(core.GetAttribute("points").Get())[:, 0]) * 1000))
+            uv = np.asarray(core.GetAttribute("primvars:st").Get())
+            prints.add(int(6 * uv[:, 1].mean()))
+        self.assertEqual(len(widths), 3)
+        self.assertEqual(len(prints), 3)
 
     def test_mt(self):
         samples = []

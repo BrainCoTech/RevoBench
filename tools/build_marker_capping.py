@@ -3,7 +3,7 @@
 from math import cos, pi, sin
 
 from build_bun_weighing import hull, object_pair, surface
-from build_precision_weighing import MODELS, layer, xform
+from build_common import MODELS, layer, xform
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade
 
 CREAM = (0.91, 0.89, 0.81)

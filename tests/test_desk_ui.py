@@ -110,7 +110,7 @@ class DeskUI(unittest.TestCase):
             self.assertEqual(s.index, 0)
             self.assertFalse(s.chaining)
         self.assertFalse(self.panel.has_skills("real2sim_desk_tidy"))
-        s.select("fold_glasses")
+        s.select("insert_peg")
         self.assertIsNone(s.run_all)
 
     def test_burger_chains_six_layers_in_one_session(self):

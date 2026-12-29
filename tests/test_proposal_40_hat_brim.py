@@ -305,10 +305,9 @@ class TestScans(unittest.TestCase):
             self.assertEqual(root.GetAttribute("physxRigidBody:sleepThreshold").Get(), 0)
             self.assertEqual(root.GetAttribute("physxContactReport:threshold").Get(), 0)
             self.assertAlmostEqual(root.GetAttribute("physics:mass").Get(), MASSES[i])
-            np.testing.assert_allclose(
+            np.testing.assert_array_equal(
                 UsdGeom.Xformable(root).GetLocalTransformation(),
                 UsdGeom.Xformable(visible).GetLocalTransformation(),
-                atol=2e-6,
             )
             self.assertEqual(root.GetChildrenNames(), visible.GetChildrenNames())
             faces = 0
@@ -342,15 +341,19 @@ class TestScans(unittest.TestCase):
                 st = np.asarray(mesh.GetAttribute("primvars:st").Get())
                 self.assertEqual(st.shape, (len(mesh.GetAttribute("points").Get()), 2))
                 self.assertTrue(np.isfinite(st).all())
+                normals = np.asarray(mesh.GetAttribute("normals").Get())
+                self.assertEqual(normals.shape, (len(st), 3))
+                np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1, atol=1e-5)
                 mat = mesh.GetRelationship("material:binding").GetTargets()[0]
-                path = (
-                    display.GetPrimAtPath(mat).GetChild("Color").GetAttribute("inputs:file").Get()
-                )
+                material = display.GetPrimAtPath(mat)
+                surface = material.GetChild("Surface")
+                self.assertAlmostEqual(surface.GetAttribute("inputs:roughness").Get(), 0.85)
+                path = material.GetChild("Color").GetAttribute("inputs:file").Get()
                 textures.add(Path(path.resolvedPath))
             self.assertEqual(faces, (134830, 39138)[i])
             self.assertEqual(len(textures), (2, 1)[i])
-            size = (1024, 2048)[i]
             for path in textures:
+                size = 3072 if path.stem.endswith("_cap_1") else (1024, 2048)[i]
                 with Image.open(path) as image:
                     self.assertEqual(image.size, (size, size))
                     image.verify()

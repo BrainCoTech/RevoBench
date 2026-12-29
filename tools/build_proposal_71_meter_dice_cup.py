@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from build_proposal_27_reindex_tubes import hull
 from build_proposal_28_extract_l_piece import mesh, physics_material
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt

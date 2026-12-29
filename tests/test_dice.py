@@ -75,6 +75,24 @@ class DiceTests(unittest.TestCase):
         policy.reset((4, 4))
         np.testing.assert_array_equal(policy.error, 0)
 
+    def test_clearance_is_independent_of_the_other_die(self):
+        policy = Policy()
+        profiles = {}
+        for left in range(1, 7):
+            for right in range(1, 7):
+                policy.reset((left, right))
+                self.assertEqual(policy.offsets.shape, (max(policy.cfg["feedback_end"]), 2, 21))
+                self.assertTrue(np.isfinite(policy.offsets).all())
+                for side, face in enumerate((left, right)):
+                    offsets = policy.offsets[:, side]
+                    reference = profiles.setdefault((side, face), offsets.copy())
+                    np.testing.assert_array_equal(offsets, reference)
+                    if face == 1:
+                        np.testing.assert_array_equal(offsets, 0)
+                    else:
+                        self.assertTrue((offsets[-1, [13, 17]] < 0).all())
+                        self.assertGreater(np.abs(offsets[:, :13]).max(), 0)
+
     def test_another_turn_starts_a_fresh_episode_with_the_selected_faces(self):
         class Session:
             def __init__(self, stage, edits, scene, controller):

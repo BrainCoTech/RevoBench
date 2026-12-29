@@ -15,32 +15,20 @@
 )
 
 def Xform "World" (
-    prepend references = @../models/studio.usdc@
+    prepend references = [
+        @../models/studio.usdc@,
+        @../models/open_stapler.usdc@
+    ]
 )
 {
-    def "Objects"
-    {
-        def Xform "stapler"
-        {
-            double3 xformOp:translate = (0.00415, 0.5982, 0.8245)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-
-            def "Model" (
-                prepend references = @../models/stapler.usdc@
-            )
-            {
-            }
-        }
-    }
-
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 34
         float horizontalAperture = 24
-        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.2795489882005777)
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.54105545)
         float verticalAperture = 15
-        matrix4d xformOp:transform = ( (-0.929577903322658, 0.36862572028312307, 0, 0), (-0.28785929057116294, -0.7259060370924977, 0.6246578696730978, 0), (0.23026495713876685, 0.5806681527847162, 0.7808985502966872, -0), (0.0642962640913239, 0.762138413823907, 1.0828393616756191, 0.9999999999999999) )
+        matrix4d xformOp:transform = ( (-0.9015230574682735, 0.4327310675847713, 0, 0), (-0.2767275505271438, -0.5765157302648829, 0.7687987223821301, 0), (0.3326830918942274, 0.6930897747796404, 0.6394908321966813, 0), (0.155, 0.949, 1.234, 1) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 }

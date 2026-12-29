@@ -101,7 +101,9 @@ def plan(robot):
     rest = robot.home
     left = [-97, 0, 90, -27]
     wrap = [0, 0, 90, -27]
-    above = [0, 0, 255, 8]
+    # Approach just above the crown with a relaxed wrist. Finish aligning
+    # the pinch while descending to the skirt.
+    above = [0, 0, 236, 12]
     start = [0, 0, CAP_BASE, 8]
     end = [0, 0, CAP_BASE + 2.45, 64]
     clear = [0, 0, 242, 64]

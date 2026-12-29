@@ -9,12 +9,12 @@ from pxr import Gf, Usd, UsdGeom, UsdPhysics, UsdShade
 ROOT = Path(__file__).resolve().parents[1] / "src/revobench"
 # Mass (kg), initial translation (m), yaw (degrees), number of physical shapes.
 PARTS = {
-    "fixture": (3.0, (0, 0.56, 0.8225), 0, 299),
+    "fixture": (3.0, (0, 0.56, 0.8225), 0, 369),
     "nut": (0.072, (-0.213, 0.472, 0.8347), 0, 150),
     "gear60": (0.160, (-0.076, 0.622, 0.8347), 3, 92),
     "gear40": (0.085, (0.024, 0.472, 0.8347), 0, 72),
     "gear20": (0.028, (0.084, 0.622, 0.8347), 9, 52),
-    "plug": (0.042, (0.205, 0.472, 0.8347), 0, 3),
+    "plug": (0.042, (0.205, 0.472, 0.8345), 0, 3),
 }
 
 
@@ -80,11 +80,15 @@ class AssemblyAssets(unittest.TestCase):
                 twin = display.GetChild(shape.GetName())
                 self.assertEqual(shape.GetTypeName(), twin.GetTypeName())
                 self.assertEqual(self.world(shape), self.world(twin))
-                for key in (
-                    ("size",)
-                    if shape.IsA(UsdGeom.Cube)
-                    else ("radius", "height", "axis")
-                ):
+                if shape.IsA(UsdGeom.Mesh):
+                    keys = ("points", "faceVertexCounts", "faceVertexIndices", "subdivisionScheme")
+                    hull = UsdPhysics.MeshCollisionAPI(shape)
+                    self.assertEqual(hull.GetApproximationAttr().Get(), "convexHull")
+                elif shape.IsA(UsdGeom.Cube):
+                    keys = ("size",)
+                else:
+                    keys = ("radius", "height", "axis")
+                for key in keys:
                     self.assertEqual(
                         shape.GetAttribute(key).Get(), twin.GetAttribute(key).Get()
                     )
@@ -104,6 +108,18 @@ class AssemblyAssets(unittest.TestCase):
                 surface = UsdPhysics.MaterialAPI(material.GetPrim())
                 self.assertEqual(surface.GetStaticFrictionAttr().Get(), 1)
                 self.assertEqual(surface.GetDynamicFrictionAttr().Get(), 1)
+
+    def test_machined_surfaces_keep_texture_coordinates_and_packaged_grain(self):
+        for name in ("fixture/GearBed", "fixture/NutBed", "gear40/web_1", "plug/grip_3"):
+            with self.subTest(name=name):
+                part = self.view.GetPrimAtPath("/World/Objects/" + name)
+                uv = UsdGeom.PrimvarsAPI(part).GetPrimvar("st").Get()
+                self.assertEqual(len(uv), len(UsdGeom.Mesh(part).GetPointsAttr().Get()))
+                material, _ = UsdShade.MaterialBindingAPI(part).ComputeBoundMaterial()
+                tex = material.GetPrim().GetChild("Grain")
+                asset = tex.GetAttribute("inputs:file").Get()
+                self.assertEqual(asset.path, "../textures/assembly_bench.png")
+                self.assertTrue(asset.resolvedPath)
 
     def test_mating_threads_are_right_handed_with_four_mm_lead(self):
         for name, turns, origin, radius in [

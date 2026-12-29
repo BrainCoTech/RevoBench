@@ -3,8 +3,8 @@
     customLayerData = {
         dictionary cameraSettings = {
             dictionary Perspective = {
-                double3 position = (0.48, 1.51, 1.77)
-                double3 target = (0.065, 0.485, 1.032)
+                double3 position = (0.82, 2.025, 1.82)
+                double3 target = (0, 0.32, 1.065)
             }
             string boundCamera = "/OmniverseKit_Persp"
         }
@@ -12,11 +12,53 @@
     defaultPrim = "World"
     metersPerUnit = 1
     upAxis = "Z"
-    subLayers = [@./cup_hang.usda@]
 )
 
 def Xform "World" (
-    prepend references = @../models/desk_cup.usdc@
+    prepend references = [
+        @../models/desk_cup.usdc@,
+        @../models/studio.usdc@
+    ]
 )
 {
+    def "Objects"
+    {
+        def Xform "cup_holder"
+        {
+            quatf xformOp:orient = (0.70710678, 0, 0, -0.70710678)
+            float3 xformOp:scale = (1.5, 1.5, 1.5)
+            double3 xformOp:translate = (-0.125, 0.47, 0.8225)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def "Model" (
+                prepend references = @../models/cup_holder.usdc@
+            )
+            {
+            }
+        }
+
+        def Xform "cup_forest_green"
+        {
+            double3 xformOp:translate = (0.125, 0.47, 0.8225)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+            def "Model" (
+                prepend references = @../models/cup_forest_green.usdc@
+            )
+            {
+            }
+        }
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.9675834140610678)
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9295779033226579, 0.36862572028312296, 2.775557561562892e-17, 0), (-0.28785929057116283, -0.7259060370924976, 0.6246578696730976, 0), (0.23026495713876674, 0.5806681527847162, 0.7808985502966872, -0), (0.10280858853254286, 1.0320315384112828, 1.798630288474749, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
 }

@@ -7,15 +7,15 @@ from scipy.spatial.transform import Rotation
 
 from .physics import BODY, STEP
 
-# Right arm, thumb and index for a pinch around the settled crossbar.
+# Palm-up approach to the free bail. The index supports the grip as it rolls.
 # fmt: off
-OPEN = [
-    0.8223254, -0.7964248, -0.7497871, -1.1795123, -1.1851511, 0.8191474, -0.8662257,
-    1.1994072, 1.2983689, 1.2037405, -0.26179, -0.15999, -0.17449, 0.7806277, 0.0000045, 1.0115368,
-]
 GRIP = [
-    0.60677, -0.83471, -0.45818, -1.04327, -1.15571, 0.66374, -0.93583,
-    1.2972898, 1.283862, 1.1000306, -0.26179, -0.15999, -0.17449, 1.1053004, -0.0000757, 0.7866223,
+    0.527934, -0.793514, -0.422392, -1.127946, -1.239203, 0.914776, -0.77905,
+    1.33559, 1.20517, 0.832, -0.0118, 0.332,
+    -0.10984, 0.73506, 0.63641, 0.72245,
+    -0.20935, 1.16683, 0.36744, 0.23639,
+    -0.26, 1.11, 0.98, 0.64,
+    -0.31, 1.16, 0.97, 0.62,
 ]
 # fmt: on
 GOAL = np.array([0.15, -0.08])
@@ -25,56 +25,63 @@ def path(sim):
     def shift(q, delta):
         return sim.shift(q, [[0, 0, 0], delta])
 
-    def pinch(pose):
-        q = sim.home.copy()
-        q[1] = [*pose, *([0, 1.3, 1.3, 0.8] * 3)]
-        return q
-
-    opened, grip = pinch(OPEN), pinch(GRIP)
-    outside = shift(opened, [0.06, 0, 0])
-    high = outside.copy()
-    high[1, :7] = [0.7247, -0.666239, -0.875469, -1.252356, -1.162521, 1.0471, -0.971141]
+    grip = sim.home.copy()
+    grip[1] = GRIP
+    opened = shift(grip, [0.004, 0, -0.013])
+    opened[1, 9] -= 0.295
+    grip = shift(grip, [0.003, 0, -0.0035])
+    grip[1, [9, 13, 17]] -= [0.042, 0.015, 0.009]
+    outside = shift(opened, [0.052, 0, 0])
+    high = shift(outside, [0, 0, 0.058])
     # Approach from the right with the elbow below the shoulder.
     side = (sim.home + high) / 2
     side[1, :7] = [1.21, -0.59, -1.36, -1.76, -0.57, 0.55, -0.46]
-    yield side, 88, "Reaching"
-    yield high, 85, "Reaching"
+    yield side, 100, "Reaching"
+    yield high, 110, "Reaching"
     yield outside, 69, "Lowering hand"
     yield opened, 54, "Aligning"
     yield grip, 66, "Grasping"
 
     # Follow the hinge arc to just short of vertical. Gravity does the rest.
-    radial = np.array([0.11993838, 0, -0.01535108])
-    angle = np.arctan2(-radial[0], radial[2]) * 0.93
+    radial = np.array([0.1234, 0, -0.0137])
+    angle = np.arctan2(-radial[0], radial[2]) * 0.96
     # Roll the wrist about the crossbar as it rises so the forearm stays low.
-    bar = [0.123, 0.4955, 1.038]
+    bar = [0.1264, 0.4985, 1.0397]
     wrist = sim.palms(grip)[1, :3, 3] - bar
-    turn = Rotation.from_euler("y", 16 / 12, degrees=True)
+    turn = Rotation.from_euler("xy", [10 / 12, 26 / 12], degrees=True)
     q, prev = grip, radial
     for a in np.linspace(0, angle, 13)[1:]:
         point = Rotation.from_rotvec([0, a, 0]).apply(radial)
+        # Follow the sleeve as it rolls over the pad. Wait until the
+        # bail clears the rim to curl the distal index joint underneath.
+        point[0] -= 0.006 * min(1, a / angle * 2.5)
         rotated = turn.apply(wrist)
-        q = sim.shift(q, [[0, 0, 0], point - prev + rotated - wrist], [[0, 0, 0], turn.as_rotvec()])
+        q = sim.shift(
+            q, [[0, 0, 0], point - prev + rotated - wrist], [[0, 0, 0], turn.as_rotvec()]
+        )
+        q[1, 15] = GRIP[15] + 0.042 * np.clip((a / angle - 0.25) * 4, 0, 1)
         wrist = rotated
         yield q, 15, "Raising handle"
         prev = point
 
     # The suspended bucket hangs off-centre relative to the fingertips.
-    travel = np.r_[GOAL - [0.036, 0.024], 0]
+    travel = np.r_[GOAL - [0.012, 0.006], 0]
     for delta, ticks, label in (
-        ([0, 0, 0.14], 22, "Lifting"),
+        ([0, 0, 0.095], 22, "Lifting"),
         (travel, 15, "Carrying"),
-        ([0, 0, -0.14], 10, "Lowering"),
+        ([0, 0, -0.092], 17, "Lowering"),
     ):
         for _ in range(12):
             q = shift(q, np.asarray(delta) / 12)
             yield q, ticks, label
     released = q.copy()
     released[1, 7:] = opened[1, 7:]
+    released[1, [13, 17]] -= 0.074
+    released = shift(released, [0, 0, -0.013])
     yield released, 60, "Releasing"
-    clear = shift(released, [0.1, 0, 0])
+    clear = shift(released, [0.1, 0, 0.018])
     yield clear, 81, "Withdrawing"
-    yield shift(clear, [0, 0, 0.1]), 78, "Withdrawing"
+    yield shift(clear, [0, 0, 0.06]), 78, "Withdrawing"
 
 
 class Bucket:

@@ -6,14 +6,14 @@ from scipy.spatial.transform import Rotation
 
 from .physics import BODY, STEP, show_pose
 
-# Right thumb and four fingers in the calibrated grasp.
+# Oppose the thumb and the four distal pads around the tapered cup.
 # fmt: off
 GRIP = np.array([
-    1.0319611, 0.1352714, 0.8361662, 1.4834999, 0.4937911,
-    0.1341868, 1.1092977, 0.6508801, 1.0052863,
-    0.2140353, 1.2634463, 0.7422512, 0.8401358,
-    0.26179, 1.2291124, 0.7894527, 0.9215776,
-    0.1745, 1.1636394, 0.6188038, 1.2886512,
+    1.2366, 0.3295, -0.0490, 1.3254, 0.4693,
+    -0.0234, 0.5555, 0.4619, 0.8417,
+    -0.0230, 0.7272, 0.4391, 0.8150,
+    -0.0237, 0.7141, 0.4115, 0.8282,
+    -0.0372, 0.6963, 0.0160, 1.3445,
 ])
 # fmt: on
 
@@ -29,13 +29,6 @@ def reach(sim, q, point, rotation):
     return sim.shift(q, [[0, 0, 0], point - hand[:3, 3]], [[0, 0, 0], turn.as_rotvec()])
 
 
-def follow(sim, keys, ticks, label):
-    curve = PchipInterpolator(np.linspace(0, 1, len(keys)), keys)
-    t = np.arange(1, ticks + 1) / ticks
-    for q in curve(t**3 * (10 + t * (6 * t - 15))):
-        yield sim.step(q, label)
-
-
 class Cup:
     actions = ("Hang Cup",)
     target = "cup_forest_green"
@@ -46,17 +39,12 @@ class Cup:
         self.cup = sim.view.create_rigid_body_view("/cup")
         self.rack = sim.view.create_rigid_body_view("/rack")
         self.objects = sim.stage.GetPrimAtPath("/World/Objects")
-        for body in (sim.hand, self.cup):
-            material = body.get_material_properties()
-            material[..., :2] = [1, 0.9]
-            material[..., 2] = np.minimum(material[..., 2], 0)  # Keep compliant pads.
-            body.set_material_properties(material, np.array([0], np.int32))
         hands = [n for n in sim.meta.link_names if n.startswith(("right_", "left_"))]
         self.contacts = sim.view.create_rigid_contact_view(
             "/cup", ["/rack", *(f"{BODY}/{n}" for n in hands)]
         )
-        self.segments = [
-            [1 + hands.index(f"right_{finger}_{part}_Link") for part in ("MCP", "PIP", "DIP")]
+        self.tips = [
+            1 + hands.index(f"right_{finger}_DIP_Link")
             for finger in ("thumb", "index", "middle", "ring", "little")
         ]
 
@@ -77,26 +65,46 @@ class Cup:
             [-0.00622026, 0.90406176, 0.42735658]
         )
 
-    def motion(self, goal, rotation):
-        # Remeasure the cup-to-palm offset after each phase to allow for slip.
+    def carry(self, tip, axis):
+        # Turn the rim toward the peg while keeping the thumb above the little
+        # finger. Share the roll between the shoulder and wrist, palm down.
         cup, current = pose(self.cup.get_transforms()[0])
         palm, hand = self.palm()
-        turn = (rotation * current.inv()).as_rotvec()
+        align = Rotation.align_vectors([-axis], [current.as_matrix()[:, 2]])[0]
+        radial = align.apply(palm - cup)
+        radial -= axis * (radial @ axis)
+        down = np.array([0, 0, -1.0]) + axis * axis[2]
+        roll = np.arctan2(-axis @ np.cross(radial, down), radial @ down)
+        turn = (Rotation.from_rotvec(-axis * roll * 0.5) * align).as_rotvec()
+
+        # A cubic leaves the table vertically and curves into the feed line.
+        # Its control points shape the arc without stopping at either one.
+        entry = tip + axis * 0.165 + [0, 0, 0.005]
+        rise = cup + [0, 0, 0.16]
+        bend = entry + [0.055, 0.025, 0.006]
         keys = [self.sim.target]
-        for t in np.arange(1, 31) / 30:
-            delta = Rotation.from_rotvec(t * turn)
-            target = cup + (goal - cup) * t + delta.apply(palm - cup)
-            q = reach(self.sim, keys[-1], target, delta * hand)
+        for t in np.arange(1, 61) / 60:
+            u = 1 - t
+            center = u**3 * cup + 3 * u * t * (u * rise + t * bend) + t**3 * entry
+            delta = Rotation.from_rotvec(t**2 * (3 - 2 * t) * turn)
+            target = center + delta.apply(palm - cup)
+            # Bias the redundant shoulder rotation to clear the torso. Solve
+            # back to the same palm pose before commanding the arm.
+            seed = keys[-1].copy()
+            seed[1, 2] += 0.026
+            q = reach(self.sim, seed, target, delta * hand)
             if np.max(abs(q - keys[-1])) > 0.25:
                 raise RuntimeError("Unreachable cup pose")
             keys.append(q)
-        return keys
-
-    def carry(self, goal, rotation, ticks, label):
-        for step in follow(self.sim, self.motion(goal, rotation), ticks, label):
-            if self.cup.get_transforms()[0, 2] < self.start[2] + 0.06:
+        curve = PchipInterpolator(np.linspace(0, 1, len(keys)), keys)
+        ticks = 216
+        t = np.arange(1, ticks + 1) / ticks
+        for tick, q in enumerate(curve(t * t * (3 - 2 * t)), 1):
+            yield self.sim.step(q, "Carrying cup")
+            if tick >= ticks // 2 and self.cup.get_transforms()[0, 2] < self.start[2] + 0.13:
                 raise RuntimeError("Cup slipped")
-            yield step
+            if tick == ticks // 2 and min(self.forces()[self.tips]) < 0.15:
+                raise RuntimeError("Grip missed")
 
     def capture(self):
         tip, _ = self.branch()
@@ -108,13 +116,16 @@ class Cup:
         if np.linalg.norm(self.rack.get_transforms()[0, :3] - self.stand) > 0.015:
             raise RuntimeError("Rack displaced")
 
+    def insert(self, tip, axis):
+        # Feed the branch under the rim, then lower the cup if it is still clear.
+        goal = tip + axis * 0.038 + [0, 0, -0.028]
+        delta = goal - self.cup.get_transforms()[0, :3]
+        yield from self.sim.translate([[0, 0, 0], delta], 124, "Inserting")
+        yield from self.sim.translate([[0, 0, 0], [0, 0, -0.026]], 74, "Lowering onto branch")
+
     def seat(self, tip, axis):
-        # Advance until the rack actually bears load inside the cup.
-        goal = tip + axis * 0.024 + [0, -0.012, -0.016]
-        path = self.motion(goal, pose(self.cup.get_transforms()[0])[1])
-        curve = PchipInterpolator(np.linspace(0, 1, len(path)), path)
-        for t in np.arange(1, 361) / 360:
-            yield self.sim.step(curve(t), "Inserting")
+        for step in self.insert(tip, axis):
+            yield step
             self.check_rack()
             if self.cup.get_transforms()[0, 2] < self.start[2] + 0.1:
                 raise RuntimeError("Cup slipped")
@@ -125,29 +136,29 @@ class Cup:
             raise RuntimeError("Missed branch")
 
         # Rest the cup wall against the branch ahead of opening the fingers.
-        rack, frame = pose(self.rack.get_transforms()[0])
-        point = rack + frame.apply([0.01064144, 0.18501265, 0.26392356])
-        rotation = frame * Rotation.from_matrix(
-            [
-                [0.87091698, -0.47629717, -0.12101494],
-                [-0.02176007, 0.20863312, -0.97775187],
-                [0.49094817, 0.854174, 0.17133787],
-            ]
-        )
-        for step in self.carry(point, rotation, 120, "Seating cup"):
-            self.check_rack()
-            yield step
+        yield from self.sim.translate([[0, 0, 0], [0, 0, -0.0025]], 28, "Seating cup")
+        yield from self.sim.move(self.sim.target, 12, "Seating cup")
+        self.check_rack()
         radius, height, support = self.capture()
         if radius > 0.048 or not 0.015 < height < 0.115 or support < 0.3:
             raise RuntimeError("Cup not supported")
 
+    def check_closure(self):
+        # A force on the palm or a proximal link can push the cup away
+        # before the opposing pads reach it. Check throughout closure.
+        cup = self.cup.get_transforms()[0, :3]
+        if np.linalg.norm(cup[:2] - self.start[:2]) >= 0.0005:
+            raise RuntimeError("Cup slid during grasp")
+        loads = self.forces()
+        tips = loads[self.tips]
+        if np.delete(loads, [0, *self.tips]).sum() > 0 or tips[0] >= 6:
+            raise RuntimeError("Excessive cup grasp force")
+
     def verify(self):
-        # Allow 3 s to settle, then measure support at 20 Hz for 5 s.
+        # The hand is already clear. Check support on every tick for 2.75 s.
         points, axes = [], []
-        for tick in range(480):
+        for _ in range(165):
             yield self.sim.step(self.sim.target, "Checking support")
-            if tick < 180 or tick % 3:
-                continue
             p, r = pose(self.cup.get_transforms()[0])
             radius, height, support = self.capture()
             if (
@@ -167,11 +178,11 @@ class Cup:
             raise RuntimeError("Cup still moving")
 
     def run(self, sim, index):
-        yield from sim.move(sim.home, 45, "Settling")
+        yield from sim.move(sim.home, 15, "Settling")
         self.start, _ = pose(self.cup.get_transforms()[0])
         self.stand, _ = pose(self.rack.get_transforms()[0])
-        point = self.start + [0.07406887, -0.1146632, 0.0649489]
-        rotation = Rotation.from_matrix(
+        point = self.start + [0.089, -0.107, 0.0637]
+        rotation = Rotation.from_euler("y", -0.03) * Rotation.from_matrix(
             [
                 [-0.98819552, 0.00466286, -0.15312697],
                 [-0.15313886, -0.00230803, 0.98820198],
@@ -188,50 +199,48 @@ class Cup:
             -0.2597332,
             -0.0344721,
         ]
-        seed[1, 7:] = [1.0319611, 0.1352714, 0.6861662, 1.4834899, 0.3437911, *([0] * 16)]
+        seed[1, 7:12] = GRIP[:5]
+        seed[1, 8] -= 0.165
+        seed[1, 12:] = 0
         approach = reach(sim, seed, point + [0.12, 0, 0.06], rotation)
+        # Cross above the tray rim, then wrap as the palm descends. The
+        # extended little finger would otherwise sweep through the divider.
+        above = reach(sim, seed, point + [0, 0, 0.042], rotation)
         opened = reach(sim, seed, point, rotation)
-        yield from sim.move(approach, 100, "Reaching")
-        yield from sim.move(opened, 140, "Approaching")
         shaped = opened.copy()
         shaped[1, 12:] = GRIP[5:]
-        shaped[1, 12:].reshape(4, 4)[:, 1:] -= 0.15
-        yield from sim.move(shaped, 160, "Wrapping fingers")
+        shaped[1, 12:].reshape(4, 4)[:, 1:] -= [0.1, 0.06, 0.08]
         closed = opened.copy()
         closed[1, 7:] = np.clip(GRIP, *sim.bounds[1, 7:].T)
-        yield from sim.move(closed, 120, "Grasping")
-        lift = reach(sim, closed, point + [0, 0, 0.18], rotation)
-        yield from sim.move(lift, 200, "Lifting")
-        contacts = self.forces()[self.segments].sum(axis=1)
-        cup, r = pose(self.cup.get_transforms()[0])
-        if cup[2] - self.start[2] < 0.13 or contacts[0] < 0.15 or max(contacts[1:]) < 0.15:
-            raise RuntimeError("Grip missed")
-
-        workspace = np.array([0.22, 0.56, 1.2])
-        yield from self.carry(workspace, r, 340, "Moving clear")
+        for goal, ticks, label in (
+            (approach, 52, "Reaching"),
+            (above, 60, "Approaching"),
+            (shaped, 70, "Wrapping fingers"),
+            (closed, 58, "Grasping"),
+        ):
+            for step in sim.move(goal, ticks, label):
+                self.check_closure()
+                yield step
         tip, axis = self.branch()
+        # Approach almost horizontally, with the lip just above the base.
+        # Following the full downward pitch of the peg inverts the wrist.
+        axis[2] = -0.102
         axis /= np.linalg.norm(axis)
-        cup, r = pose(self.cup.get_transforms()[0])
-        turn = Rotation.align_vectors([-axis], [r.as_matrix()[:, 2]])[0]
-        # Roll halfway toward a palm-up grasp while keeping the wrist within limits.
-        radial = turn.apply(self.palm()[0] - cup)
-        radial -= axis * (radial @ axis)
-        down = np.array([0, 0, -1.0]) + axis * axis[2]
-        roll = np.arctan2(-axis @ np.cross(radial, down), radial @ down)
-        target = Rotation.from_rotvec(-axis * roll * 0.5) * turn * r
-        yield from self.carry(workspace, target, 420, "Turning cup")
-        _, alignment = pose(self.cup.get_transforms()[0])
-        yield from self.carry(tip + axis * 0.165, alignment, 180, "Aligning")
+        yield from self.carry(tip, axis)
         yield from self.seat(tip, axis)
-        for delta in ([0.1, 0, -0.06], [0.16, 0, 0]):
-            hand, r = self.palm()
-            keys = [sim.target]
-            for t in np.arange(1, 41) / 40:
-                q = reach(sim, keys[-1], hand + np.array(delta) * t, r)
-                u = min(t / 0.19, 1)
-                q[1, 7:] = sim.target[1, 7:] * (1 - u * u * (3 - 2 * u))
-                keys.append(q)
-            yield from follow(sim, keys, 180, "Withdrawing")
+        # Back the thumb away before extending the fingers. Clear the cup
+        # toward the torso before sweeping the open hand out to the side.
+        release = sim.target.copy()
+        release[1, 7:] = shaped[1, 7:]
+        release[1, 8] -= 0.20
+        release[1, 10] -= 0.16
+        yield from sim.move(release, 44, "Opening grip")
+        release[1, 12:] = 0
+        yield from sim.move(release, 46, "Opening grip")
+        yield from sim.translate([[0, 0, 0], [0.055, -0.105, 0]], 62, "Withdrawing")
+        clear = sim.shift(sim.target, [[0, 0, 0], [0.19, 0, -0.03]])
+        clear[1, 7:] = 0
+        yield from sim.move(clear, 75, "Withdrawing")
         if self.forces()[1:].sum() >= 0.1:
             raise RuntimeError("Hand still touching cup")
         yield from self.verify()

@@ -57,7 +57,7 @@ class DrawerTests(unittest.TestCase):
         poses[2:, :3] = poses[1, :3] + SLOTS
         task.poses = lambda: poses
         loads = np.zeros((3, 1, 3))
-        loads[1:, 0, 2] = [0.45, 1.11]
+        loads[:, 0, 2] = [0.177, 0.45, 1.11]
         task.support = MagicMock()
         task.support.get_contact_force_matrix.return_value = loads
         force = np.zeros((4, 10))
@@ -65,6 +65,7 @@ class DrawerTests(unittest.TestCase):
         task.check(4)
         for a, key, value in (
             (force, (3, 5), 1.0),
+            (loads, (0, 0, 2), 0),
             (loads, (1, 0, 2), 0),
             (poses, (0, 0), 0.125),
             (poses, (1, 1), CLOSED - TRAVEL),

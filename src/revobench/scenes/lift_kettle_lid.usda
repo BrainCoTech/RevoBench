@@ -22,12 +22,8 @@ def Xform "World" (
     {
         def Xform "kettle"
         {
-            float3 xformOp:scale = (0.2, 0.2, 0.2)
-            double3 xformOp:translate = (0.013608, 0.6026558, 0.8982672)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-
             def "Model" (
-                prepend references = @../models/partnet_kettle.usdc@
+                prepend references = @../models/lift_kettle_lid.usdc@
             )
             {
             }
@@ -37,7 +33,7 @@ def Xform "World" (
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 31
         float horizontalAperture = 24
         custom vector3d omni:kit:centerOfInterest = (0, 0, -0.5897184266550946)
         float verticalAperture = 15

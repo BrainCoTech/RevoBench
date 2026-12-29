@@ -25,11 +25,17 @@ from revobench.tabletop.safety import RIGID_MM, SHOULDER_M, require, verify_moti
 from revobench.tabletop.verify_erase import (
     BOARD_START,
     CENTER,
+    CENTER_Z,
     DIGITS,
     ERASER_START,
     FELT_APEX,
     INWARD,
+    KEEP_ROW,
+    MIN_CHALK_FRACTION,
+    SLATE_MM,
     SUBSTEPS,
+    TARGET,
+    Chalk,
     Contact,
     Sample,
     band_cells,
@@ -37,6 +43,7 @@ from revobench.tabletop.verify_erase import (
     footprint,
     imprint,
     measure,
+    slate,
 )
 
 ROOT = Path(__file__).resolve().parents[1] / "src/revobench"
@@ -71,7 +78,7 @@ def audit_geometry():
         require(asset and asset.resolvedPath, f"Missing hand texture on {shader.GetPath()}")
         path = Path(asset.resolvedPath)
         textures[path.name] = sha(path)
-    require(textures, "Empty hand material library")
+    require(len(textures) == 20, "Incomplete hand material library")
     report["hand_texture_sha256"] = textures
     for asset in ("revotron.usdc", "revotron_physics.usdc", "studio.usdc"):
         report["sha256"][asset] = sha(MODELS / asset)
@@ -187,6 +194,22 @@ def audit_geometry():
             "collision": "convexDecomposition",
         }
         if name == "chalkboard":
+            subset = mesh.GetChild("writing")
+            expected = np.flatnonzero((abs((v * 1000 - CENTER) @ INWARD) < 0.05)[src.faces].all(1))
+            np.testing.assert_array_equal(subset.GetAttribute("indices").Get(), expected)
+            material = scene.GetPrimAtPath(
+                subset.GetRelationship("material:binding").GetTargets()[0]
+            )
+            reader = material.GetChild("stReader")
+            require(reader.GetAttribute("inputs:varname").Get() == "slate", "Wrong slate UVs")
+            np.testing.assert_allclose(
+                mesh.GetAttribute("primvars:slate").Get(),
+                (v[:, [0, 2]] * 1000 - [0, CENTER_Z]) / SLATE_MM + 0.5,
+                atol=2e-7,
+            )
+            file = material.GetChild("diffuseTexture").GetAttribute("inputs:file").Get()
+            with Image.open(file.resolvedPath) as tex:
+                np.testing.assert_array_equal(tex.convert("RGBA"), Chalk().rgba())
             x, y, z = v.T * 1000
             slate = v[(abs(x) < 84) & (z > 70) & (z < 240) & (y < -4)] * 1000
             error = float(abs((slate - CENTER) @ INWARD).max())
@@ -240,7 +263,11 @@ def robot_drives():
         for finger in DIGITS[:5]:
             base = ("CMP", "CMR") if finger == "thumb" else ("MPR",)
             names.extend(f"{side}_{finger}_{j}_joint" for j in (*base, "MCP", "PIP", "DIP"))
-        attrs = ["drive:angular:physics:targetPosition", "physics:lowerLimit", "physics:upperLimit"]
+        attrs = [
+            "drive:angular:physics:targetPosition",
+            "physics:lowerLimit",
+            "physics:upperLimit",
+        ]
         return [[joints.GetChild(n).GetAttribute(a).Get() for a in attrs] for n in names]
 
     q = np.radians([side_drives("left"), side_drives("right")])
@@ -279,7 +306,8 @@ def fixture():
     add("Reach", pose(ERASER_START), [desk])
     raised = ERASER_START + [0, 0, 55]
     add("Turn", pose(raised), carry(raised))
-    for i, z in enumerate(np.linspace(32, -32, 6)):
+    # Keep the upper edge of the domed felt below the protected heading.
+    for i, z in enumerate(np.linspace(22, -22, 6)):
         for x in np.linspace(53, -53, 10) * (-1) ** i:
             tip = BOARD_START + CENTER + [x, 0, z]
             body = tip - [0, FELT_APEX, 0]
@@ -395,7 +423,9 @@ def counterexamples(rows):
         -1,
     )
     alter_tick(
-        "translated easel", "Slate displacement", lambda s: s._replace(board=(0.021, *s.board[1:]))
+        "translated easel",
+        "Slate displacement",
+        lambda s: s._replace(board=(0.021, *s.board[1:])),
     )
     tilt = Rotation.from_euler("x", 6, degrees=True).as_quat()
     alter_tick(
@@ -491,11 +521,15 @@ def counterexamples(rows):
 
     working("pose only", "Effective contact", lambda cs: [])
     working(
-        "back of slate", "Effective contact", lambda cs: [c._replace(normal=(0, 1, 0)) for c in cs]
+        "back of slate",
+        "Effective contact",
+        lambda cs: [c._replace(normal=(0, 1, 0)) for c in cs],
     )
     working("unloaded reports", "Effective contact", lambda cs: [c._replace(force=0) for c in cs])
     working(
-        "edge normals", "Effective contact", lambda cs: [c._replace(normal=(1, 0, 0)) for c in cs]
+        "edge normals",
+        "Effective contact",
+        lambda cs: [c._replace(normal=(1, 0, 0)) for c in cs],
     )
     working(
         "contacts outside slate",
@@ -506,16 +540,29 @@ def counterexamples(rows):
     working("nonfinite load", "Invalid contact", lambda cs: [c._replace(force=np.nan) for c in cs])
     hover = shift_wipe(rows, hover=True)
     reject("0.5 mm hover without force", lambda: check(hover), "Effective contact")
-    require(measure(hover)["covered_cells"] == 0, "Unloaded projection")
+    unloaded = measure(hover)
+    require(
+        unloaded["covered_cells"] == unloaded["chalk_erased_pixels"] == 0, "Unloaded projection"
+    )
     corner = shift_wipe(rows)
     reject("upper right corner only", lambda: check(corner), "Contact footprint")
     require(measure(corner)["contact_fraction"] == 1, "Corner test lost contact")
     reject(
-        "pre-filled contact mask", lambda: check(rows, mask=~footprint()), "Invalid initial mask"
+        "pre-filled contact mask",
+        lambda: check(rows, mask=~footprint()),
+        "Invalid initial mask",
     )
     links = {THUMB, INDEX}
     for name, a, b, kind, depth, elbow, text in (
-        ("rigid overlap", THUMB, "eraser", "rigid", RIGID_MM + 0.001, 1.15, "Rigid penetration"),
+        (
+            "rigid overlap",
+            THUMB,
+            "eraser",
+            "rigid",
+            RIGID_MM + 0.001,
+            1.15,
+            "Rigid penetration",
+        ),
         ("high elbow", THUMB, "eraser", "soft", 1.0, SHOULDER_M + 0.001, "Elbow height"),
         ("self contact", THUMB, INDEX, "soft", 0, 1.15, "self-collision"),
         ("robot touches table", "desk", INDEX, "rigid", 0, 1.15, "hit the table"),
@@ -634,7 +681,8 @@ class TestErase(unittest.TestCase):
 
         skill = Erase.__new__(Erase)
         skill.robot = SimpleNamespace(
-            ids=np.arange(56).reshape(2, 28), hand=SimpleNamespace(set_dof_position_targets=send)
+            ids=np.arange(56).reshape(2, 28),
+            hand=SimpleNamespace(set_dof_position_targets=send),
         )
         skill.previous = np.zeros((2, 28))
         skill.goal = np.ones((2, 28))
@@ -659,7 +707,7 @@ class TestErase(unittest.TestCase):
 
     def test_exact_temporal_boundary(self):
         rows = fixture()
-        for i in range(6, 66, 10):
+        for i in range(5, 62, 10):
             rows[i] = change_contact([rows[i]], lambda cs: [])[0]
         metrics = check(rows)
         self.assertEqual(metrics["contact_fraction"], 0.90)
@@ -670,6 +718,73 @@ class TestErase(unittest.TestCase):
         )
         with self.assertRaisesRegex(RuntimeError, "Effective contact"):
             check(rows)
+
+    def test_missed_letters_fail_despite_passing_area_and_time(self):
+        rows = fixture()
+        for i in range(6, 62, 10):
+            rows[i] = change_contact([rows[i]], lambda cs: [])[0]
+        metrics = measure(rows)
+        self.assertEqual(metrics["contact_fraction"], 0.9)
+        self.assertGreater(metrics["coverage"], 0.9)
+        self.assertLess(metrics["chalk_erased_fraction"], MIN_CHALK_FRACTION)
+        with self.assertRaisesRegex(RuntimeError, "Chalk left"):
+            check(rows)
+
+    def test_no_erasure_from_hover_unloaded_slide_or_stationary_pressure(self):
+        rows = fixture()
+        for trial in (
+            shift_wipe(rows, hover=True),
+            change_contact(rows, lambda pair: [c._replace(force=0) for c in pair]),
+            [rows[6]] * 6,
+        ):
+            chalk = Chalk()
+            before = chalk.rgba()
+            for row in trial:
+                for sample in row.samples:
+                    chalk.update(sample)
+            self.assertFalse(chalk.wiped.any())
+            self.assertEqual(chalk.metrics()["chalk_erased_fraction"], 0)
+            np.testing.assert_array_equal(chalk.rgba(), before)
+
+    def test_contact_on_protected_strip_fails_even_with_complete_erase(self):
+        rows = fixture()
+        # Lift one loaded stroke onto the heading, with the hand and reports.
+        delta = np.array([0, 0, 0.065])
+        row = rows[32]
+        for i, s in enumerate(row.samples):
+            row.samples[i] = s._replace(
+                eraser=(*(s.eraser[:3] + delta), *s.eraser[3:]),
+                contacts=[
+                    c._replace(point=tuple(c.point + delta)) if "eraser" in (c.a, c.b) else c
+                    for c in s.contacts
+                ],
+            )
+        metrics = measure(rows)
+        self.assertEqual(metrics["chalk_erased_fraction"], 1)
+        self.assertGreater(metrics["keepout_erased_fraction"], 0)
+        self.assertEqual(metrics["keepout_contact_steps"], SUBSTEPS)
+        with self.assertRaisesRegex(RuntimeError, "Protected header"):
+            check(rows)
+
+    def test_live_pixels_match_measured_footprint_and_reset(self):
+        rows = fixture()
+        chalk = Chalk()
+        clean, written, ink = slate()
+        for i, row in enumerate(rows):
+            for sample in row.samples:
+                chalk.update(sample)
+            if i == 7:
+                changed = np.any(chalk.rgba()[::-1] != written, axis=2)
+                np.testing.assert_array_equal(changed, ink & chalk.wiped)
+                self.assertTrue(0 < changed.sum() < ink[TARGET].sum())
+        mask = footprint()
+        result = check(rows, mask=mask)
+        np.testing.assert_array_equal(chalk.wiped[TARGET], mask)
+        np.testing.assert_array_equal(chalk.rgba()[::-1][TARGET], clean[TARGET])
+        np.testing.assert_array_equal(chalk.rgba()[::-1][KEEP_ROW:], written[KEEP_ROW:])
+        self.assertEqual(result["chalk_erased_pixels"], int(ink[TARGET].sum()))
+        self.assertEqual(result["keepout_erased_fraction"], 0)
+        np.testing.assert_array_equal(Chalk().rgba(), written[::-1])
 
     def test_loaded_mesh_and_raw_manifold_are_reported_separately(self):
         single = change_contact(fixture(), lambda cs: [cs[0]])

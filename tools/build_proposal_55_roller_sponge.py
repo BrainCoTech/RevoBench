@@ -6,16 +6,21 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from build_proposal_28_extract_l_piece import mesh, physics_material
 from PIL import Image
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.interpolate import LinearNDInterpolator
+from scipy.ndimage import gaussian_filter
 
 from revobench.tabletop.verify_roller_sponge import (
     BARREL,
+    BEVEL,
     BODIES,
+    CENTERS,
+    DAMPING,
     FOAM,
+    GAP,
     GRIP,
     HALF_BARREL,
     HANDLE,
@@ -24,8 +29,14 @@ from revobench.tabletop.verify_roller_sponge import (
     MODELS,
     ORIGIN,
     PARK,
+    PITCH,
     RADIUS,
+    SCOUR,
+    SKIN,
     SPAN,
+    STIFFNESS,
+    STRIPS,
+    STROKE,
     TASK,
     WIDTH,
 )
@@ -77,6 +88,44 @@ def wood_finish(pin, points):
     Image.fromarray(rgb).save(ROOT / "textures" / f"{TASK}_pin.png")
 
 
+def sponge_finish(atlas):
+    """Bake the two scan islands and their tangent normals side by side."""
+    rng = np.random.default_rng(26)
+    w, h = 1536, 1152
+
+    def noise(sigma):
+        field = gaussian_filter(rng.standard_normal((h, w), dtype="f"), sigma)
+        return field / field.std()
+
+    def tile(color, relief):
+        dy, dx = np.gradient(relief)
+        normal = np.stack((-dx, dy, np.ones_like(dx)), axis=-1)
+        normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+        return np.hstack((color, 127.5 * (normal + 1))).clip(0, 255).astype("uint8")
+
+    # Keep the colour and coarse cell structure from 026_sponge. Add small
+    # cavities at several scales, shading the recesses and preserving the rims.
+    with Image.open(atlas) as image:
+        foam, pad = [
+            np.asarray(image.crop((448, y, 2496, y + 1536)).convert("RGB").resize((w, h)), "f")
+            for y in (320, 2304)
+        ]
+    grain = noise(0.6)
+    cells = 0.72 * noise(2.5) + 0.52 * noise(1.15) + 0.2 * grain + 0.4 * noise(5)
+    cells -= (foam[:, :, 2] - 115) / 105
+    pores = np.clip((cells - 0.51) * 0.85, 0, 1)
+    shade = 1.0 + 0.055 * grain - 0.32 * pores**1.5
+    yellow = foam * [1.29, 1.02, 0.49] * shade[:, :, None]
+    top = tile(yellow, 0.2 * grain - 1.45 * pores)
+
+    # Fine, interlocking strands across the darker scouring face.
+    strands = sum(np.exp(-0.5 * (noise(s) * s / 0.75) ** 2) for s in (3, 5, 9))
+    fibres = strands + 0.28 * noise(0.6)
+    green = pad * [0.17, 0.45, 0.4] * (0.74 + 0.46 * fibres[:, :, None])
+    bottom = tile(green, 0.9 * fibres)
+    Image.fromarray(np.vstack((top, bottom))).save(ROOT / "textures" / f"{TASK}_sponge.png")
+
+
 def scans(folder):
     for name, digest in SOURCES.items():
         if hashlib.sha256((folder / name).read_bytes()).hexdigest() != digest:
@@ -95,20 +144,20 @@ def scans(folder):
     wood_finish(pin, v)
 
     (sponge,) = trimesh.load(obj, force="scene", process=False).dump()
-    # Oriented bounding box of 026_sponge. Use the scanned surface as-is.
+    # Match the compliant assembly to the oriented extents of 026_sponge.
     t = sponge.bounding_box_oriented.primitive.transform
     p = (sponge.vertices - t[:3, 3]) @ t[:3, :3] * 1000
     p = p[:, [1, 2, 0]] * [1, -1, -1]
     np.testing.assert_allclose(np.ptp(p, axis=0), [WIDTH, SPAN, HEIGHT], atol=0.001)
-    (ROOT / "textures" / f"{TASK}_sponge.png").write_bytes(atlas.read_bytes())
-    return [(pin, v), (sponge, p)]
+    sponge_finish(atlas)
+    return pin, v
 
 
-def finish(stage, name, scan, prim):
-    UsdGeom.PrimvarsAPI(prim).CreatePrimvar(
-        "st", Sdf.ValueTypeNames.TexCoord2fArray, "vertex"
-    ).Set(Vt.Vec2fArray.FromNumpy(scan.visual.uv.astype("f")))
-
+def finish(stage, name, scan=None, prim=None):
+    if prim is not None:
+        UsdGeom.PrimvarsAPI(prim).CreatePrimvar(
+            "st", Sdf.ValueTypeNames.TexCoord2fArray, "vertex"
+        ).Set(Vt.Vec2fArray.FromNumpy(scan.visual.uv.astype("f")))
     path = "/World/Looks/" + name
     mat = UsdShade.Material.Define(stage, path)
     shader = UsdShade.Shader.Define(stage, path + "/Surface")
@@ -121,9 +170,9 @@ def finish(stage, name, scan, prim):
     reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set("st")
     tex = UsdShade.Shader.Define(stage, path + "/Atlas")
     tex.CreateIdAttr("UsdUVTexture")
-    tex.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(
-        Sdf.AssetPath(f"../textures/{TASK}_{name}.png")
-    )
+    texture = "sponge" if name == "scour" else name
+    file = Sdf.AssetPath(f"../textures/{TASK}_{texture}.png")
+    tex.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(file)
     tex.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
     tex.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
         reader.ConnectableAPI(), "result"
@@ -131,12 +180,28 @@ def finish(stage, name, scan, prim):
     shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).ConnectToSource(
         tex.ConnectableAPI(), "rgb"
     )
+    if texture == "sponge":
+        uv = UsdShade.Shader.Define(stage, path + "/NormalUV")
+        uv.CreateIdAttr("UsdPrimvarReader_float2")
+        uv.CreateInput("varname", Sdf.ValueTypeNames.Token).Set("st1")
+        bump = UsdShade.Shader.Define(stage, path + "/Normal")
+        bump.CreateIdAttr("UsdUVTexture")
+        bump.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(file)
+        bump.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("raw")
+        bump.CreateInput("scale", Sdf.ValueTypeNames.Float4).Set(Gf.Vec4f(2, 2, 2, 1))
+        bump.CreateInput("bias", Sdf.ValueTypeNames.Float4).Set(Gf.Vec4f(-1, -1, -1, 0))
+        bump.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
+            uv.ConnectableAPI(), "result"
+        )
+        shader.CreateInput("normal", Sdf.ValueTypeNames.Normal3f).ConnectToSource(
+            bump.ConnectableAPI(), "rgb"
+        )
     mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
-    UsdShade.MaterialBindingAPI.Apply(prim).Bind(mat)
+    if prim is not None:
+        UsdShade.MaterialBindingAPI.Apply(prim).Bind(mat)
 
 
-def physical_shape(stage, path, name, mass):
-    prim = stage.GetPrimAtPath(path)
+def rigid(prim, mass):
     body = UsdPhysics.RigidBodyAPI.Apply(prim)
     body.CreateRigidBodyEnabledAttr(True)
     body.CreateKinematicEnabledAttr(False)
@@ -148,19 +213,16 @@ def physical_shape(stage, path, name, mass):
     physx(prim, "RigidBody", "sleepThreshold", 0.0)
     physx(prim, "ContactReport", "threshold", 0.0)
 
-    def bind(shape, mat):
-        UsdPhysics.CollisionAPI.Apply(shape).CreateCollisionEnabledAttr(True)
-        physx(shape, "Collision", "contactOffset", 0.00025)
-        physx(shape, "Collision", "restOffset", 0.0)
-        UsdShade.MaterialBindingAPI.Apply(shape).Bind(mat, materialPurpose="physics")
 
-    if name == "sponge":
-        foam = UsdGeom.Cube.Define(stage, path + "/foam")
-        foam.CreateSizeAttr(1)
-        foam.AddScaleOp().Set(Gf.Vec3f(WIDTH / 1000, SPAN / 1000, HEIGHT / 1000))
-        bind(foam.GetPrim(), physics_material(stage, "/Foam", *FOAM[:2]))
-        return
+def bind(shape, mat):
+    UsdPhysics.CollisionAPI.Apply(shape).CreateCollisionEnabledAttr(True)
+    physx(shape, "Collision", "contactOffset", 0.00025)
+    physx(shape, "Collision", "restOffset", 0.0)
+    UsdShade.MaterialBindingAPI.Apply(shape).Bind(mat, materialPurpose="physics")
 
+
+def pin_shapes(stage, path, mass):
+    inertia = UsdPhysics.MassAPI(stage.GetPrimAtPath(path))
     # Integrate the solid of revolution once, excluding collider overlap.
     x = np.linspace(0, 160, 16001)
     r2 = surface_radius(x) ** 2
@@ -189,28 +251,178 @@ def physical_shape(stage, path, name, mass):
     section("right", HANDLE, GRIP_START, END, wax)
 
 
-def build(physical, items=None):
+def pad_parts(index):
+    """One thin scouring pad with a raised perimeter and interleaving foam edges.
+
+    Each strip spans the width. Its sides overlap the lower rim in elevation
+    only. Leave clearance down to the joint limit, even at the two end caps.
+    All coordinates are in the part's rest frame, in mm.
+    """
+    width, length = WIDTH - 0.64, SPAN - 0.64
+    if index is None:
+        yield "cloth", (0, 0, 0.55), (WIDTH, SPAN, 1.1)
+        for sign, name in ((-1, "left"), (1, "right")):
+            yield name, (sign * (width / 2 - 0.7), 0, 5.0), (1.4, length, 7.8)
+            yield name + "_rim", (0, sign * (length / 2 - 0.7), 5.0), (width - 2.8, 1.4, 7.8)
+        return
+    depth = PITCH - GAP
+    yield "crown", (0, 0, HEIGHT - 0.75), (WIDTH, depth, 1.5)
+    low = 8.8
+    height = HEIGHT - 1.5 - low
+    z = low + height / 2
+    for sign, name in ((-1, "left"), (1, "right")):
+        yield name, (sign * (WIDTH / 2 - 0.1), 0, z), (0.2, depth, height)
+    if index in (0, len(STRIPS) - 1):
+        sign = -1 if index == 0 else 1
+        yield "end", (0, sign * (depth / 2 - 0.1), z), (WIDTH - 0.4, 0.2, height)
+
+
+def pad_mesh(part, center, size):
+    x, y, z = np.asarray(size) / 2
+    if part == "crown":
+        # Bevel the load-bearing edges of the contact hull.
+        rings = [(x, y, -z), (x, y, z - BEVEL), (x - BEVEL, y - BEVEL, z)]
+        points = [(i * a, j * b, h) for a, b, h in rings for i in (-1, 1) for j in (-1, 1)]
+        solid = trimesh.convex.convex_hull(np.asarray(points))
+    else:
+        solid = trimesh.creation.box(extents=size)
+    points = solid.vertices + center - [0, 0, HEIGHT / 2]
+    return points, solid.faces
+
+
+def pad_surface(stage):
+    """A single welded shell, with a common edge loop at the material boundary."""
+    half = np.array([WIDTH, SPAN, HEIGHT]) / 2
+    radius = 1.3
+    inner = half - radius
+    # Four intervals per strip pitch. Include the exact centres as well as
+    # the tangencies of the roundovers on all six faces.
+    axes = [
+        np.linspace(-inner[0], inner[0], 49),
+        np.r_[-inner[1], np.linspace(*CENTERS[[0, -1]], 4 * (len(STRIPS) - 1) + 1), inner[1]],
+        np.r_[-inner[2], -half[2] + 2.4, np.linspace(SCOUR - half[2], inner[2], 13)],
+    ]
+    rim = np.linspace(0, radius, 5)[:-1]
+    axes = [np.r_[rim - h, a, h - rim[::-1]] for h, a in zip(half, axes, strict=True)]
+    shape = tuple(map(len, axes))
+    grid = np.arange(np.prod(shape)).reshape(shape)
+    quads = []
+    for axis in range(3):
+        planes = grid.transpose(np.roll([0, 1, 2], -axis))
+        for side in (0, -1):
+            g = planes[side]
+            face = np.stack((g[:-1, :-1], g[1:, :-1], g[1:, 1:], g[:-1, 1:]), axis=-1)
+            face = face.reshape(-1, 4)
+            quads.append(face[:, ::-1] if side == 0 else face)
+    ids, faces = np.unique(np.concatenate(quads), return_inverse=True)
+    faces = faces.reshape(-1, 4)
+    indices = np.unravel_index(ids, grid.shape)
+    points = np.column_stack([a[i] for a, i in zip(axes, indices, strict=True)])
+    core = np.clip(points, -inner, inner)
+    normals = points - core
+    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
+    points = core + radius * normals
+
+    skin = UsdGeom.Mesh.Define(stage, SKIN)
+    skin.CreateSubdivisionSchemeAttr("none")
+    skin.CreateFaceVertexCountsAttr(Vt.IntArray(len(faces), 4))
+    skin.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(faces.ravel().astype("i")))
+    skin.CreatePointsAttr(Vt.Vec3fArray.FromNumpy((points / 1000).astype("f")))
+    skin.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy(normals.astype("f")))
+    skin.SetNormalsInterpolation("vertex")
+
+    # Unfold each face of the scan outwards around all four edges. Adjacent
+    # walls share UVs even across the rounded corners. Only the two different
+    # materials have an atlas boundary. UVs stay fixed throughout compression.
+    x, y, z = points[faces].transpose(2, 0, 1)
+    lower = z.mean(axis=1, keepdims=True) < SCOUR - half[2]
+    fold = np.where(lower, half[2] + z, half[2] - z)
+    u = 0.25 + (y + fold * (y / half[1]) ** 3) / 292
+    v = np.where(lower, 0.25, 0.75) - (x + fold * (x / half[0]) ** 3) / 219
+    uv = np.column_stack((u.ravel(), v.ravel())).astype("f")
+    for channel in ("st", "st1"):
+        UsdGeom.PrimvarsAPI(skin).CreatePrimvar(
+            channel, Sdf.ValueTypeNames.TexCoord2fArray, "faceVarying"
+        ).Set(Vt.Vec2fArray.FromNumpy(uv))
+        uv[:, 0] += 0.5
+    binding = UsdShade.MaterialBindingAPI.Apply(skin.GetPrim())
+    binding.Bind(UsdShade.Material.Get(stage, "/World/Looks/sponge"))
+    scour = binding.CreateMaterialBindSubset("backing", np.flatnonzero(lower).tolist())
+    UsdShade.MaterialBindingAPI.Apply(scour.GetPrim()).Bind(
+        UsdShade.Material.Get(stage, "/World/Looks/scour")
+    )
+
+
+def foam_link(stage, path, index, offset, mass):
+    prim = stage.GetPrimAtPath(path)
+    rigid(prim, mass)
+    if index is None:
+        UsdPhysics.ArticulationRootAPI.Apply(prim)
+        physx(prim, "Articulation", "sleepThreshold", 0.0)
+    else:
+        joint = UsdPhysics.PrismaticJoint.Define(stage, "/Springs/" + STRIPS[index])
+        joint.CreateBody0Rel().SetTargets(["/Objects/sponge"])
+        joint.CreateBody1Rel().SetTargets([path])
+        joint.CreateLocalPos0Attr(Gf.Vec3f(0, offset / 1000, 0))
+        joint.CreateAxisAttr("Z")
+        joint.CreateLowerLimitAttr(-STROKE / 1000)
+        joint.CreateUpperLimitAttr(0)
+        spring = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), "linear")
+        spring.CreateTypeAttr("force")
+        spring.CreateStiffnessAttr(STIFFNESS)
+        spring.CreateDampingAttr(DAMPING)
+        spring.CreateTargetPositionAttr(0)
+        spring.CreateTargetVelocityAttr(0)
+
+    for part, center, size in pad_parts(index):
+        points, faces = pad_mesh(part, center, size)
+        if part != "crown":
+            box = UsdGeom.Cube.Define(stage, path + "/" + part)
+            box.CreateSizeAttr(1)
+            box.AddTranslateOp().Set(Gf.Vec3d(*points.mean(0)) * 0.001)
+            box.AddScaleOp().Set(Gf.Vec3f(*size) * 0.001)
+            shape = box.GetPrim()
+        else:
+            shape = mesh(stage, path + "/" + part, points, faces)
+            UsdPhysics.MeshCollisionAPI.Apply(shape).CreateApproximationAttr("convexHull")
+        bind(shape, UsdShade.Material.Get(stage, "/Foam"))
+
+
+def build(physical, pin=None):
     stage = layer()
     if physical:
         table = stage.DefinePrim("/Table")
         table.GetReferences().AddReference(str(MODELS / "stack_blocks_physics.usdc"), "/Table")
         physx(table, "ContactReport", "threshold", 0.0)
+        physics_material(stage, "/Foam", *FOAM[:2])
+        UsdGeom.Scope.Define(stage, "/Springs")
     else:
         stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/World").GetPrim())
+        finish(stage, "sponge")
+        finish(stage, "scour")
     base = ("" if physical else "/World") + "/Objects"
     UsdGeom.Xform.Define(stage, base)
     for i, name in enumerate(BODIES):
         path = base + "/" + name
         obj = UsdGeom.Xform.Define(stage, path)
-        y, z = (PARK, RADIUS) if i == 0 else (0, HEIGHT / 2)
+        y, z = (PARK, RADIUS) if i == 0 else (0 if i == 1 else CENTERS[i - 2], HEIGHT / 2)
         xyz = Gf.Vec3d(*(ORIGIN + np.array([0, y, z + 0.1]) * 0.001))
         if physical:
             obj.AddTranslateOp().Set(xyz)
             obj.AddOrientOp().Set(Gf.Quatf(1))
-            physical_shape(stage, path, name, MASSES[i])
         else:
             obj.AddTransformOp().Set(Gf.Matrix4d().SetTranslate(xyz))
-            scan, points = items[i]
+        if i:
+            if physical:
+                foam_link(stage, path, None if i == 1 else i - 2, y, MASSES[i])
+            elif i == 1:
+                pad_surface(stage)
+            # Keep the measured strip frames for pose inspection, without geometry.
+        elif physical:
+            rigid(obj.GetPrim(), MASSES[i])
+            pin_shapes(stage, path, MASSES[i])
+        else:
+            scan, points = pin
             visual = mesh(stage, path + "/scan", points, scan.faces)
             finish(stage, name, scan, visual)
     out = Sdf.Layer.CreateAnonymous()

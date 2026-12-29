@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from PIL import Image
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.spatial import ConvexHull

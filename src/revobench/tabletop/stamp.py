@@ -6,8 +6,17 @@ from types import SimpleNamespace
 import numpy as np
 
 from .safety import reporting_links, require
+from .stamp_ink import PAGE_SIZE, Ink
 from .stamp_motion import plan
-from .verify_stamp import BODIES, DIGITS, HZ, SUBSTEPS, verify
+from .verify_stamp import BODIES, DIGITS, HZ, SUBSTEPS, body_frames, page_load, verify
+
+
+@lru_cache(maxsize=1)
+def paper_texture():
+    # The Viewer keeps displaying the final sheet after closing the simulation.
+    from omni import ui
+
+    return ui.DynamicTextureProvider("RevoBenchStampPage")
 
 
 @lru_cache(maxsize=512)
@@ -69,18 +78,24 @@ class StampNotebook:
         self.drive = np.empty((1, 56), np.float32)
         self.instances = np.zeros(1, np.int32)
         self.poses = self.read()
+        self.ink = Ink()
 
     def read(self):
         return np.stack([body.get_transforms()[0] for body in self.views])
 
     def show(self):
-        from pxr import Gf
+        from pxr import Gf, Sdf
 
         from ..physics import matrices
 
         # Only write to the Viewer stage. PhysX owns both object transforms.
         for prim, matrix in zip(self.objs, matrices(self.poses), strict=True):
             prim.GetAttribute("xformOp:transform").Set(Gf.Matrix4d(matrix.T.tolist()))
+        if self.ink.dirty:
+            paper_texture().set_data_array(np.asarray(self.ink.page()), list(PAGE_SIZE))
+            texture = self.robot.stage.GetPrimAtPath("/World/Looks/page/Color")
+            texture.GetAttribute("inputs:file").Set(Sdf.AssetPath("dynamic://RevoBenchStampPage"))
+            self.ink.dirty = False
 
     def before_step(self):
         if self.part:
@@ -98,6 +113,7 @@ class StampNotebook:
         step = self.robot.clock
         require(step == len(self.samples), "Non-consecutive PhysX samples")
         heads, data = self.robot.sim.get_contact_report()
+        page_contacts = []
         for h in heads:
             if not h.num_contact_data:
                 continue
@@ -111,13 +127,18 @@ class StampNotebook:
                 depth = -1000 * c.separation
                 if force < 1e-6 and depth <= 0:
                     continue
-                self.contacts.append(
-                    (step, a, b, ca, cb, kind, force, depth, *c.position, *c.normal)
-                )
+                report = (step, a, b, ca, cb, kind, force, depth, *c.position, *c.normal)
+                self.contacts.append(report)
+                if (a, b) in (BODIES, BODIES[::-1]):
+                    page_contacts.append(report)
                 if "stamp" in (a, b):
                     link = b if a == "stamp" else a
                     if link.startswith("right_") and link.split("_")[1] in DIGITS:
                         self.row.loads[1, DIGITS.index(link.split("_")[1])] += force / SUBSTEPS
+        if page_contacts:
+            pos, rot = body_frames(self.poses)
+            load = sum(page_load(c, pos, rot) or 0 for c in page_contacts)
+            self.ink.transfer((pos[0] - pos[1]) @ rot[1], rot[1].T @ rot[0], load)
 
     def trace(self):
         return {
@@ -142,4 +163,4 @@ class StampNotebook:
             self.frames.append(self.row)
             self.peak = np.maximum(self.peak, self.row.loads)
             yield label
-        self.result = verify(**self.trace())
+        self.result = verify(**self.trace(), live_ink=self.ink.mask)

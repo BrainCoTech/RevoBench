@@ -58,8 +58,10 @@ PASS = np.array([
 PINCHED = PINCH_OPEN.copy()
 PINCHED[[2, 3, 6, 10]] += [0.532, 0.270, 0.329, 0.370]
 WRAPPED = WRAP_OPEN.copy()
-WRAPPED[[2, 6, 10, 14, 18]] += [0.261, 0.177, 0.170, 0.196, 0.208]
-WRAPPED[[3, 7, 11, 15, 19]] += [0.052, 0.067, 0.080, 0.064, 0.066]
+# Curl the thumb around the crown with both joints. Letting the MCP do
+# all the work extends the loaded PIP into its lower stop during the roll.
+WRAPPED[[2, 6, 10, 14, 18]] += [0.215, 0.177, 0.170, 0.196, 0.208]
+WRAPPED[[3, 7, 11, 15, 19]] += [0.175, 0.067, 0.080, 0.064, 0.066]
 
 
 def translate(frame, delta):

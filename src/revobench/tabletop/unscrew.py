@@ -1,6 +1,6 @@
 """Unscrew a three-start bayonet closure using only RevoTron position drives."""
 
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from types import SimpleNamespace
 
 import numpy as np
@@ -8,6 +8,9 @@ import numpy as np
 from .safety import reporting_links, require
 from .unscrew_motion import plan
 from .verify_unscrew import BODIES, DIGITS, HZ, SIDES, SUBSTEPS
+
+# Compliant pads can slide on the knurls once the static grip breaks.
+PAD_FRICTION = (0.95, 0.80)
 
 
 @lru_cache(maxsize=512)
@@ -33,6 +36,14 @@ class Unscrew:
         self.robot = robot
         self.robot_links = reporting_links(robot)
         require(len(self.robot_links) == 66, "Incomplete robot reporting")
+        # Cap the stock silicone friction without increasing hard-shell friction.
+        materials = robot.hand.get_material_properties()
+        materials[..., :2] = np.minimum(materials[..., :2], PAD_FRICTION)
+        robot.hand.set_material_properties(materials, np.array([0], np.int32))
+        require(
+            np.all(robot.hand.get_material_properties()[..., :2] <= np.array(PAD_FRICTION) + 1e-6),
+            "Unexpected hand friction",
+        )
         physics = UsdUtils.StageCache.Get().Find(robot.sid)
         for p in physics.Traverse():
             if p.IsA(UsdPhysics.Joint):
@@ -64,6 +75,7 @@ class Unscrew:
             np.unique(v.get_material_properties()[0], axis=0).tolist() for v in self.views
         ]
         self.plan = plan(robot)
+        self.joint_margin = np.full(robot.ids.shape, np.inf)
         self.frames = []
         self.result = None
         self.peak = np.zeros((2, 5))
@@ -74,6 +86,10 @@ class Unscrew:
 
     def read(self):
         return np.stack([body.get_transforms()[0] for body in self.views])
+
+    @cached_property
+    def speed_limits(self):
+        return self.robot.hand.get_dof_max_velocities()[0, self.robot.ids]
 
     def show(self):
         from pxr import Gf
@@ -95,6 +111,15 @@ class Unscrew:
         self.poses = self.read()
         self.samples.append(self.poses)
         self.links.append(self.robot.hand.get_link_transforms()[0].copy())
+        # Check measured joints on every fetch, including the seven steps
+        # between successive 60 Hz commands.
+        q = self.robot.hand.get_dof_positions()[0, self.robot.ids]
+        dq = self.robot.hand.get_dof_velocities()[0, self.robot.ids]
+        lo, hi = self.robot.bounds.transpose(2, 0, 1)
+        self.joint_margin = np.minimum(self.joint_margin, np.minimum(q - lo, hi - q))
+        require(np.all(self.joint_margin >= 0), "Measured joint limit")
+        require(np.all(np.abs(dq) <= self.speed_limits), "Measured joint speed")
+        require(np.all(self.joint_margin[:, 4:7] > np.deg2rad(5)), "Wrist near limit")
         step = self.robot.clock
         require(step == len(self.samples), "Non-consecutive PhysX samples")
         heads, data = self.robot.sim.get_contact_report()
@@ -150,3 +175,6 @@ class Unscrew:
         for _ in self.plan:
             yield self.step()
         self.result = verify(**self.trace())
+        self.result["safety"]["wrist_margin_deg"] = np.degrees(
+            self.joint_margin[:, 4:7].min(axis=1)
+        ).tolist()

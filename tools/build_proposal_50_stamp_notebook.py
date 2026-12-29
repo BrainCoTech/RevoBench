@@ -1,4 +1,4 @@
-"""Convert the original scans and print two registration marks on the cover UV atlas."""
+"""Convert the original scans and register a directional die and a lay-flat spread."""
 
 import argparse
 import hashlib
@@ -6,11 +6,12 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from build_proposal_28_extract_l_piece import mesh, physics_material
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 
+from revobench.tabletop.stamp_ink import PAGE_MM, PAGE_SIZE, PX, RADIUS, die, pixels
 from revobench.tabletop.verify_stamp import (
     BASIS,
     BODIES,
@@ -41,37 +42,79 @@ SCANS = {
 }
 
 
+def paper():
+    """Two blank register boxes, read from the operator's side of the table."""
+    sheet = Image.new("RGB", PAGE_SIZE, (244, 239, 222))
+    draw = ImageDraw.Draw(sheet)
+    line = (143, 166, 172)
+    navy = (31, 68, 87)
+    for number, center in enumerate(TARGETS, 1):
+        def p(dx, dy):
+            return tuple(pixels(center) + np.array([dx, dy]) * PX)
+
+        for y in (-57, -50, 44, 52, 60):
+            draw.line([p(-34, y), p(34, y)], line, width=2)
+        draw.text(
+            p(-34, -64), f"{number:02}", fill=navy, anchor="lm",
+            font=ImageFont.load_default(size=7 * PX), stroke_width=1,
+        )
+        draw.line([p(-21, -64), p(34, -64)], navy, width=3)
+        draw.rectangle([p(-34, -34), p(34, 34)], outline=navy, width=PX)
+        for i in (-1, 1):
+            for j in (-1, 1):
+                draw.line(
+                    [p(25 * i, 34 * j), p(34 * i, 34 * j), p(34 * i, 25 * j)],
+                    navy, width=2 * PX, joint="curve",
+                )
+        draw.polygon([p(0, -46), p(-5, -40), p(5, -40)], navy)
+        draw.line([p(0, -41), p(0, -37)], navy, width=2 * PX)
+    # Page edges, paper grain and a central sewn gutter. The two writing
+    # areas remain coplanar with the top triangles of the original scan.
+    draw.rounded_rectangle([pixels([97, -72]).tolist(), pixels([-97, 72]).tolist()],
+                           radius=3 * PX, outline=(191, 177, 149), width=3)
+    x = np.abs(np.arange(PAGE_SIZE[0]) - PAGE_SIZE[0] / 2 + 0.5) / PX
+    shade = 1 - 0.26 * np.exp(-x / 3) - 0.36 * np.exp(-x / 0.35)
+    grain = np.random.default_rng(0).normal(0, 2, (*PAGE_SIZE[::-1], 1))
+    rgb = np.asarray(sheet) * shade[:, None] + grain
+    return Image.fromarray(rgb.clip(0, 255).astype("uint8"))
+
+
 def register(image, points, faces, uv):
-    # Rasterize the inverse UV map, so a line has the same width on either
-    # side of an atlas seam. Ink is confined to the original top triangles.
+    # Invert the original atlas per triangle so the index crosses UV seams.
     rgb = np.array(image)
+    art = np.asarray(die())
     pixels = (uv * [1, -1] + [0, 1]) * image.size - 0.5
-    for face in faces[points[faces, 2].min(1) > COVER - 0.4]:
+    for face in faces:
         triangle = pixels[face]
         a, b = triangle[1:] - triangle[0]
         det = a[0] * b[1] - a[1] * b[0]
         if abs(det) < 1e-8:
             continue
-        x0, y0 = np.floor(triangle.min(0)).astype(int)
-        x1, y1 = np.ceil(triangle.max(0)).astype(int)
+        x0, y0 = np.maximum(0, np.floor(triangle.min(0)).astype(int))
+        x1, y1 = np.minimum(np.array(image.size) - 1, np.ceil(triangle.max(0)).astype(int))
         y, x = np.mgrid[y0 : y1 + 1, x0 : x1 + 1]
         dx, dy = x - triangle[0, 0], y - triangle[0, 1]
         u = (dx * b[1] - dy * b[0]) / det
         v = (dy * a[0] - dx * a[1]) / det
         inside = (u >= 0) & (v >= 0) & (u + v <= 1)
         u, v = u[inside], v[inside]
-        xy = np.column_stack([1 - u - v, u, v]) @ points[face, :2]
-        for i, target in enumerate(TARGETS):
-            s, t = np.abs(xy - target).T
-            edge = np.maximum(s, t)
-            cross = (np.minimum(s, t) < 0.85) & (edge < 7)
-            outline = (np.abs(edge - 34) < 0.8) | (
-                (np.abs(edge - 34) < 1.45) & (np.minimum(s, t) > 25)
-            )
-            # One or two short register bars denote the order.
-            bars = (np.abs(xy[:, 1] - 40) < 0.95) & ((s < 4) if i == 0 else (np.abs(s - 5) < 3.5))
-            ink = cross | outline | bars
-            rgb[y[inside][ink], x[inside][ink]] = [226, 190, 126]
+        sx, sy, z = (np.column_stack([1 - u - v, u, v]) @ points[face]).T
+        colors = rgb[y[inside], x[inside]]
+        # Face down on the paper, the printed artwork reads upright. Looking
+        # directly at the underside, its letters are naturally mirrored.
+        sole = z < 0.1
+        col = ((RADIUS - sx[sole]) * 2 * PX).astype(int)
+        row = ((RADIUS + sy[sole]) * 2 * PX).astype(int)
+        colors[sole] = np.where(art[row, col, None] > 127, [224, 87, 83], [66, 25, 35])
+        colors[(z >= 0.1) & (z < 3)] = [74, 29, 38]
+        # A dark enamel index on the knob and cylindrical skirt, with arrows
+        # visible both from above and from the front while the hand is closed.
+        s = np.abs(sx)
+        stripe = (s < 1.6) & (sy > 0) & (z > 4) & (z < 89)
+        front = (sy > 23) & (z > 17) & (s < 24 - z)
+        cap = (z > 89) & (((sy > -5) & (s < 1.6)) | ((sy < -4) & (s < sy + 11)))
+        colors[stripe | front | cap] = [27, 50, 65]
+        rgb[y[inside], x[inside]] = colors
     return Image.fromarray(rgb)
 
 
@@ -88,10 +131,10 @@ def scan(folder, name):
     if name == "notebook":
         cover = points[points[:, 2] > COVER - 0.2, :2]
         points[:, :2] -= (cover.max(0) + cover.min(0)) / 2
-        image = register(image, points, faces, uv)
     else:
         face = points[points[:, 2] < 0.5, :2]
         points[:, :2] -= (face.max(0) + face.min(0)) / 2
+        image = register(image, points, faces, uv)
     print(name, points.min(0), points.max(0))
     image.save(ROOT / "textures" / f"{TASK}_{name}.png")
     return points, faces, uv
@@ -172,11 +215,23 @@ def build(items, physical):
             matrix = Gf.Matrix4d(1).SetRotate(Gf.Matrix3d(BASIS.T.tolist()))
             obj.AddTransformOp().Set(matrix.SetTranslateOnly(origin))
             prim = mesh(stage, path + "/scan", points, faces)
+            binding = UsdShade.MaterialBindingAPI.Apply(prim)
+            binding.Bind(surface(stage, name))
+            interpolation = "vertex"
+            if name == "notebook":
+                # Reuse the scan's actual top faces, with a planar paper UV.
+                # Face-varying UVs preserve the edge, binding and ribbon atlas.
+                top = points[faces, 2].min(1) > COVER - 0.4
+                subset = binding.CreateMaterialBindSubset("paper", np.flatnonzero(top).tolist())
+                UsdShade.MaterialBindingAPI.Apply(subset.GetPrim()).Bind(surface(stage, "page"))
+                coords = uv[faces].copy()
+                coords[top] = 0.5 - points[faces[top], :2] / PAGE_MM
+                uv = coords.reshape(-1, 2)
+                interpolation = "faceVarying"
             st = UsdGeom.PrimvarsAPI(prim).CreatePrimvar(
-                "st", Sdf.ValueTypeNames.TexCoord2fArray, "vertex"
+                "st", Sdf.ValueTypeNames.TexCoord2fArray, interpolation
             )
             st.Set(Vt.Vec2fArray.FromNumpy(np.array(uv, dtype="f")))
-            UsdShade.MaterialBindingAPI.Apply(prim).Bind(surface(stage, name))
     out = Sdf.Layer.CreateAnonymous()
     out.TransferContent(stage.GetRootLayer())
     if physical:
@@ -189,15 +244,17 @@ def build(items, physical):
 def scene():
     stage = layer()
     stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/World").GetPrim())
-    eye = Gf.Vec3d(-0.135, 0.931, 1.255)
-    focus = Gf.Vec3d(0.14, 0.48, 0.921)
+    eye = Gf.Vec3d(0.22, 0.886, 1.411)
+    focus = Gf.Vec3d(0.14, 0.49, 0.906)
     for name, position, target, focal in [
         ("Overview", (-0.52, 1.75, 1.79), (0.06, 0.4, 1.08), 22),
-        ("Detail", eye, focus, 24),
+        ("Detail", eye, focus, 32),
         ("Profile", (0.05, 1.09, 0.99), (0.12, 0.49, 0.914), 32),
         ("Contact", (-0.087, 0.76, 0.962), (0.089, 0.494, 0.889), 32),
         ("Grip", (0.54, 0.775, 1.153), (0.23, 0.47, 0.932), 25),
         ("Cover", (0.24, 0.63, 1.50), (0.133, 0.48, 0.862), 34),
+        ("Page", (0.11, 0.604, 1.32), (0.092, 0.499, 0.845), 42),
+        ("Sole", (0.26, 0.502, 0.829), (0.255, 0.47, 0.89), 17),
     ]:
         cam = UsdGeom.Camera.Define(stage, "/World/" + name)
         cam.CreateClippingRangeAttr(Gf.Vec2f(0.005, 500))
@@ -232,6 +289,7 @@ if __name__ == "__main__":
     parser.add_argument("objects", type=Path)
     folder = parser.parse_args().objects
     items = {name: scan(folder, name) for name in BODIES}
+    paper().save(ROOT / "textures" / f"{TASK}_page.png")
     build(items, True)
     build(items, False)
     scene()

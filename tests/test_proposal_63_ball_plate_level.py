@@ -4,6 +4,7 @@ import copy
 import unittest
 
 import numpy as np
+import trimesh
 from pxr import Usd, UsdGeom, UsdPhysics
 from scipy.spatial.transform import Rotation
 
@@ -12,6 +13,24 @@ from revobench.tabletop import verify_level as vl
 
 
 class Assets(unittest.TestCase):
+    def test_stone_coaster_mass_frame(self):
+        stage = Usd.Stage.Open(str(vl.MODELS / (vl.TASK + "_physics.usdc")))
+        body = stage.GetPrimAtPath("/Objects/coaster")
+        mesh = UsdGeom.Mesh(body.GetChild("scan"))
+        stone = trimesh.Trimesh(
+            np.asarray(mesh.GetPointsAttr().Get()),
+            np.asarray(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3),
+        )
+        self.assertTrue(stone.is_volume)
+        api = UsdPhysics.MassAPI(body)
+        stone.density = api.GetMassAttr().Get() / stone.volume
+        self.assertTrue(2200 <= stone.density <= 2500)
+        np.testing.assert_allclose(api.GetCenterOfMassAttr().Get(), stone.center_mass, atol=1e-8)
+        q = api.GetPrincipalAxesAttr().Get()
+        axes = Rotation.from_quat([*q.GetImaginary(), q.GetReal()]).as_matrix()
+        tensor = axes @ np.diag(api.GetDiagonalInertiaAttr().Get()) @ axes.T
+        np.testing.assert_allclose(tensor, stone.moment_inertia, atol=1e-10)
+
     def test_registration_and_scans(self):
         self.assertIs(TASKS[vl.TASK], LevelPlate)
         self.assertEqual(PAIRS[LevelPlate.target], ("platter", "platter"))

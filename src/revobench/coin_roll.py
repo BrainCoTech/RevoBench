@@ -5,11 +5,43 @@ from pathlib import Path
 import numpy as np
 
 from .physics import BODY, STEP, Physics, joint_names, show_pose
+from .tabletop.safety import RIGID_MM
 
 PLANS = Path(__file__).with_name("policies") / "coin_physx"
 SIDES = ("left", "right")
 FINGERS = ("index", "middle", "ring", "little")
 INDEX = np.array([0], np.int32)
+PAD_MM = 2.0
+ROLL_STEP_M = 0.007
+END_NORMAL_Z = 0.98
+
+
+def check_depth(separation, compliant):
+    """The silicone indentation budget applies only to the compliant collider."""
+    depth = -1000.0 * separation
+    if not np.isfinite(depth) or (depth >= PAD_MM if compliant else depth > RIGID_MM):
+        surface = "pad" if compliant else "shell"
+        raise RuntimeError(f"Excessive coin penetration on {surface}: {depth:.4f} mm")
+
+
+def pad_shapes(sid):
+    # A DIP link also carries the hard nail. A link or finger name alone
+    # cannot distinguish those contacts in the force matrix.
+    from pxr import PhysicsSchemaTools, UsdPhysics, UsdShade, UsdUtils
+
+    stage = UsdUtils.StageCache.Get().Find(sid)
+    shapes = set()
+    for p in stage.Traverse():
+        if not p.HasAPI(UsdPhysics.CollisionAPI):
+            continue
+        material = UsdShade.MaterialBindingAPI(p).ComputeBoundMaterial("physics")[0]
+        if material:
+            stiffness = material.GetPrim().GetAttribute(
+                "physxMaterial:compliantContactStiffness"
+            )
+            if stiffness and (stiffness.Get() or 0) > 0:
+                shapes.add(PhysicsSchemaTools.sdfPathToInt(p.GetPath()))
+    return shapes
 
 
 class CoinRoll(Physics):
@@ -43,7 +75,9 @@ class CoinRoll(Physics):
     @property
     def can_return(self):
         # Only index launches have a verified catch on the next index finger.
-        return self.toss and self.complete and not self.returning and self.route[-1] == 0
+        return (
+            self.toss and self.complete and not self.returning and self.route[-1] == 0
+        )
 
     def start_return(self):
         if not self.can_return:
@@ -66,6 +100,7 @@ class CoinRoll(Physics):
         self.tick = self.flight = self.gap = self.hold = 0
 
     def bind(self):
+        self.pads = pad_shapes(self.sid)
         self.ids = np.array(
             [
                 [self.meta.dof_names.index(n) for n in joint_names(side)]
@@ -109,6 +144,20 @@ class CoinRoll(Physics):
     def _normal_z(self):
         x, y = self.pose[3:5]
         return 1 - 2 * (x * x + y * y)
+
+    def _check_contacts(self, count):
+        # PhysX reports collider IDs before reduction to per-link tensors.
+        # Unknown or unbound surfaces always receive the hard limit.
+        headers, points = self.sim.get_contact_report()
+        reported = 0
+        for h in headers:
+            compliant = h.collider0 in self.pads or h.collider1 in self.pads
+            start = h.contact_data_offset
+            reported += h.num_contact_data
+            for i in range(start, start + h.num_contact_data):
+                check_depth(points[i].separation, compliant)
+        if reported < count:
+            raise RuntimeError("Missing coin collider contact report")
 
     def _roll(self, forces):
         loads = forces[self.fingers[self.source]].sum(axis=1)
@@ -159,6 +208,8 @@ class CoinRoll(Physics):
     def step(self):
         if self.complete:
             raise RuntimeError("Coin skill already complete")
+        # Measure the actual 60 Hz interval, including a perturbed start.
+        previous = None if self.toss else self.coin.get_transforms()[0, :3].copy()
         self.command[0, self.ids] = self.commands[self.tick]
         self.hand.set_dof_position_targets(self.command, INDEX)
         for _ in range(8):
@@ -171,19 +222,30 @@ class CoinRoll(Physics):
             )
             contacts = self.touch.get_contact_data(STEP)
             count = int(contacts[4].sum())
-            if count and contacts[3][:count].min() <= -0.002:
-                raise RuntimeError("Excessive coin penetration")
+            self._check_contacts(count)
             if self.toss:
                 self._toss(forces, count)
             else:
                 self._roll(forces)
+        if (
+            previous is not None
+            and np.linalg.norm(self.pose[:3] - previous) >= ROLL_STEP_M
+        ):
+            raise RuntimeError("Excessive coin travel in one roll frame")
         self.tick += 1
         self.show()
         if self.tick < len(self.commands):
             return False
+        self._verify_end()
+        self.complete = True
+        return True
+
+    def _verify_end(self):
         if self.toss:
             if (
                 not self.caught
+                or not self.launched
+                or self.flight < 96
                 or self.hold < 120
                 or np.linalg.norm(self.coin.get_velocities()[0, :3]) >= 0.01
             ):
@@ -197,7 +259,6 @@ class CoinRoll(Physics):
                 or self.flips != 3
                 or self.hold < 120
                 or travel < 0.070
+                or (-1) ** self.route[-1] * self._normal_z() <= END_NORMAL_Z
             ):
                 raise RuntimeError("Incomplete coin roll")
-        self.complete = True
-        return True

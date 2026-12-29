@@ -14,6 +14,7 @@ class Desktop:
     targets = ("dimm", "power_cap")
 
     def __init__(self, sim):
+        sim.set_hand_friction(0.95, 0.85)
         self.obj = sim.stage.GetPrimAtPath("/World/Objects/dimm")
         self.body = sim.view.create_rigid_body_view("/keyed_dimm")
         self.power = Power(sim)
@@ -58,24 +59,22 @@ class Desktop:
             return
 
         # Opposed optical pads at both ends of the heat spreader. Only thumb and
-        # index angles change when opening the pinch.
+        # index angles change when opening the pinch. Fan the other three
+        # fingers apart so the ring PIP clears the middle MCP on the way home.
+        curled = [-0.21, 1.3, 1.21, 1.14, -0.24, 1.3, 1.21, 1.14, -0.29, 1.3, 1.21, 1.14]
         # fmt: off
         grip = np.array([
             [
                 1.481353, -1.293019, -1.160588, -1.902702, 0.957596, 0.287851, -0.651689,
                 1.346694, 1.3448, 0.703709, -0.068721, 0.285762,
                 -0.174499, 1.417061, 0.074261, 0.10997,
-                -0.15, 1.3, 1.21, 1.14,
-                0.084959, 1.484433, 1.18034, 1.12219,
-                0.174499, 1.582999, 1.505698, 1.12,
+                *curled,
             ],
             [
                 1.48155, -1.293588, -1.163072, -1.902164, 0.958308, 0.278497, -0.65581,
                 1.346496, 1.344115, 0.705438, -0.068314, 0.282546,
                 -0.174499, 1.415015, 0.076056, 0.108756,
-                -0.15, 1.3, 1.21, 1.14,
-                0.028267, 1.537722, 1.08827, 1.08919,
-                0.174499, 1.582999, 1.46269, 1.12,
+                *curled,
             ],
         ])
         # fmt: on

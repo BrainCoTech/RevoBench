@@ -22,9 +22,9 @@ def Xform "World" (
     {
         def Xform "hammer_pair_hammer"
         {
-            quatf xformOp:orient = (1, 0, 0, 0)
+            quatf xformOp:orient = (0.58963996, -0.5781968, 0.39483005, 0.40264416)
             float3 xformOp:scale = (1.2, 1.2, 1.2)
-            double3 xformOp:translate = (0.24, 0.47, 0.8235)
+            double3 xformOp:translate = (0.19635385963567598, 0.4514442643810666, 0.8569760536282481)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def "Model" (
@@ -36,27 +36,10 @@ def Xform "World" (
 
         def Xform "hammer_pair_nail_board"
         {
-            double3 xformOp:translate = (-0.12, 0.47, 0.8725)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-
             def "Model" (
                 prepend references = @../models/hammer_nail_board.usdc@
             )
             {
-                over "board"
-                {
-                    over "visuals"
-                    {
-                        over "mesh_0"
-                        {
-                            over "box"
-                            {
-                                # The parent already scales the unit cube to 10 cm.
-                                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
-                            }
-                        }
-                    }
-                }
             }
         }
     }

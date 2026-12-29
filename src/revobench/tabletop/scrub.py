@@ -123,10 +123,13 @@ class Scrub:
         self.poses = np.stack([v.get_transforms()[0] for v in self.views])
 
     def show(self):
-        from ..physics import show_pose
+        from pxr import Gf
 
-        for prim, pose in zip(self.objs, self.poses, strict=True):
-            show_pose(prim, pose)
+        from ..physics import matrices
+
+        # Retain small cup rotations in the frame used for MT raycasts.
+        for prim, matrix in zip(self.objs, matrices(self.poses), strict=True):
+            prim.GetAttribute("xformOp:transform").Set(Gf.Matrix4d(matrix.T.tolist()))
 
     def before_step(self):
         """Drive joints at 480 Hz and read the preceding solver report exactly once."""

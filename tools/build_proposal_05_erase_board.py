@@ -1,16 +1,27 @@
-"""Build the #29 mini-chalkboard and whiteboard-eraser assets using usd-core.
+"""Build the mini-chalkboard and whiteboard-eraser assets using usd-core.
 
 Run from any directory. Uses the Public studio, stack_blocks table and RevoTron.
 """
 
 import hashlib
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 import trimesh
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
+from PIL import Image, ImageDraw
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.spatial.transform import Rotation
+
+from revobench.tabletop.verify_erase import (
+    CELL_MM,
+    CENTER,
+    CENTER_Z,
+    INWARD,
+    SIZE,
+    SLATE_MM,
+)
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = BASE / "src/revobench"
@@ -156,6 +167,111 @@ def build_physics(assets):
     out.Export(str(M / f"{TASK}_physics.usdc"))
 
 
+def paint_slate():
+    """Hand lettering in board millimetres. One output texel per contact cell."""
+    rng = np.random.default_rng(45)
+    # Reuse the scanned slate's mottling, with fine chalk dust in the grain.
+    with Image.open(SRC / "chalkboard_basecolor.png") as image:
+        crop = image.crop((1070, 645, 1620, 1195)).resize((SIZE, SIZE))
+    grain = rng.normal(0, 2, (SIZE, SIZE, 1))
+    bare = (np.asarray(crop) + grain + [-16, 0, -3]).clip(0, 255).astype("uint8")
+    Image.fromarray(bare).save(SRC / "slate_clean.png")
+
+    scale = 4
+    art = Image.new("RGBA", (SIZE * scale, SIZE * scale))
+    pen = ImageDraw.Draw(art)
+    white, blue, gold = "#fffef0", "#99e7ff", "#ffdc79"
+
+    def stroke(points, color=white, width=3.0):
+        xy = np.array(points).reshape(-1, 2) - [0, CENTER_Z]
+        xy = (SLATE_MM / 2 + xy * [1, -1]) * (scale / CELL_MM)
+        # Vary pressure and edges along each stroke, including round lift-offs.
+        for a, b in pairwise(xy):
+            n = max(2, int(np.linalg.norm(a - b) / 6))
+            path = np.linspace(a, b, n) + rng.normal(0, 1.3, (n, 2))
+            r = width * scale / CELL_MM * rng.uniform(0.44, 0.55)
+            pen.line(list(map(tuple, path)), fill=color, width=round(2 * r), joint="curve")
+            for x, y in (a, b):
+                pen.ellipse((x - r, y - r, x + r, y + r), fill=color)
+
+    # Locked header with a double rule, separate from the exercise.
+    stroke([-70, 212, -28, 213, 30, 212, 70, 213], gold, 1.7)
+    stroke([-70, 215, -41, 215], gold, 1.0)
+    stroke([-52, 219, -52, 229, -38, 229, -38, 219, -52, 219], gold, 2.1)
+    stroke([-50, 229, -50, 234, -48, 237, -44, 238, -41, 236, -40, 230], gold, 2.2)
+    stroke([-45, 225, -45, 223], gold, 2.5)
+    stroke([-27, 220, -26, 236, -19, 225, -12, 237, -12, 220], gold, 2.4)
+    stroke([-6, 220, 1, 237, 7, 220], gold, 2.5)
+    stroke([-4, 225, 5, 226], gold, 2.0)
+    stroke([13, 236, 29, 237], gold, 2.5)
+    stroke([21, 236, 20, 220], gold, 2.6)
+    stroke([36, 236, 35, 220], gold, 2.4)
+    stroke([48, 237, 47, 220], gold, 2.6)
+    stroke([36, 228, 47, 229], gold, 2.3)
+
+    # fmt: off
+    def squared(x, z):
+        stroke([x, z+9, x+3, z+12, x+7, z+12, x+9, z+10, x+8, z+7,
+                x, z, x+10, z+1], blue, 2.4)
+
+    # a² + b² = c², with a right-angle sketch beside the second line.
+    stroke([-28, 173, -31, 177, -36, 177, -41, 172, -43, 165, -41, 161,
+            -37, 160, -33, 163, -28, 172])
+    stroke([-27, 178, -29, 163, -26, 160])
+    squared(-21, 175)
+    stroke([-5, 169, 10, 170])
+    stroke([3, 177, 2, 162])
+    stroke([21, 187, 18, 161, 21, 170, 27, 176, 32, 175, 34, 172, 33, 166,
+            28, 161, 22, 160, 18, 162])
+    squared(39, 175)
+    stroke([-44, 141, -28, 142])
+    stroke([-44, 133, -28, 134])
+    stroke([-3, 143, -7, 146, -13, 145, -18, 139, -18, 132, -14, 129,
+            -9, 129, -3, 133])
+    squared(2, 140)
+    stroke([-19, 122, 10, 124], blue, 1.8)
+    stroke([22, 127, 23, 149, 49, 127, 22, 127], blue, 2.2)
+    stroke([22, 133, 28, 133, 28, 127], blue, 1.5)
+    # fmt: on
+
+    marks = np.asarray(art.resize((SIZE, SIZE), Image.Resampling.BOX))
+    alpha = marks[:, :, 3:] / 255 * rng.uniform(0.72, 1, (SIZE, SIZE, 1))
+    written = bare * (1 - alpha) + marks[:, :, :3] * alpha
+    path = SRC / "slate_chalk.png"
+    Image.fromarray(written.astype("uint8")).save(path)
+    return path
+
+
+def material(stage, name, tex_path, roughness, uv_name="st"):
+    mat_path = f"/World/materials/{name}"
+    mat = UsdShade.Material.Define(stage, mat_path)
+    shader = UsdShade.Shader.Define(stage, f"{mat_path}/PBRShader")
+    shader.CreateIdAttr("UsdPreviewSurface")
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(roughness)
+    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(0.0)
+    shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(1.0)
+
+    reader = UsdShade.Shader.Define(stage, f"{mat_path}/stReader")
+    reader.CreateIdAttr("UsdPrimvarReader_float2")
+    reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set(uv_name)
+
+    tex = UsdShade.Shader.Define(stage, f"{mat_path}/diffuseTexture")
+    tex.CreateIdAttr("UsdUVTexture")
+    tex.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(
+        Sdf.AssetPath("./erase_board_source/" + tex_path.name)
+    )
+    tex.CreateInput("wrapS", Sdf.ValueTypeNames.Token).Set("clamp")
+    tex.CreateInput("wrapT", Sdf.ValueTypeNames.Token).Set("clamp")
+    tex.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
+        reader.ConnectableAPI(), "result"
+    )
+    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).ConnectToSource(
+        tex.ConnectableAPI(), "rgb"
+    )
+    mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+    return mat
+
+
 def build_visuals(assets):
     stage = layer()
     world = UsdGeom.Xform.Define(stage, "/World").GetPrim()
@@ -165,39 +281,28 @@ def build_visuals(assets):
 
     for name, spec in SPECS.items():
         pts, faces, uv, tex_path = assets[name]
-        mat_path = f"/World/materials/{name}"
-        mat = UsdShade.Material.Define(stage, mat_path)
-        shader = UsdShade.Shader.Define(stage, f"{mat_path}/PBRShader")
-        shader.CreateIdAttr("UsdPreviewSurface")
-        shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(spec["roughness"])
-        shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(0.0)
-        shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(1.0)
-
-        reader = UsdShade.Shader.Define(stage, f"{mat_path}/stReader")
-        reader.CreateIdAttr("UsdPrimvarReader_float2")
-        reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set("st")
-
-        tex = UsdShade.Shader.Define(stage, f"{mat_path}/diffuseTexture")
-        tex.CreateIdAttr("UsdUVTexture")
-        tex.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(
-            Sdf.AssetPath("./erase_board_source/" + tex_path.name)
-        )
-        tex.CreateInput("wrapS", Sdf.ValueTypeNames.Token).Set("clamp")
-        tex.CreateInput("wrapT", Sdf.ValueTypeNames.Token).Set("clamp")
-        tex.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
-            reader.ConnectableAPI(), "result"
-        )
-        shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).ConnectToSource(
-            tex.ConnectableAPI(), "rgb"
-        )
-        mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
-
+        mat = material(stage, name, tex_path, spec["roughness"])
         world_xyz = ORIGIN + np.array(spec["pose_rel_table"], dtype=np.float64)
         obj = UsdGeom.Xform.Define(stage, f"/World/Objects/{name}")
         obj.AddTranslateOp().Set(Gf.Vec3d(*world_xyz.tolist()))
         obj.AddOrientOp().Set(Gf.Quatf(1.0))
         mesh = populate_mesh(stage, f"/World/Objects/{name}/mesh", pts, faces, uv=uv)
-        UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim()).Bind(mat)
+        binding = UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim())
+        binding.Bind(mat)
+        if name == "chalkboard":
+            # Rebind just the front slate triangles. Keep all original points,
+            # topology, wood UVs and the entire collision layer unchanged.
+            mm = pts * 1000
+            on_plane = abs((mm - CENTER) @ INWARD) < 0.05
+            ids = np.flatnonzero(on_plane[faces].all(axis=1)).astype("int32")
+            face = binding.CreateMaterialBindSubset("writing", Vt.IntArray.FromNumpy(ids))
+            coords = (mm[:, [0, 2]] - [0, CENTER_Z]) / SLATE_MM + 0.5
+            uv = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar(
+                "slate", Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.vertex
+            )
+            uv.Set(Vt.Vec2fArray.FromNumpy(coords.astype("float32")))
+            ink = material(stage, "slate", paint_slate(), spec["roughness"], "slate")
+            UsdShade.MaterialBindingAPI.Apply(face.GetPrim()).Bind(ink)
 
     stage.GetRootLayer().Export(str(M / f"{TASK}.usdc"))
 
@@ -210,6 +315,10 @@ def build_scene():
     # Views from the robot side of the upright slate.
     for view, eye, look, f in [
         ("Detail", [-0.58, 0.24, 1.24], [0.01, 0.62, 0.96], 29.0),
+        ("Chalk", [-0.123, 0.381, 0.950], [0.0, 0.735, 0.985], 23.0),
+        ("Trail", [-0.285, 0.41, 1.07], [0.0, 0.735, 0.985], 28.0),
+        ("Overview", [-1.18, 1.05, 1.72], [0.0, 0.39, 1.06], 20.0),
+        ("Profile", [-0.99, 0.63, 1.16], [0.0, 0.53, 1.00], 27.0),
         ("Front", [-0.28, 0.14, 1.56], [0.01, 0.604, 0.918], 25.0),
         ("Wipe", [-0.46, 0.35, 1.128], [0.0, 0.706, 1.006], 30.0),
         ("Oblique", [-0.535, 0.545, 1.17], [0.0, 0.694, 0.995], 31.0),
@@ -234,8 +343,8 @@ def build_scene():
     root.customLayerData = {
         "cameraSettings": {
             "Perspective": {
-                "position": Gf.Vec3d(-0.28, 0.14, 1.56),
-                "target": Gf.Vec3d(0.01, 0.604, 0.918),
+                "position": Gf.Vec3d(-0.54, 0.18, 1.15),
+                "target": Gf.Vec3d(0.01, 0.62, 0.96),
             },
             "boundCamera": "/OmniverseKit_Persp",
         }

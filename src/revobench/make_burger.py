@@ -8,22 +8,40 @@ from .motion import joint_spline
 from .physics import BODY, STEP, show_pose
 from .stack import ARM
 
-# Thickness, finger closure and vertical pinch offset, in stacking order.
+# Thickness, finger closure, pinch offset and placement clearance in stacking order.
 HEIGHT = np.array([0.022, 0.021, 0.012, 0.015, 0.015, 0.030])
-GRIP = (0.59, 0.59, 0.61, 0.65, 0.59, 0.58)
+GRIP = (0.59, 0.59, 0.61, 0.65, 0.55, 0.58)
 OFFSET = (0.002, 0.002, 0.003, 0.003, 0.003, 0)
+CLEARANCE = (0.0015, 0.004, 0.002, 0.004, 0.022, 0.0015)
 CENTERS = 0.8325 + HEIGHT.cumsum() - HEIGHT / 2
 PLATE = np.array([0, 0.505])
 
 
+def tripod_grip(layer, closure):
+    q = fingers(closure)
+    if layer in ("cheese", "tomato", "lettuce"):
+        # Bring both opposing pads down to the same narrow band on thin slices.
+        curl = [0.29, -0.23, -0.49] if layer == "lettuce" else [0.23, -0.23, -0.28]
+        q[6:9] += closure * np.array(curl)
+        q[10:13] += [-0.045, 0.052, 0.10]
+    # Keep the spare fingers flexed clear of both the rim and one another.
+    q[-8:] = (0.03, 1.48, 1.08, 0.92, -0.03, 1.06, 0.96, 0.86)
+    return q
+
+
 class Burger:
+    robot = "tabletop_revotron"
     actions = ("Base", "Patty", "Cheese", "Tomato", "Lettuce", "Top")
     targets = ("bottom_bun", "patty", "cheese", "tomato", "lettuce", "top_bun")
     target = targets[0]
 
     def __init__(self, sim):
         self.free_arm = iter(())
-        sim.set_hand_friction(1.2, 1.0)
+        self.sim = sim
+        self.drive = np.empty((1, 56), np.float32)
+        self.instances = np.array([0], np.int32)
+        self.previous = sim.home
+        self.part = 0
         paths = ["/" + name for name in self.targets]
         self.food = [sim.view.create_rigid_body_view(p) for p in paths]
         self.models = [sim.stage.GetPrimAtPath("/World/Objects" + p) for p in paths]
@@ -37,6 +55,16 @@ class Burger:
         self.support = sim.view.create_rigid_contact_view(
             paths, [[p] for p in ("/serve/base", *paths[:-1])]
         )
+
+    def before_step(self):
+        # Ramp only the joint targets across the eight PhysX substeps.
+        self.part += 1
+        q = self.previous + (self.sim.target - self.previous) * (self.part / 8)
+        self.drive[0, self.sim.ids] = q
+        self.sim.hand.set_dof_position_targets(self.drive, self.instances)
+        if self.part == 8:
+            self.previous = self.sim.target
+            self.part = 0
 
     def show(self):
         for model, body in zip(self.models, self.food):
@@ -78,7 +106,7 @@ class Burger:
             delta = np.zeros((2, 3))
             delta[arm] = point - [0.162 * (2 * arm - 1), 0.565, 0.868]
             q = sim.shift(seed, delta)[arm]
-            q[7:] = fingers(closure)
+            q[7:] = tripod_grip(self.targets[i], closure)
             return q
 
         def above(i, height):
@@ -98,7 +126,11 @@ class Burger:
         if index == 0:
             yield from sim.move(sim.home, 6, "Settle")
         start = center(index)
-        pick = start + [0, 0, OFFSET[index]]
+        layer = self.targets[index]
+        leaf = layer == "lettuce"
+        # Set the pads on the flats between the cheese corners and the leaf folds.
+        xy = {"cheese": (0, -0.004), "lettuce": (0.002, -0.003)}.get(layer, (0, 0))
+        pick = start + [*xy, OFFSET[index]]
         grip = GRIP[index]
         open_hand = pinch(index, pick)
         closed = pinch(index, pick, grip)
@@ -117,32 +149,45 @@ class Burger:
         # Clear the rising stack in one arc. Check the pinch before descending.
         goal = np.array([*PLATE, CENTERS[index]]) - [0, 0.006, 0]
         lift, carry = 25, 37
+        approach_height = 0.038 if leaf else 0.029
         arc = joint_spline(
             sim.target[side],
             (lift, pinch(index, pick + [0, 0, 0.068 + 0.014 * index], grip)),
             (carry, pinch(index, goal + [0, 0, 0.070 + OFFSET[index]], grip)),
-            (18, pinch(index, goal + [0, 0, 0.029 + OFFSET[index]], grip)),
+            (18, pinch(index, goal + [0, 0, approach_height + OFFSET[index]], grip)),
         )
         yield from move(arc[:lift], "Lift")
         yield from move(arc[lift : lift + carry], "Carry")
         f = self.forces()[index, side]
-        if center(index)[2] < start[2] + 0.05 or f[0] < 0.1 or f[1:3].max() < 0.1:
+        if center(index)[2] < start[2] + 0.05 or f[:3].min() < 0.1:
             raise RuntimeError("Lost grip before placing the layer")
         yield from move(arc[lift + carry :], "Lower")
 
         # Level the held layer about its measured center, then open the fingers.
+        if leaf:
+            yield from to(sim.target[side], 6, "Steady")
         cur = self.food[index].get_transforms()[0].astype(float)
         up = [0, 0, 1]
         tilt = Rotation.align_vectors(up, Rotation.from_quat(cur[3:]).apply(up))[0]
         palm = sim.palms(sim.target)[side, :3, 3]
         delta, rotation = np.zeros((2, 2, 3))
-        delta[side] = goal + [0, 0, 0.006] + tilt.apply(palm - cur[:3]) - palm
+        delta[side] = goal + [0, 0, CLEARANCE[index]] + tilt.apply(palm - cur[:3]) - palm
         rotation[side] = tilt.as_rotvec()
-        yield from to(sim.shift(sim.target, delta, rotation)[side], 16, "Level")
+        yield from to(sim.shift(sim.target, delta, rotation)[side], 24 if leaf else 16, "Level")
         yield from to(sim.target[side], 2, "Hold")
         release = sim.target[side].copy()
-        release[7:] = fingers(0)
-        yield from to(release, 16, "Release")
+        release[7:] = tripod_grip(layer, 0)
+        if leaf:
+            # Follow the leaf down as the pads clear its curled edges.
+            lower = np.zeros((2, 3))
+            lower[side, 2] = -0.026
+            release[:7] = sim.shift(sim.target, lower)[side, :7]
+            easing = sim.shift(sim.target, lower * 0.72)[side]
+            easing[7:] = tripod_grip(layer, grip * 0.8)
+            yield from move(joint_spline(sim.target[side], (9, easing), (15, release)), "Release")
+            yield from to(release, 6, "Settle")
+        else:
+            yield from to(release, 16, "Release")
 
         # Start the return arc now. The next skill continues it during the opposite pickup.
         previous = self.stack(index + 1)

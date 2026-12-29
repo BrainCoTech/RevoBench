@@ -11,13 +11,13 @@ OPEN = np.array([
     [
         0.8663, -0.5635, -0.5626, -1.5427, -2.2139, 0.8116, 0.552,
         1.0248, -0.2303, 0.4006, -0.178, 0.9532,
-        -0.12, 0.7833, 0.7914, 0.2985,
-        -0.17, 0.7731, 1.0043, 0.2138,
-        0, 1.3, 1.3, 0.8,
-        0, 1.3, 1.3, 0.8,
+        -0.045, 0.7833, 0.7914, 0.2985,
+        -0.048, 0.7731, 1.0043, 0.2138,
+        -0.055, 1.3, 1.3, 0.8,
+        -0.06, 1.3, 1.3, 0.8,
     ],
     [
-        -0.2921, -0.4017, 0.7757, -1.876, -2.6487, 0.3332, 0.3463,
+        0.6532415, -0.2589656, -0.2109746, -1.999874, -2.3529236, 0.229818, 0.5049999,
         0.0437, 0.5976, 1.1828, 0.3066, 0.5528,
         -0.02, -0.0368, 0.5114, 0.8081,
         -0.02, -0.0245, 0.6868, 0.4201,
@@ -30,13 +30,13 @@ OPEN = np.array([
 GRIP = [
     [
         0.9632, 0.2878, 0.4599, -0.0106, 1.327,
-        -0.12, 1.5469, 0.2001, -0.2552,
-        -0.17, 1.5829, 0.3863, -0.3219,
+        -0.045, 1.5469, 0.2001, -0.2552,
+        -0.048, 1.5829, 0.3863, -0.3219,
     ],
     [
-        0.5606, 0.983, 1.3187, -0.0241, 0.1562,
-        -0.02, -0.0876, 1.5829, -0.173,
-        -0.02, 0.0397, 1.1557, 0.1465,
+        0.52, 0.992, 1.3187, 0.07, 0.1562,
+        -0.02, -0.0876, 1.5, -0.173,
+        -0.02, 0.0397, 1.48, 0.1465,
     ],
 ]
 # fmt: on
@@ -63,8 +63,8 @@ class Oven:
         return np.linalg.norm(self.contact.get_contact_force_matrix(STEP), axis=2).reshape(2, 3)
 
     def run(self, sim, index):
-        outside = sim.shift(OPEN, [[-0.075, 0, 0], [0.075, 0, 0]])
-        above = sim.shift(outside, [0, 0, 0.10])
+        outside = sim.shift(OPEN, [[-0.06, 0, 0], [0.06, 0, 0]])
+        above = sim.shift(OPEN, [[-0.07, -0.035, 0.13], [0.075, 0.018, 0.14]])
         yield from sim.move(sim.shift(sim.home, [0, 0, 0.15]), 58, "Raising hands")
         yield from sim.move(above, 150, "Reaching")
         yield from sim.move(outside, 72, "Lowering hands")
@@ -76,16 +76,16 @@ class Oven:
         yield from sim.move(closed, 42, "Holding")
         if self.forces().sum(axis=1).min() < 0.2:
             raise RuntimeError("Handle missed")
-        yield from sim.translate([0, 0, 0.087], 132, "Lifting")
+        yield from sim.translate([0, 0, 0.084], 132, "Lifting")
         if self.body.get_transforms()[0, 2] - start < 0.06:
             raise RuntimeError("Lift failed")
-        yield from sim.translate([0.24, 0.112, -0.051], 184, "Carrying")
-        yield from sim.translate([0, 0, -0.027], 80, "Setting down")
+        yield from sim.translate([0.237, 0.112, -0.04], 184, "Carrying")
+        yield from sim.translate([0, 0, -0.035], 80, "Setting down")
         released = sim.target.copy()
         released[:, 7:] = OPEN[:, 7:]
         yield from sim.move(released, 80, "Releasing")
         stable = 0
-        for label in sim.translate([0, -0.13, 0], 90, "Withdrawing"):
+        for label in sim.translate([[-0.06, -0.07, 0], [0.04, -0.07, 0]], 90, "Withdrawing"):
             speed = np.linalg.norm(self.body.get_velocities()[0, :3])
             stable = stable + 1 if speed < 0.025 and self.forces().sum() < 0.2 else 0
             yield label

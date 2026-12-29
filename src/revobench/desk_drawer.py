@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from .desk_tidy import discard_paper
+from .desk_stationery import DeskContacts
 from .fruit_basket import fingers
 from .physics import BODY, INDEX_PADS, INDEX_POSE, STEP, show_pose
 from .stack import ARM
@@ -15,14 +15,19 @@ SLOTS = np.array([[-0.073, 0.086, 0.018], [0.073, 0.086, 0.030]])
 
 
 class DeskDrawer:
+    robot = "tabletop_revotron"
     actions = ("Clear Paper", "Open Drawer", "Store Eraser", "Store Stapler", "Close Drawer")
     targets = ("paper_ball_2", "drawer", "eraser", "pocket_stapler", "drawer")
     target = targets[0]
 
     def __init__(self, sim):
-        sim.set_hand_friction(1.2, 1.0)
+        self.guard = DeskContacts(sim)
+        self.before_step = self.guard.sample
+        sim.set_hand_friction(0.95, 0.85)
         paths = ["/" + name for name in self.targets[:4]]
         self.items = [sim.view.create_rigid_body_view(p) for p in paths]
+        self.bin = sim.view.create_rigid_body_view("/desktop_canister")
+        self.pot = sim.stage.GetPrimAtPath("/World/Objects/desktop_canister")
         self.models = [sim.stage.GetPrimAtPath("/World/Objects" + p) for p in paths]
         tips = [
             f"{side}_{finger}_DIP_Link"
@@ -48,6 +53,7 @@ class DeskDrawer:
         return np.linalg.norm(self.contact.get_contact_force_matrix(STEP), axis=2)
 
     def show(self):
+        show_pose(self.pot, self.bin.get_transforms()[0])
         for model, pose in zip(self.models, self.poses()):
             show_pose(model, pose)
 
@@ -56,11 +62,11 @@ class DeskDrawer:
             q = sim.home.copy()
             q[1] = INDEX_POSE[1]
             q[1, 16:] = [0, 1.27, 1.33, 0.90] * 3
-            return sim.shift(q, [np.zeros(3), [0.024, y, z] - INDEX_PADS[1]])
+            return sim.shift(q, [np.zeros(3), [0.024 if opening else 0.034, y, z] - INDEX_PADS[1]])
 
         start, end = (0.519, 0.32) if opening else (0.28, 0.483)
         yield from sim.move(point(start, 0.971 if opening else 0.929), 75, "Approach")
-        yield from sim.move(point(start, 0.889), 36, "Engage")
+        yield from sim.move(point(start, 0.892), 36, "Engage")
         load = 0
         for label in sim.translate(
             [[0, 0, 0], [0, end - start, 0]], 95, "Pull" if opening else "Push"
@@ -74,25 +80,16 @@ class DeskDrawer:
 
     def run(self, sim, index):
         yield from sim.move(sim.home, 10, "Settle")
-        if index == 0:
-            # Sleeping objects stop reporting impulses, so check support while the ball lands.
-            landed = False
-            for label in discard_paper(
-                sim, self.items[0], lambda: self.force()[0].sum(), [0, 0, 0.038]
-            ):
-                landed |= self.support.get_contact_force_matrix(STEP)[0, 0, 2] > 0.04
-                yield label
-            if not landed:
-                raise RuntimeError("Paper missed the bin")
-        else:
+        if index:
             self.check(index - 1)
-            if index in (1, 4):
-                yield from self.slide(sim, index == 1)
-            else:
-                yield from self.stow(sim, index)
+        if index in (1, 4):
+            yield from self.slide(sim, index == 1)
+        else:
+            yield from self.stow(sim, index)
         for label in sim.move(sim.home, 22, "Check drawer"):
             self.check(index)
             yield label
+        self.result = self.guard.verify()
 
     def check(self, index):
         # Recheck previously stowed items after every step, including the closing stroke.
@@ -106,9 +103,9 @@ class DeskDrawer:
             or np.linalg.norm(velocity[:, 3:], axis=1).max() > 0.12
         ):
             raise RuntimeError("Drawer must settle with both hands clear")
-        loads = self.support.get_contact_force_matrix(STEP)[1:, 0, 2]
+        paper_load, *loads = self.support.get_contact_force_matrix(STEP)[:, 0, 2]
         x, y, z = poses[0, :3]
-        if np.hypot(x - 0.435, y - 0.455) > 0.05 or not 0.85 < z < 0.965:
+        if np.hypot(x - 0.435, y - 0.455) > 0.05 or not 0.85 < z < 0.88 or paper_load < 0.1:
             raise RuntimeError("Clear paper from the drawer path")
         for i, slot in enumerate(SLOTS[: max(0, index - 1)]):
             p = poses[i + 2]
@@ -120,7 +117,8 @@ class DeskDrawer:
                 raise RuntimeError(f"Check {self.targets[i + 2]} placement")
 
     def stow(self, sim, index):
-        side = index - 2
+        paper = index == 0
+        side = 1 if paper else index - 2
         sign = 2 * side - 1
         seed = sim.home.copy()
         seed[side, :7] = ARM
@@ -128,9 +126,17 @@ class DeskDrawer:
         reference = np.array([sign * 0.162, 0.565, 0.868])
         palm = sim.palms(seed)[side, :3, 3]
         offset = palm - reference
-        yaw = Rotation.from_quat(start[3:]).as_euler("xyz")[2]
-        grip = 1.12
+        yaw = 0 if paper else Rotation.from_quat(start[3:]).as_euler("xyz")[2]
+        grip = 1.01 if paper else 1.12
         pick = start[:3] + [0, 0, 0.014]
+
+        def pads(close):
+            hand = fingers(close)
+            hand[1] -= 0.005
+            hand[5] = -0.166
+            # The curled pinky must stay outside the ring finger during withdrawal.
+            hand[-4] = -0.055
+            return hand
 
         def grasp(point, close=0):
             turn = Rotation.from_rotvec([0, 0, yaw])
@@ -138,7 +144,7 @@ class DeskDrawer:
             d[side] = point + turn.apply(offset) - palm
             r[side] = turn.as_rotvec()
             q = sim.shift(seed, d, r)
-            q[side, 7:] = fingers(close)
+            q[side, 7:] = pads(close)
             return q
 
         yield from sim.move(grasp(pick + [0, 0, 0.105]), 72, "Approach")
@@ -160,19 +166,30 @@ class DeskDrawer:
             return sim.shift(sim.target, d, r)
 
         # Re-level the part from its measured pose before it passes the wall.
-        placement = self.poses()[1, :3] + SLOTS[side]
+        if paper:
+            placement = self.bin.get_transforms()[0, :3] + [-0.016, 0.0, 0.042]
+        else:
+            placement = self.poses()[1, :3] + SLOTS[side]
         for height, ticks, stage in (
             (0.105, 58, "Carry"),
             (0.036, 36, "Lower"),
             (0.009, 24, "Align"),
+            (0.003, 18, "Align"),
         ):
-            for label in sim.move(steer(placement + [0, 0, height]), ticks, stage):
+            goal = placement + [0, 0, height]
+            if paper:
+                # A long joint-space chord would dip through the near rim.
+                delta = goal - self.poses()[index, :3]
+                motion = sim.translate([[0, 0, 0], delta], 90 if stage == "Carry" else ticks, stage)
+            else:
+                motion = sim.move(steer(goal), ticks, stage)
+            for label in motion:
                 f = self.force()[index, side * 5 : side * 5 + 3]
                 if f[0] < 0.1 or f[1:].max() < 0.1:
                     raise RuntimeError("Lost grip before release")
                 yield label
         release = sim.target.copy()
-        release[side, 7:] = fingers(0.2)
+        release[side, 7:] = pads(0.55 if paper else 0.2)
         yield from sim.move(release, 30, "Release")
         delta = np.zeros((2, 3))
         delta[side, 2] = 0.115

@@ -145,11 +145,17 @@ def decode(actor, collider):
     from pxr import PhysicsSchemaTools
 
     name = str(PhysicsSchemaTools.intToSdfPath(actor)).split("/")[-1]
-    rubber = "_DIP_rubber_link/" in str(PhysicsSchemaTools.intToSdfPath(collider))
+    path = str(PhysicsSchemaTools.intToSdfPath(collider))
+    rubber = "_DIP_rubber_link/" in path
+    piece = path.split("/")[-1]
+    # Each nylon bundle is a distinct convex collider. Only their front
+    # faces can contribute to the direct-drive test in verify_sweep.
+    if name == "brush" and piece.startswith("bristles_"):
+        piece = "bristles"
     return (
         "desk" if name == "Table" else name,
         rubber,
-        str(PhysicsSchemaTools.intToSdfPath(collider)).split("/")[-1],
+        piece,
     )
 
 
@@ -163,6 +169,10 @@ class Sweep:
 
         require(STEP == 1 / (RATE * SUBSTEPS), "Expected 480 Hz physics")
         self.robot = robot
+        # Preserve the shell finish while capping the rubber grip.
+        materials = robot.hand.get_material_properties()
+        materials[..., :2] = np.minimum(materials[..., :2], (0.95, 0.85))
+        robot.hand.set_material_properties(materials, np.zeros(1, np.int32))
         self.robot_links = reporting_links(robot)
         require(len(self.robot_links) == 66, "Incomplete robot reporting")
         self.elbows = [robot.meta.link_names.index("Link4_" + side) for side in "LR"]
@@ -279,7 +289,7 @@ class Sweep:
         )
         motion = verify_motion(self.max_elbow, self.pair_depth, self.robot_links)
         require(
-            np.allclose(self.masses_kg, [0.110, 0.080, 0.006, 0.006, 0.006], atol=1e-7, rtol=0),
+            np.allclose(self.masses_kg, [0.110, 0.080, 0.0009, 0.0012, 0.0008], atol=1e-7, rtol=0),
             "Runtime masses differ from calibration",
         )
         return {

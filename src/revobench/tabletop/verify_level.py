@@ -16,7 +16,8 @@ MODELS = Path(__file__).parents[1] / "models"
 BODIES = ("platter", "golf", "coaster")
 SIDES = ("left", "right")
 DIGITS = ("thumb", "index", "middle", "ring", "little")
-MASSES = (0.500, 0.046, 0.030)
+# At 110 mm the closed stone scan displaces 45.60 cm³ (2.49 g/cm³).
+MASSES = (0.500, 0.046, 0.1135)
 MATERIALS = ((0.95, 0.85, 0.0), (0.35, 0.25, 0.0), (0.65, 0.55, 0.0))
 HZ = 480
 SUBSTEPS = 8

@@ -22,10 +22,6 @@ def Xform "World" (
     {
         def Xform "coffee"
         {
-            float3 xformOp:scale = (1.8, 1.8, 1.8)
-            double3 xformOp:translate = (-0.0472717, 0.7595826, 0.9000984)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-
             def "Model" (
                 prepend references = @../models/coffee_machine.usdc@
             )

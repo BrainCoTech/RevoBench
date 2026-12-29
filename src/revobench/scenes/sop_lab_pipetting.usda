@@ -48,7 +48,7 @@ def Xform "World" (
 
         def Xform "sample_tube"
         {
-            double3 xformOp:translate = (0.02, 0.49, 0.831)
+            double3 xformOp:translate = (0.02, 0.49, 0.83055)
             quatf xformOp:orient = (1, 0, 0, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
@@ -61,7 +61,7 @@ def Xform "World" (
 
         def Xform "tube_cap"
         {
-            double3 xformOp:translate = (0.02, 0.49, 0.9473)
+            double3 xformOp:translate = (0.02, 0.49, 0.9466)
             quatf xformOp:orient = (1, 0, 0, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
@@ -87,7 +87,7 @@ def Xform "World" (
 
         def Xform "micropipette"
         {
-            double3 xformOp:translate = (0.3, 0.51, 0.925)
+            double3 xformOp:translate = (0.3, 0.51, 0.92455)
             quatf xformOp:orient = (1, 0, 0, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 

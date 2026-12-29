@@ -39,11 +39,17 @@ def post_pinch(t):
 
 
 class Burr:
+    robot = "tabletop_revotron"
     actions = ("Brace", "Pull Key", "Park Key", "Lift Post")
     targets = ("burr_x1", "Both bars", "Both bars", "Frame + post")
 
     def __init__(self, sim):
-        sim.set_hand_friction(1.45, 1.25)
+        sim.set_hand_friction(0.95, 0.85)
+        # Keep the proximal shells flush with the mat while the key rolls
+        # out of the pinch. Leave the compliant distal pads unchanged.
+        offsets = sim.hand.get_rest_offsets().copy()
+        offsets[offsets < -0.001] = 0.0
+        sim.hand.set_rest_offsets(offsets, np.array([0], np.int32))
         self.blocks = sim.view.create_rigid_body_view("/burr_*")
         names = self.blocks.prim_paths
         self.post = names.index("/burr_z1")
@@ -110,28 +116,29 @@ class Burr:
 
     def park(self, sim):
         yield from sim.translate([ZERO, [0, 0, 0.09]], 85, "Lift")
-        yield from sim.translate([ZERO, [0.077, -0.08, 0]], 125, "Carry")
+        # The saddles sit 30 mm forward of the knuckles' extraction path.
+        yield from sim.translate([ZERO, [0.077, -0.11, 0]], 125, "Carry")
         # Align the long axis with the two saddles, allowing the bar to roll in the pinch.
         for z, duration in [(0.969, 45), (0.908, 72), (0.887, 52)]:
             self.check_grip(self.key)
             p = self.blocks.get_transforms()[self.key].astype(float)
             c = sim.palms(sim.target)[1, :3, 3]
             r = Rotation.align_vectors([1, 0, 0], Rotation.from_quat(p[3:]).apply([1, 0, 0]))[0]
-            goal = np.array([0.124, 0.435, z])
+            goal = np.array([0.131, 0.408, z])
             q = sim.shift(sim.target, [ZERO, goal + r.apply(c - p[:3]) - c], [ZERO, r.as_rotvec()])
             yield from sim.move(q, duration, "Align")
             yield from sim.move(q, 8, "Steady")
         q = sim.target.copy()
         q[1, 7:] = pinch(1, 0.53)
-        yield from sim.move(q, 45, "Release key")
-        yield from sim.translate([ZERO, [0.064, 0, 0]], 85, "Withdraw right")
+        yield from sim.move(q, 70, "Release key")
+        yield from sim.translate([ZERO, [0.064, 0, 0.016]], 85, "Withdraw right")
         yield from sim.move(sim.target, 40, "Settle")
 
     def lift_post(self, sim):
         yield from sim.translate([ZERO, [0, 0, 0.04]], 52, "Raise")
         post = sim.target.copy()
         post[1] = [*ABOVE_POST, *post_pinch(0.36)]
-        post = sim.shift(post, [ZERO, [0, -0.001, -0.135]])
+        post = sim.shift(post, [ZERO, [0.004, -0.001, -0.135]])
         high = sim.shift(post, [ZERO, [0, 0, 0.055]])
         relax = sim.target.copy()
         relax[1] = sim.home[1]
@@ -169,9 +176,10 @@ class Burr:
         yield from sim.move(q, 52, "Release post")
         yield from sim.translate([ZERO, [0, 0, 0.067]], 86, "Withdraw right")
         yield from sim.move(relax, 145, "Clear frame")
-        q = sim.target.copy()
+        # Unload the crossbar gradually so the remaining post stays seated.
+        q = sim.shift(sim.target, [[0, -0.008, 0.001], ZERO])
         q[0, 7:] = pinch(0, 0.52)
-        yield from sim.move(q, 40, "Release frame")
+        yield from sim.move(q, 45, "Release frame")
         yield from sim.translate([[-0.064, 0, 0], ZERO], 85, "Withdraw left")
         yield from sim.translate([[0, 0, 0.040], ZERO], 52, "Raise")
         yield from sim.move(sim.home, 173, "Home")
@@ -185,7 +193,7 @@ class Burr:
 
     def check_key(self):
         p = self.blocks.get_transforms()[self.key]
-        offset = np.abs(p[:3] - [0.123, 0.435, 0.865])
+        offset = np.abs(p[:3] - [0.123, 0.405, 0.865])
         if (
             np.any(offset > [0.012, 0.006, 0.003])
             or abs(Rotation.from_quat(p[3:]).as_matrix()[0, 0]) < 0.99

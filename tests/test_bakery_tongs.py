@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import numpy as np
-from pxr import Usd, UsdPhysics
+from pxr import Usd, UsdGeom, UsdPhysics, UsdShade
 
 with patch.dict(
     sys.modules,
@@ -37,6 +37,10 @@ class Bakery(unittest.TestCase):
                 body.GetAttribute("xformOp:translate").Get(),
                 visual.GetAttribute("xformOp:translate").Get(),
             )
+            np.testing.assert_array_equal(
+                UsdGeom.Xformable(body).GetLocalTransformation(),
+                UsdGeom.Xformable(visual).GetLocalTransformation(),
+            )
             self.assertTrue(body.HasAPI(UsdPhysics.RigidBodyAPI))
             self.assertFalse(UsdPhysics.RigidBodyAPI(body).GetKinematicEnabledAttr().Get())
             if path.startswith("/loaf"):
@@ -59,6 +63,23 @@ class Bakery(unittest.TestCase):
         self.assertGreater(spring.GetTargetPositionAttr().Get(), 0)
         self.assertGreater(spring.GetStiffnessAttr().Get(), 0)
         self.assertGreater(spring.GetDampingAttr().Get(), 0)
+
+    def test_scored_rolls_have_separate_matte_crusts(self):
+        scene = Usd.Stage.Open(str(ROOT / "scenes/bakery_tongs.usda"))
+        textures = set()
+        for loaf in ("loaf_1", "loaf_2"):
+            mesh = scene.GetPrimAtPath(f"/World/Objects/{loaf}/crust")
+            mat = UsdShade.MaterialBindingAPI(mesh).ComputeBoundMaterial()[0]
+            surface = mat.ComputeSurfaceSource()[0]
+            self.assertGreater(surface.GetInput("roughness").Get(), 0.65)
+            texture = surface.GetInput("diffuseColor").GetConnectedSource()[0]
+            file = texture.GetInput("file").Get().resolvedPath
+            self.assertTrue(Path(file).is_file())
+            textures.add(file)
+            uv = UsdGeom.PrimvarsAPI(mesh).GetPrimvar("st")
+            self.assertEqual(uv.GetInterpolation(), "vertex")
+            self.assertEqual(len(uv.Get()), len(mesh.GetAttribute("points").Get()))
+        self.assertEqual(len(textures), 2)
 
     def test_thumb_and_fingers_must_oppose(self):
         task = BakeryTongs.__new__(BakeryTongs)

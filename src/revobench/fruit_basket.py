@@ -8,18 +8,22 @@ from . import stack
 from .physics import BODY, STEP, show_pose
 
 FRUIT = ("apple", "lemon", "lime", "tangerine", "pear")
-SLOTS = ((0.087, -0.05), (-0.088, -0.05), (0.083, 0.05), (-0.086, 0.05), (0.042, -0.005))
+SLOTS = ((0.087, -0.05), (-0.088, -0.05), (0.083, 0.05), (-0.086, 0.05), (-0.012, 0))
 GRIPS = (0.77, 0.66, 0.74, 0.71, 0.85)
 OFFSETS = ((0, 0, -0.002), (0, 0, 0.001), (0, 0, 0.001), (0, 0, 0.004), (-0.029, -0.001, 0.002))
-BEAT = 67  # Start a new reach every 67 ticks at 60 Hz.
-RETURN = 197
+BEAT = 99  # Ticks between alternating reaches at 60 Hz.
+RETURN = 257
 
 
-def fingers(amount):
+def fingers(amount, *, tuck=False):
     # Use the stack wrist pose, spreading the index and middle across the fruit.
     pinch = np.array(stack.OPEN) + amount * (np.array(stack.GRIP) - stack.OPEN)
     pinch[0] = 1.56
-    return np.r_[pinch, -0.15, pinch[6] + 0.083, pinch[7] + 0.076, pinch[8], stack.CURL[4:]]
+    # Only low fruit and bottle picks need extra clearance under the idle fingers.
+    curled = stack.CURL[4:]
+    if tuck:
+        curled = [-0.20, 1.45, 1.24, 1.1, -0.24, 1.45, 1.24, 1.1]
+    return np.r_[pinch, -0.15, pinch[6] + 0.083, pinch[7] + 0.076, pinch[8], curled]
 
 
 def contained(points):
@@ -40,32 +44,40 @@ def delivery(sim, index, start, basket, previous):
     offset = np.array([0.162 * sign, 0.565, 0.868])
     pick = start + OFFSETS[index]
     drop = basket + [*SLOTS[index], 0.183 if index == 4 else 0.166]
+    # Reuse the grasp height above the table at the basket floor. The pear
+    # needs more clearance as it settles into the space between the citrus.
+    clearance = 0.041 if index == 4 else 0.018
+    landing = basket + [*SLOTS[index], pick[2] - 0.8225 + clearance]
     grip = GRIPS[index]
 
     def pose(p, amount=0):
         delta = np.zeros((2, 3))
         delta[side] = p - offset
         arm = sim.shift(seed, delta)[side, :7]
-        return np.r_[arm, fingers(amount)]
+        return np.r_[arm, fingers(amount, tuck=True)]
 
     waypoints = {
         0: previous,
-        31: pose(pick + [0, 0, 0.112]),
-        48: pose(pick),
-        62: pose(pick, grip),
+        26: pose(pick + [0, 0, 0.112]),
+        40: pose(pick + [0, 0, 0.029]),
+        48: pose(pick + [0, 0, 0.012], 0.1 * grip),
+        56: pose(pick + [0, 0, 0.003], 0.46 * grip),
+        65: pose(pick, grip),
         69: pose(pick, grip),
-        83: pose(pick + [0, 0, 0.116], grip),
-        98: pose([0.248 * sign, pick[1] * 0.66 + drop[1] * 0.34, 1.023], grip),
+        86: pose(pick + [0, 0, 0.116], grip),
+        100: pose([0.248 * sign, pick[1] * 0.66 + drop[1] * 0.34, 1.023], grip),
         113: pose(drop + [0, 0, 0.009], grip),
         119: pose(drop, grip),
-        131: pose(drop),
+        149: pose(landing + [0, 0, 0.012], grip),
+        161: pose(landing, grip),
+        174: pose(landing),
         2 * BEAT - 1: pose(drop + [0.006 * sign, 0, 0.009]),
     }
     # On repeat reaches, clear the near wall before lowering the wrist.
     if index >= 2:
         waypoints[14] = pose([0.228 * sign, pick[1] * 0.63 + 0.185, 1.025])
     if index >= len(FRUIT) - 2:
-        waypoints[156] = pose([0.235 * sign, 0.494, 1.062])
+        waypoints[218] = pose([0.235 * sign, 0.494, 1.062])
         waypoints[RETURN] = sim.home[side]
     # Keep monotone joint segments but join successive deliveries at rest.
     times, nodes = zip(*sorted(waypoints.items()))
@@ -79,7 +91,7 @@ class FruitBasket:
     target = FRUIT[0]
 
     def __init__(self, sim):
-        sim.set_hand_friction(1.2, 1.0)
+        sim.set_hand_friction(0.95, 0.85)
         paths = ["/" + n for n in (*FRUIT, "basket")]
         self.items = [sim.view.create_rigid_body_view(p) for p in paths]
         self.models = [sim.stage.GetPrimAtPath("/World/Objects" + p) for p in paths]

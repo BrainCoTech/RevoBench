@@ -3,25 +3,33 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from .marker_capping import ARM, OPEN, PINCH, WIDE, ZERO, MarkerCapping
+from .desk_stationery import DeskContacts
+from .marker_capping import ARM, OPEN, PINCH, TUCK, WIDE, ZERO, MarkerCapping
 from .physics import BODY, STEP, show_pose
 
 
-def pinch(sim, grip, turn, clearance, lift):
+def pinch(sim, grip, turn, clearance, lift, *, clear_caddy):
     """Lift a horizontal pen or handle using the same thumb and index pad calibration."""
     q = sim.home.copy()
     q[1, :7] = ARM
     q[1, 7:16] = OPEN
-    q[1, 16:] = [0, 1.37, 1.37, 1.32] * 3
+    q[1, 16:] = TUCK
     ref = np.array([0.207, 0.36, 0.8318])
     radius = sim.palms(q)[1, :3, 3] - ref
     shift = grip - ref + turn.apply(radius) - radius
     opened = sim.shift(q, [ZERO, shift], [ZERO, turn.as_rotvec()])
     high = sim.shift(opened, [ZERO, [0, 0, clearance]])
-    yield from sim.move(high, 86, "Reach")
-    yield from sim.move(opened, 70, "Lower")
+    if clear_caddy:
+        # For the rear pen, cross the caddy above the stored pens and descend
+        # on the near side. The shortest joint path sweeps their exposed caps.
+        via = sim.shift(high, [ZERO, [0, -0.085, 0.065]])
+        yield from sim.move(via, 86, "Reach")
+        yield from sim.move(high, 46, "Reach")
+    else:
+        yield from sim.move(high, 86, "Reach")
+    yield from sim.move(sim.shift(opened, [ZERO, [0, 0, 0.0012]]), 70, "Lower")
     closed = opened.copy()
-    closed[1, 7:16] = PINCH
+    closed[1, 7:16] = OPEN + 0.94 * (PINCH - OPEN)
     yield from sim.move(closed, 46, "Pinch")
     yield from sim.move(closed, 12, "Secure")
     yield from sim.translate([ZERO, [0, 0, lift]], 86, "Lift")
@@ -38,12 +46,17 @@ def in_well(base, axis):
 
 
 class DeskPens:
+    robot = "tabletop_revotron"
     actions = ("Cap & Store", "Blue Pen", "Amber Pen", "Green Pen")
     targets = ("marker", "blue_pen", "amber_pen", "green_pen")
     target = targets[0]
 
     def __init__(self, sim):
+        self.guard = DeskContacts(sim)
+        self.before_step = self.guard.sample
         self.marker = MarkerCapping(sim)
+        # The two hands hold different free bodies during the first skill.
+        self.targets = (("marker", "cap"), *self.targets[1:])
         paths = ["/" + n for n in (*self.targets[1:], "caddy")]
         self.parts = [sim.stage.GetPrimAtPath("/World/Objects" + p) for p in paths]
         self.items = [sim.view.create_rigid_body_view(p) for p in paths]
@@ -51,9 +64,7 @@ class DeskPens:
         self.initial = self.caddy.get_transforms()[0, :3].copy()
         fingers = [f"{BODY}/right_{d}_DIP_Link" for d in ("thumb", "index")]
         links = [
-            f"{BODY}/{n}"
-            for n in sim.meta.link_names
-            if n.startswith(("left_", "right_", "Link"))
+            f"{BODY}/{n}" for n in sim.meta.link_names if n.startswith(("left_", "right_", "Link"))
         ]
         filters = [
             "/caddy",
@@ -83,6 +94,7 @@ class DeskPens:
     def run(self, sim, index):
         if index == 0:
             yield from self.marker.run(sim, 0)
+            self.result = self.guard.verify()
             return
         i = index - 1
         seed, ref = yield from self.pickup(sim, i)
@@ -94,6 +106,24 @@ class DeskPens:
         heel = self.pen(i)[0] - self.well(i)
         if not (0.025 < heel[2] < 0.06 and np.linalg.norm(heel[:2]) < 0.015):
             raise RuntimeError("Missed the coloured well")
+        # Keep both pads loaded until the heel is just above the 10 mm plinth.
+        for label in sim.translate([ZERO, [0, 0, 0.012 - heel[2]]], 48, "Insert"):
+            if self.forces()[i, 2:4].min() < 0.1:
+                raise RuntimeError("Lost pen during final descent")
+            yield label
+        if i == 2:
+            # The rear grip leaves the last pen nearly vertical on its bevel.
+            # Put the heel down first, then tip it gently toward the outer lip.
+            for label in sim.translate([ZERO, [0, 0, -0.005]], 54, "Insert"):
+                force = self.forces()[i]
+                if force[2:4].min() < 0.1:
+                    raise RuntimeError("Lost pen before landing")
+                yield label
+                if force[0] > 0.13:
+                    break
+            else:
+                raise RuntimeError("Pen heel must reach the organizer floor")
+            yield from sim.translate([ZERO, [0.017, 0, -0.0006]], 75, "Insert")
         release = sim.target.copy()
         release[1, 7:16] = WIDE
         yield from sim.move(release, 42, "Release")
@@ -104,6 +134,7 @@ class DeskPens:
         for label in self.marker.finish(sim):
             self.check_stored(start)
             yield label
+        self.result = self.guard.verify()
 
     def check_stored(self, start):
         cup = self.marker.items[2].get_transforms()[0, :3]
@@ -111,10 +142,7 @@ class DeskPens:
             raise RuntimeError("Pen cup displaced")
         tray = self.caddy.get_transforms()[0]
         rotation = Rotation.from_quat(tray[3:]).inv()
-        if (
-            np.linalg.norm(tray[:3] - self.initial) > 0.005
-            or rotation.apply([0, 0, 1])[2] < 0.995
-        ):
+        if np.linalg.norm(tray[:3] - self.initial) > 0.005 or rotation.apply([0, 0, 1])[2] < 0.995:
             raise RuntimeError("Pen organizer displaced")
         forces = self.forces()
         for j, (initial, direction) in enumerate(start):
@@ -134,7 +162,7 @@ class DeskPens:
         yaw = Rotation.from_quat(pose[3:]).as_euler("xyz")[2]
         turn = Rotation.from_euler("z", yaw)
         grip = pose[:3] + turn.apply([0.03, 0, 0])
-        return (yield from pinch(sim, grip, turn, 0.122, 0.123))
+        return (yield from pinch(sim, grip, turn, 0.122, 0.123, clear_caddy=i == 2))
 
     def carry(self, sim, i, seed, ref):
         center = self.well(i)

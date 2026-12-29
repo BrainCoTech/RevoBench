@@ -34,9 +34,17 @@ def wrap_angles(value):
     return (value + np.pi) % (2 * np.pi) - np.pi
 
 
+def world_rotations(poses):
+    """Reject a bad physics sample before it reaches the rails, planner or display."""
+    quat = poses[..., 3:]
+    if not np.isfinite(poses).all() or np.any(np.sum(quat * quat, axis=-1) < 1e-12):
+        raise RuntimeError("Invalid PhysX cube pose")
+    return Rotation.from_quat(quat)
+
+
 def read_state(poses):
     """PhysX core, six centers and twenty pieces to six angles and twenty wxyz quats."""
-    world = Rotation.from_quat(poses[:, 3:])
+    world = world_rotations(poses)
     local = world[0].inv() * world[1:]
     angles = (local[:6].as_rotvec() * NORMAL).sum(1)
     pieces = local[6:].as_quat(canonical=True)[:, [3, 0, 1, 2]]
@@ -124,7 +132,9 @@ class Tracker:
         self._goal(state, quat, replan=True)
 
     def _goal(self, state, quat, replan=False):
-        self.steps = self.held = 0
+        self.steps = self.held = self.idle = 0
+        self.reference = state[:6].copy()
+        self.orientation = quat.copy()
         pose = aligned(state)
         if replan:
             self.plan = solve(pose)
@@ -165,6 +175,33 @@ class Tracker:
             ]
         )
 
+    def stalled(self, state, quat, patience):
+        """Watch the active hinge during a turn and the core during a flip."""
+        if self.steps == 0:
+            return False
+        self.idle += 1
+        if self.turning:
+            if abs(wrap_angles(state[self.face] - self.reference[self.face])) > 0.4:
+                self.reference = state[:6].copy()
+                self.idle = 0
+        elif abs(self.orientation @ quat) < 0.965:  # about 30 degrees, q and -q agree
+            self.orientation = quat.copy()
+            self.idle = 0
+        # Repeated back-and-forth motion can also leave the same goal pending.
+        if self.idle < patience and self.steps <= 2 * patience:
+            return False
+        self.idle = self.steps = 0
+        self._replan_if_aligned(state, quat)
+        return True
+
+    def _replan_if_aligned(self, state, quat):
+        # Don't round through a partial turn. Keep its original goal until seated.
+        try:
+            to_facelets(state, 0.22)
+        except ValueError:
+            return
+        self._goal(state, quat, replan=True)
+
     def update(self, state, quat):
         self.steps += 1
         tilt = self._error(quat).magnitude()
@@ -179,14 +216,7 @@ class Tracker:
             else:
                 self.flip_count += 1
             self._goal(state, quat)
-        elif self.steps >= 1600:
-            raise RuntimeError("Cube move timed out")
         elif (self.turning and self.steps >= 35 and faces > 1.8) or (
             not self.turning and self.steps >= 20 and tilt < 0.4 and worst > 1.0
         ):
-            # An accidental quarter turn can be recovered once all pieces align.
-            try:
-                to_facelets(state, 0.22)
-            except ValueError:
-                return
-            self._goal(state, quat, replan=True)
+            self._replan_if_aligned(state, quat)

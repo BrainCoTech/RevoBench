@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from build_bun_weighing import object_pair
-from build_precision_weighing import MODELS, box, collision, layer
+from build_common import MODELS, box, collision, layer
 from PIL import Image
 from pxr import Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.spatial import ConvexHull

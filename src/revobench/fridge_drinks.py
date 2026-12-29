@@ -26,7 +26,6 @@ class FridgeDrinks(OpenFridge):
 
     def __init__(self, sim):
         super().__init__(sim)
-        sim.set_hand_friction(1.2, 1.0)
         paths = ["/" + n for n in self.targets[1:3]]
         self.drinks = [sim.view.create_rigid_body_view(p) for p in paths]
         self.models = [sim.stage.GetPrimAtPath("/World/Objects" + p) for p in paths]
@@ -83,8 +82,10 @@ class FridgeDrinks(OpenFridge):
         return sim.shift(sim.home, [[-0.12, 0.01, 0.03], [0] * 3])[0]
 
     def open_door(self, sim):
-        # Leave the left hand clear of both landing spots.
-        ready = self.reach(sim, 0, [0.32, -0.215, 0.035])
+        # Seed the elbow-down reach and keep the left hand clear of both landing spots.
+        seed = sim.target.copy()
+        seed[1, 2] += 0.65
+        ready = self.reach(sim, 0, [0.32, -0.215, 0.035], seed=seed)
         ready[0] = self.rest_left(sim)
         reach = self.reach(sim, 0, [0.124, -0.178, 0], seed=ready)
         align = self.reach(sim, 0, [0.106, -0.139, 0], seed=reach)
@@ -113,7 +114,7 @@ class FridgeDrinks(OpenFridge):
 
         def pinch(point, grip=0):
             q = sim.shift(seed, [point - [-0.162, 0.565, 0.868], [0, 0, 0]])
-            q[0, 7:] = fingers(grip)
+            q[0, 7:] = fingers(grip, tuck=True)
             return q
 
         def level(height):
@@ -125,7 +126,8 @@ class FridgeDrinks(OpenFridge):
             delta = place + [0, 0, height] + tilt.apply(palm - p[:3]) - palm
             return sim.shift(sim.target, [delta, [0] * 3], [tilt.as_rotvec(), [0] * 3])
 
-        pick = start + [0, 0, 0.096]
+        # Pinch higher on the neck to clear the index knuckle during the lift.
+        pick = start + [0, 0, 0.104 if i else 0.103]
         # Pause between drinks over the table, already facing the next bottle.
         ready = pinch(np.array([-0.136, 0.397, 1.057]))
         approach = [] if i else [(65, ready, "Approach")]
@@ -136,14 +138,15 @@ class FridgeDrinks(OpenFridge):
             (34, pinch(start + [0, 0, 0.179]), "Reach inside"),
             (38, pinch(pick), "Lower"),
         )
-        yield from sim.move(pinch(pick, 0.8), 24, "Grasp")
+        grip = 0.77
+        yield from sim.move(pinch(pick, grip), 24, "Grasp")
         lift, pull = 27, 48
         transfer = glide(
             sim,
-            (lift, pinch(pick + [0, 0, 0.060], 0.8), "Lift"),
-            (pull, pinch(pick + [0, -0.176, 0.058], 0.8), "Pull out"),
-            (52, pinch(place + [0, 0, 0.195], 0.8), "Carry"),
-            (25, pinch(place + [0, 0, 0.136], 0.8), "Lower"),
+            (lift, pinch(pick + [0, 0, 0.060], grip), "Lift"),
+            (pull, pinch(pick + [0, -0.176, 0.058], grip), "Pull out"),
+            (52, pinch(place + [0, 0, 0.195], grip), "Carry"),
+            (25, pinch(place + [0, 0, 0.136], grip), "Lower"),
         )
         for tick, label in enumerate(transfer, 1):
             if tick == lift and (self.poses()[i, 2] < start[2] + 0.035 or not self.held(i)):
@@ -156,7 +159,7 @@ class FridgeDrinks(OpenFridge):
         yield from sim.move(level(0.004), 23, "Set down")
         yield from sim.move(sim.target, 5, "Balance")
         release = sim.target.copy()
-        release[0, 7:] = fingers(0)
+        release[0, 7:] = fingers(0, tuck=True)
         yield from sim.move(release, 20, "Release")
         clear = sim.shift(release, [[0, 0, 0.137], [0] * 3])
         if i == 0:
@@ -171,24 +174,26 @@ class FridgeDrinks(OpenFridge):
         if not self.settled(2):
             raise RuntimeError("Set both bottles on the table first")
         start = self.angle()
-        # Press the bar with the backs of the bent fingers, outside the handle gap.
-        fist = np.r_[GRASP[:5], [0, 1.22, 1.22, 0.86] * 4]
-        push = [0.030, -0.145, 0]
+        # Re-engage the bar from the side. The thumb pad pushes it shut
+        # while the curled fingers stay clear of the door panel.
+        grip = GRASP.copy()
+        grip[:5] = [1.35, 1.26, 0.56, 0.46, 0.23]
+        push = [0.064, -0.132, 0]
         curl = sim.target.copy()
-        curl[1, 7:] = fist
+        curl[1, 7:] = grip
         yield from glide(
             sim,
             (24, curl, "Curl fingers"),
-            (34, self.reach(sim, start, push, fist), "Reach handle"),
+            (44, self.reach(sim, start, push, grip), "Reach handle"),
         )
         touching = 0
         for t in np.arange(1, 161) / 160:
-            angle = start - (start - 2) * t * t * (3 - 2 * t)
-            yield sim.step(self.reach(sim, angle, push, fist), "Close")
+            angle = start - start * t * t * (3 - 2 * t)
+            yield sim.step(self.reach(sim, angle, push, grip), "Close")
             touching += self.grip_forces().sum() > 0.05
         if touching < 24 or self.angle() > 4:
             raise RuntimeError("Lost the handle")
-        release = self.reach(sim, 2, [0.03, -0.175, 0], fist)
+        release = self.reach(sim, 2, [0.095, -0.138, 0], GRASP)
         withdraw = self.reach(sim, 0, [0.124, -0.178, 0], seed=release)
         clear = self.reach(sim, 0, [0.32, -0.215, 0.035], seed=withdraw)
         yield from glide(

@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 
 import numpy as np
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 BASE = Path(__file__).resolve().parents[1]
@@ -79,8 +79,15 @@ def physics(src):
         # Source was a gravity-off library object. It must rest on the actual Public table.
         p.GetAttribute("physxRigidBody:disableGravity").Set(False)
         physx(p, "ContactReport", "threshold", 0.0)
-    # Do not change the shared steel material. Only the housing gets a mass override.
+    # The sliding link includes the steel blade and spring (7900 kg/m³) and
+    # polymer button (1000 kg/m³). Preserve their combined PhysX mass frame
+    # at 1.3x scale. The centre is link-local, the moments are in kg·m².
     UsdPhysics.MassAPI.Apply(stage.GetPrimAtPath("/tool/E_body_1")).CreateMassAttr(HOUSING_KG)
+    slider = UsdPhysics.MassAPI.Apply(stage.GetPrimAtPath("/tool/E_link_blade_2"))
+    slider.CreateMassAttr(0.015610622)
+    slider.CreateCenterOfMassAttr(Gf.Vec3f(0.0011962894, 0.046312038, -0.0071079894) / SCALE)
+    slider.CreateDiagonalInertiaAttr(Gf.Vec3f(2.20237634e-5, 5.3656394e-7, 2.24600806e-5))
+    slider.CreatePrincipalAxesAttr(Gf.Quatf(0.99870324, -0.02379798, 0.04476434, -0.00466768))
     for p in stage.Traverse():
         if p.GetPath().HasPrefix("/tool") and p.HasAPI(UsdPhysics.CollisionAPI):
             # Public clearances, no fictitious surface offset.

@@ -28,7 +28,7 @@ def Xform "World" (
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def "Model" (
-                prepend references = @../models/power_drill.usdc@
+                prepend references = @../models/power_drill_fitted.usdc@
             )
             {
             }
@@ -36,9 +36,9 @@ def Xform "World" (
 
         def Xform "drill_board"
         {
-            float3 xformOp:scale = (1.667, 3, 0.182)
-            double3 xformOp:translate = (-0.06, 0.57, 0.8275)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (-0.06, 0.57, 0.8326)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def "Model" (
                 prepend references = @../models/power_drill_board.usdc@

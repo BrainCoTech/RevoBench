@@ -4,10 +4,19 @@ import unittest
 
 import numpy as np
 from PIL import Image
-from pxr import Usd, UsdGeom, UsdPhysics
+from pxr import Usd, UsdGeom, UsdPhysics, UsdShade
 from scipy.spatial.transform import Rotation
 
 from revobench.tabletop import PAIRS, TASKS, StampNotebook
+from revobench.tabletop.stamp_ink import (
+    INK_RGB,
+    MIN_FORCE_N,
+    PAGE_MM,
+    PAGE_SIZE,
+    PX,
+    Ink,
+    pixels,
+)
 from revobench.tabletop.verify_stamp import (
     BASIS,
     BODIES,
@@ -128,6 +137,26 @@ class TestStamp(unittest.TestCase):
         self.assertEqual(result["safety"]["robot_links_reporting"], 66)
         self.assertAlmostEqual(result["separation_mm"], 65 - COVER)
         self.assertEqual(result["rest_seconds"], 2)
+        for event in result["impressions"]:
+            self.assertAlmostEqual(event["ink_coverage"], 1, places=5)
+            self.assertAlmostEqual(event["ghost_ratio"], 0, places=5)
+            self.assertGreater(event["ink_pixels"], 20000)
+
+    def test_partial_contact_within_pose_limits(self):
+        self.rotation[640:880] = Rotation.from_euler("y", 1, degrees=True).as_matrix()
+        self.local[640:880, 2] += 0.5
+        with self.assertRaisesRegex(RuntimeError, "Incomplete ink"):
+            self.evaluate()
+
+    def test_substep_ghost_below_two_mm_slip_limit(self):
+        # A brief slide can spoil the lettering even within the travel budget.
+        self.local[730, 1] += 1.0
+        with self.assertRaisesRegex(RuntimeError, "Ghost"):
+            self.evaluate()
+
+    def test_missing_live_ink(self):
+        with self.assertRaisesRegex(RuntimeError, "Viewer ink"):
+            impressions(self.local, self.rotation, self.press, Ink().mask)
 
     def test_position_miss_even_on_one_substep(self):
         self.local[721, 1] += 5.001
@@ -244,6 +273,50 @@ class TestStamp(unittest.TestCase):
             verify(**{**self.data, "poses": poses})
 
 
+class TestInk(unittest.TestCase):
+    def test_no_force_no_ink_and_no_contact_in_air(self):
+        sheet = Ink()
+        for force in (0.0, MIN_FORCE_N - 1e-6):
+            sheet.transfer([45, 0, COVER], np.eye(3), force)
+        sheet.transfer([45, 0, COVER + 0.5], np.eye(3), 2)
+        sheet.transfer([45, 0, COVER], Rotation.from_euler("x", 4, degrees=True).as_matrix(), 2)
+        self.assertFalse(sheet.dirty)
+        self.assertFalse(sheet.mask.any())
+        sheet.transfer([45, 0, COVER], np.eye(3), MIN_FORCE_N)
+        self.assertTrue(sheet.dirty)
+        self.assertGreater(np.count_nonzero(sheet.mask), 20000)
+
+    def test_tilt_only_wets_the_low_edge(self):
+        sheet = Ink()
+        sheet.transfer([0, 0, COVER + 0.5], Rotation.from_euler("y", 1, degrees=True).as_matrix(), 1)
+        # +X dips toward the paper, i.e. the left side in the reader's view.
+        self.assertTrue(sheet.mask[:, : PAGE_SIZE[0] // 2].any())
+        self.assertFalse(sheet.mask[:, PAGE_SIZE[0] // 2 :].any())
+
+    def test_measured_translation_rotation_and_recontact(self):
+        sheet = Ink()
+        # Neither location is a target. No snapping, time labels or reset on lift.
+        sheet.transfer([32, -15, COVER], np.eye(3), 1)
+        first = sheet.mask.copy()
+        sheet.transfer([32, -15, COVER + 5], np.eye(3), 0)
+        np.testing.assert_array_equal(first, sheet.mask)
+        sheet.transfer([-32, 15, COVER], Rotation.from_euler("z", 90, degrees=True).as_matrix(), 1)
+
+        def patch(xy):
+            x, y = pixels(xy).astype(int)
+            r = 28 * PX
+            return sheet.mask[y - r : y + r, x - r : x + r]
+
+        left, right = patch([32, -15]), patch([-32, 15])
+        self.assertFalse(np.array_equal(left, right))
+        np.testing.assert_allclose(np.rot90(left), right, atol=1)
+        self.assertTrue(np.all(sheet.mask >= first))
+        before = sheet.mask.copy()
+        sheet.transfer([-31, 15, COVER], Rotation.from_euler("z", 90, degrees=True).as_matrix(), 1)
+        self.assertTrue(np.any(sheet.mask > before))
+        self.assertTrue(np.all(sheet.mask >= before))
+
+
 class TestStampTouch(unittest.TestCase):
     def setUp(self):
         self.labels = {"right": [d + "_tip" for d in DIGITS] + ["palm"] * 446}
@@ -279,7 +352,9 @@ class TestStampTouch(unittest.TestCase):
         self.assertEqual(result["lag_ticks"], 0)
 
     def test_depth_threshold_and_missing_pressure(self):
-        for key, value, t in [("depth_mm", 0.15, 12), ("pressure", 0, 41), ("depth_mm", 0, 61)]:
+        for key, value, t in [
+            ("depth_mm", 0.15, 12), ("pressure", 0, 41), ("marker_mm", 0, 51), ("depth_mm", 0, 61)
+        ]:
             with self.subTest(channel=key, t=t):
                 row = self.samples[t - 1]["right"]
                 previous = row[key][2]
@@ -328,7 +403,7 @@ class TestStampAssets(unittest.TestCase):
         self.assertEqual(
             {p.GetName() for p in physics.GetPrimAtPath("/Objects").GetChildren()}, set(BODIES)
         )
-        for camera in ("Overview", "Profile", "Contact", "Detail"):
+        for camera in ("Overview", "Profile", "Contact", "Detail", "Page", "Sole"):
             self.assertTrue(stage.GetPrimAtPath("/World/" + camera).IsA(UsdGeom.Camera))
         for i, name in enumerate(BODIES):
             path = "/Objects/" + name
@@ -342,9 +417,11 @@ class TestStampAssets(unittest.TestCase):
             self.assertTrue(scan.IsA(UsdGeom.Mesh))
             points = np.asarray(scan.GetAttribute("points").Get())
             self.assertEqual(len(points), [15679, 21738][i])
-            self.assertEqual(len(scan.GetAttribute("primvars:st").Get()), len(points))
             faces = np.asarray(scan.GetAttribute("faceVertexIndices").Get()).reshape(-1, 3)
             self.assertEqual(len(faces), [29524, 39138][i])
+            uv = UsdGeom.PrimvarsAPI(scan).GetPrimvar("st")
+            self.assertEqual(uv.GetInterpolation(), ["vertex", "faceVarying"][i])
+            self.assertEqual(len(uv.Get()), [len(points), faces.size][i])
             with Image.open(MODELS.parent / "textures" / f"{TASK}_{name}.png") as image:
                 self.assertEqual(image.size, (2048, 2048))
             # No fabricated collision piece. Every triangle belongs to one scan partition.
@@ -361,7 +438,7 @@ class TestStampAssets(unittest.TestCase):
                 triangles.extend(vertices[indices].reshape(-1, 9).tolist())
             self.assertEqual(sorted(triangles), sorted(points[faces].reshape(-1, 9).tolist()))
 
-    def test_calibrated_face_and_printed_crosses(self):
+    def test_calibrated_face_and_blank_targets(self):
         stage = Usd.Stage.Open(str(MODELS / f"{TASK}.usdc"))
         seal = stage.GetPrimAtPath("/World/Objects/stamp/scan")
         points = np.asarray(seal.GetAttribute("points").Get()) * 1000
@@ -373,27 +450,24 @@ class TestStampAssets(unittest.TestCase):
         vertices = np.asarray(book.GetAttribute("points").Get()) * 1000
         uv = np.asarray(book.GetAttribute("primvars:st").Get())
         faces = np.asarray(book.GetAttribute("faceVertexIndices").Get()).reshape(-1, 3)
-        triangles = faces[vertices[faces, 2].min(1) > COVER - 0.4]
-        with Image.open(MODELS.parent / "textures" / f"{TASK}_notebook.png") as image:
+        paper = book.GetChild("paper")
+        top = np.array(paper.GetAttribute("indices").Get())
+        self.assertEqual(
+            str(UsdShade.MaterialBindingAPI(paper).ComputeBoundMaterial()[0].GetPath()),
+            "/World/Looks/page",
+        )
+        triangles = faces[top]
+        self.assertTrue((vertices[triangles, 2] > COVER - 0.4).all())
+        np.testing.assert_allclose(
+            uv.reshape(-1, 3, 2)[top], 0.5 - vertices[triangles, :2] / PAGE_MM, atol=1e-6
+        )
+        with Image.open(MODELS.parent / "textures" / f"{TASK}_page.png") as image:
+            self.assertEqual(image.size, PAGE_SIZE)
+            self.assertFalse((np.asarray(image) == INK_RGB).all(2).any())
             for xy in TARGETS:
-                for offset in ([0, 0], [34, 0], [0, -34]):
-                    point = xy + offset
-                    for face in triangles:
-                        coords = vertices[face]
-                        transform = np.column_stack((coords[:, :2], np.ones(3)))
-                        if abs(np.linalg.det(transform)) < 1e-7:
-                            continue
-                        w = np.linalg.solve(transform.T, [*point, 1])
-                        if w.min() >= 0:
-                            self.assertAlmostEqual(w @ coords[:, 2], COVER, delta=0.1)
-                            u, v = w @ uv[face]
-                            self.assertEqual(
-                                image.getpixel((int(u * image.width), int((1 - v) * image.height))),
-                                (226, 190, 126),
-                            )
-                            break
-                    else:
-                        self.fail("Target outside cover")
+                self.assertGreater(min(image.getpixel(tuple(pixels(xy)))), 200)
+                for offset in ([33.5, 0], [0, -33.5], [0, -42]):
+                    self.assertLess(max(image.getpixel(tuple(pixels(xy + offset)))), 100)
 
 
 if __name__ == "__main__":

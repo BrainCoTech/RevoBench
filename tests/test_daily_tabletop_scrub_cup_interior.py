@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import numpy as np
 from pxr import Usd, UsdGeom, UsdPhysics
+from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
 from revobench.tabletop import PAIRS, TASKS
@@ -549,23 +550,46 @@ class ScrubCup(unittest.TestCase):
             ring_z = np.unique(points[:, 2])
             self.assertAlmostEqual(float(np.ptp(ring_z)), 205.0, places=4)
             radii = np.linalg.norm(points[:, :2], axis=1)
-            handle = (points[:, 2] > 2) & (points[:, 2] < 124)
-            np.testing.assert_allclose(radii[handle], 10.0, atol=1e-5)
+            # Extra bore vertices divide the flat sides at the first ring.
+            angles = np.arange(16) * np.pi / 8
+            normals = np.vstack((np.cos(angles), np.sin(angles)))
+            for z in (16, 123):
+                ring = points[np.isclose(points[:, 2], z), :2]
+                np.testing.assert_allclose((ring @ normals).max(1), 10 * np.cos(np.pi / 16), atol=1e-5)
+                corners = np.linalg.norm(np.unique(ring, axis=0), axis=1)
+                self.assertEqual(np.isclose(corners, 10).sum(), 16)
             self.assertAlmostEqual(float(radii.max()), 18.0, places=4)
-            self.assertEqual(len(meshes), len(ring_z) - 1)
-            # Each hull has exactly two circular boundary rings. Taken together,
-            # the hulls reproduce the complete skin, including the grooves.
-            for i, mesh in enumerate(meshes):
+            # Retain the channels between the rows of packed bristles.
+            for i, z in enumerate(range(142, 191, 3)):
+                row = radii[np.isclose(points[:, 2], z)]
+                self.assertGreaterEqual(len(row), 16)
+                np.testing.assert_allclose(row, 17.2 if i % 2 else 18, atol=1e-5)
+            # The eyelet splits the tail into convex slabs. No individual
+            # hull may block the bore, including its through axis along X.
+            parts = []
+            spans = []
+            for mesh in meshes:
                 self.assertEqual(mesh.GetAttribute("physics:approximation").Get(), "convexHull")
-                boundary = points[np.isin(points[:, 2], ring_z[i : i + 2])]
-                np.testing.assert_array_equal(
-                    np.asarray(mesh.GetAttribute("points").Get()) * 1000, boundary
-                )
+                p = np.asarray(mesh.GetAttribute("points").Get()) * 1000
+                f = np.asarray(mesh.GetAttribute("faceVertexIndices").Get()).reshape(-1, 3)
+                parts.append(p[f])
+                cross_section = ConvexHull(p[:, 1:]).equations
+                self.assertGreater((cross_section @ [0, 9.5, 1]).max(), 3.5)
+                if p[:, 2].max() > 16.01:
+                    spans.append(np.unique(p[:, 2]))
+                    self.assertEqual(len(p), 32)
+            rings = ring_z[ring_z >= 16]
+            np.testing.assert_array_equal(spans, np.column_stack((rings[:-1], rings[1:])))
+            indices = np.asarray(view_mesh.GetAttribute("faceVertexIndices").Get()).reshape(-1, 3)
+            np.testing.assert_array_equal(np.vstack(parts), points[indices])
+            self.assertEqual(len(view_mesh.GetAttribute("primvars:st").Get()), indices.size)
             self.assertAlmostEqual(
                 body.GetAttribute("physics:centerOfMass").Get()[2], 0.108, delta=0.005
             )
             inertia = body.GetAttribute("physics:diagonalInertia").Get()
-            self.assertEqual(inertia[0], inertia[1])
+            # Removing mass across X breaks the transverse symmetry.
+            self.assertGreater(inertia[0], inertia[1])
+            self.assertLess(inertia[0] - inertia[1], 0.001 * inertia[0])
             self.assertGreater(inertia[0], inertia[2])
             self.assertGreater(inertia[2], 0)
 

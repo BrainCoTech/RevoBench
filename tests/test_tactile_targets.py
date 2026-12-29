@@ -31,7 +31,6 @@ LEGACY = {
     "coffee_handle_turn": ("coffee", "handle"),
     "coin_roll": ("coin",),
     "cube_reorient": ("cube_right",),
-    "cup_hang": ("cup_holder", "cup_forest_green"),
     "desk_books": ("book", "cover", "atlas", "alpine"),
     "desk_cup": ("lid", "scoop", "tea_tray", "cup_holder", "cup_forest_green"),
     "desk_drawer": ("drawer", "eraser", "pocket_stapler", "paper_ball_2", "desktop_canister"),
@@ -44,7 +43,6 @@ LEGACY = {
         "screwdriver_stand", "electric_screwdriver", "workpiece",
         "power_button", "spindle", "screw",
     ),
-    "fold_glasses": GLASSES,
     "folder_store_pen": (
         "Cover + pen", "object_0_flat_folder", "object_1_insert_pen_pen", "cover", "folder",
     ),
@@ -52,23 +50,24 @@ LEGACY = {
     "fruit_basket": ("apple", "lemon", "lime", "tangerine", "pear", "basket"),
     "hammer": ("hammer_pair_hammer", "hammer_pair_nail_board"),
     "insert_peg": ("peg", "hole"),
-    "insert_pen": ("holder", "pen"),
+    "insert_pen": ("holder", "pen", "neighbor_pen_0", "neighbor_pen_1", "neighbor_pen_2"),
     "insert_pipette": ("pipette", "glassware", "Stand", "Rest0", "Rest2"),
     "install_dimm_power_on": ("chassis", "dimm", "power_unit", "power_cap"),
-    "kitchen": ("cooking_pot", "meat_chunk_0", "meat_chunk_1", "potato_chunk_0", "empty_bowl"),
+    "kitchen": (
+        "Wok + spatula", "cooking_pot", "meat_chunk_0", "meat_chunk_1", "potato_chunk_0",
+        "carrot_slice", "mushroom_slice", "empty_bowl", "spatula",
+    ),
     "lift_bucket": ("bucket", "handle"),
     "lift_carton": ("carton",),
     "lift_kettle_lid": ("kettle", "kettle_base"),
     "lift_pot_lid": ("pot", "pot_base"),
     "make_burger": ("bottom_bun", "patty", "cheese", "tomato", "lettuce", "top_bun"),
-    "marker_capping": ("marker", "cap", "cup"),
     "open_book": ("book", "cover"),
     "open_fridge": ("door",),
     "open_stapler": ("stapler", "stapler_base", "magazine"),
     "pen_spin": ("pen",),
     "plug_charger": ("charger", "receptacle"),
     "power_drill": ("power_drill", "drill_board"),
-    "precision_weighing": ("pan", "bulk", "fine"),
     "pull_jenga_block": tuple(f"b_{i}_{j}" for i in range(7) for j in range(3)),
     "rotate_knob": ("knob_board", "knob"),
     "solve_burr_puzzle": (
@@ -91,11 +90,7 @@ LEGACY = {
 
 
 class TactileTargets(unittest.TestCase):
-    def test_all_scene_menus(self):
-        paths = sorted(SCENES.glob("*.usda"))
-        self.assertEqual(len(LEGACY), 49)
-        self.assertEqual(len(paths), 74)
-        self.assertEqual({p.stem for p in paths}, LEGACY.keys() | TASKS.keys())
+    def make_touch(self):
         omni = MagicMock()
         modules = {"omni": omni, "torch": MagicMock(), "revobench.contact": MagicMock()}
         with patch.dict(sys.modules, modules):
@@ -103,6 +98,49 @@ class TactileTargets(unittest.TestCase):
 
         touch = Touch.__new__(Touch)
         touch.menu = MagicMock()
+        return touch, omni
+
+    def test_keyboard_binds_solid_caps_in_hand_order(self):
+        touch, omni = self.make_touch()
+        touch.stage = Usd.Stage.Open(str(SCENES / "type_text.usda"))
+        touch.sensor = MagicMock()
+
+        def combo(index, *labels, **kwargs):
+            widget = MagicMock()
+            widget.model.get_item_value_model().as_int = index
+            return widget
+
+        omni.ui.ComboBox.side_effect = combo
+        touch.reset()
+        model = touch.stage.GetPrimAtPath("/World/Objects/keyboard/Model")
+        for keys in (("key_18", "key_52"), ("key_41", "key_23")):
+            touch.select(keys)
+            touch.bind()
+            caps = tuple(model.GetChild(k).GetChild("cap") for k in keys)
+            self.assertTrue(all(caps))
+            touch.sensor.bind.assert_called_with(caps)
+        touch.select("key_34")
+        touch.bind()
+        touch.sensor.bind.assert_called_with(model.GetChild("key_34").GetChild("cap"))
+        touch.reset()
+        self.assertEqual(tuple(touch.targets), LEGACY["type_text"])
+
+    def test_desk_glasses_binds_full_folded_stack_for_both_hands(self):
+        touch, _ = self.make_touch()
+        touch.stage = Usd.Stage.Open(str(SCENES / "desk_glasses.usda"))
+        touch.reset()
+        expected = ("body_8", "leg2_6", "leg1_7")
+        for label in ("Both temples", "frame"):
+            with self.subTest(label=label):
+                sides = touch.targets[label]
+                self.assertEqual(tuple(map(body_names, sides)), (expected, expected))
+
+    def test_all_scene_menus(self):
+        paths = sorted(SCENES.glob("*.usda"))
+        self.assertEqual(len(LEGACY), 45)
+        self.assertEqual(len(paths), 70)
+        self.assertEqual({p.stem for p in paths}, LEGACY.keys() | TASKS.keys())
+        touch, omni = self.make_touch()
         stage = Usd.Stage.CreateInMemory()
         edits = Sdf.Layer.CreateAnonymous("motion")
         for path in paths:

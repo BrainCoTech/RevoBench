@@ -2,8 +2,11 @@
 
 from math import cos, pi, sin
 
+import numpy as np
+import trimesh
 from build_bun_weighing import box, mm, slab
-from pxr import UsdGeom
+from build_common import physx, rigid
+from pxr import Gf, UsdGeom, UsdPhysics
 
 NAVY = (0.013, 0.043, 0.114)
 BLUE = (0.024, 0.114, 0.246)
@@ -12,16 +15,25 @@ GOLD = (1, 0.60, 0.135)
 EMBER = (0.91, 0.155, 0.042)
 AQUA = (0.067, 0.525, 0.65)
 
+# The two sewn sections meet at the illustrated spread. Each board projects
+# 4 mm past the paper at the head, tail and fore edge.
+HALF = 24
+BOARD = 3
+SQUARE = 4
+
 
 class Print:
     """Batch the ink on one side into a single mesh, drawn in reading order."""
 
-    def __init__(self, z, side=1):
+    def __init__(self, z, side=1, offset=0):
+        self.offset = offset
         self.z, self.side = z, side
         self.points, self.sizes, self.colors = [], [], []
 
     def polygon(self, tint, points):
-        self.points.extend(mm((x * self.side, y, self.z * self.side)) for x, y in points)
+        self.points.extend(
+            mm((x * self.side, y + self.offset, self.z * self.side)) for x, y in points
+        )
         self.sizes.append(len(points))
         self.colors.append(tint)
 
@@ -65,7 +77,7 @@ def saturn(p, x, y, r, ink=PAPER):
 
 
 def front(cover):
-    p = Print(31.76)
+    p = Print(HALF + 0.04, offset=10)
     for x in (-56, 65):
         p.bar(GOLD, x, -99, 0.95, 178)
     for y in (-100, 79):
@@ -96,7 +108,7 @@ def front(cover):
 
 def inside(root, left):
     # Opening around Y reverses both local X and the page normal.
-    p = Print(-0.22, -1 if left else 1)
+    p = Print(0.04, -1 if left else 1, offset=10)
     p.bar(BLUE, -54, 67, 110, 1.5)
     p.bar(EMBER, -54, 72, 38, 3.5)
     p.bar(BLUE, -54, -66, 110, 1)
@@ -132,13 +144,55 @@ def inside(root, left):
     p.write(root, "illustrations")
 
 
-def decorate(base, cover):
-    """Add the boards, page blocks and printing without altering the hinge or collision shapes."""
-    for root, side, y, length in ((base, -1, 4.5, 171), (cover, 1, -10, 200)):
-        slab(root, "board", (0, y, side * 29.86), (150, length, 3.72), 4, NAVY, 0.65)
-        slab(root, "paper", (1, y, side * 14.12), (143, length - 5, 27.76), 2.4, PAPER, 0.4)
-        slab(root, "spine", (-70.5, y, side * 15.9), (9, length, 31.7), 3, BLUE, 0.95)
+def binding(root, visual, cloth, length, half, sides):
+    """Use the same bevelled solids for display, contact and mass properties."""
+    parts = []
+
+    def part(name, center, size, radius, tint, bevel, density):
+        surface = slab(root, name, center, size, radius, tint if visual else None, bevel)
+        if not visual:
+            solid = trimesh.convex.convex_hull(np.asarray(surface.GetPointsAttr().Get()))
+            solid.density = density
+            parts.append(solid)
+
+    for side in sides:
+        name = "board" if len(sides) == 1 else "board_" + str(int(side > 0))
+        part(name, (0, 0, side * (half - BOARD / 2)), (150, length, BOARD), 3, cloth, 0.5, 680)
+    depth = half - BOARD
+    center = sum(sides) * depth / 2
+    thickness = len(sides) * depth
+    paper = (150 - 2 * SQUARE, length - 2 * SQUARE, thickness)
+    part("paper", (0, 0, center), paper, 1.8, PAPER, 0.3, 380)
+    spine = (SQUARE, length, thickness)
+    tint = BLUE if len(sides) == 1 else cloth
+    part("spine", (-75 + SQUARE / 2, 0, center), spine, 1.5, tint, 0.4, 490)
+
+    if visual:
         for i, dy in enumerate((-0.39, -0.34, 0.34, 0.39)):
-            box(root, f"foil_{i}", (-74.82, y + dy * length, side * 16), (0.36, 2.2, 27), GOLD)
-        inside(root, root == cover)
-    front(cover)
+            box(root, f"foil_{i}", (-75, dy * length, center), (0.12, 2, thickness - 2), GOLD)
+        return
+
+    # Sum the solid moments about the common centre, then express them in
+    # principal axes. Densities are in kg/m³ for board, high-bulk paper and cloth.
+    mass = sum(p.mass for p in parts)
+    com = sum(p.mass * p.center_mass for p in parts) / mass
+    frame = trimesh.transformations.translation_matrix(com)
+    tensor = sum(p.moment_inertia_frame(frame) for p in parts)
+    moments, axes = np.linalg.eigh(tensor)
+    if np.linalg.det(axes) < 0:
+        axes[:, 0] *= -1
+    rigid(root, mass)
+    props = UsdPhysics.MassAPI(root)
+    props.CreateCenterOfMassAttr(Gf.Vec3f(*com.tolist()))
+    props.CreateDiagonalInertiaAttr(Gf.Vec3f(*moments.tolist()))
+    rotation = Gf.Matrix3d(axes.T.tolist()).ExtractRotation()
+    props.CreatePrincipalAxesAttr(Gf.Quatf(rotation.GetQuat()))
+    physx(root, "ContactReport", "threshold", 0.0)
+
+
+def section(root, visual, side):
+    binding(root, visual, NAVY, 200, HALF, (side,))
+    if visual:
+        inside(root, side > 0)
+        if side > 0:
+            front(root)

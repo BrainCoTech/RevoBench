@@ -1,9 +1,8 @@
 """Measure a supported wipe from 480 Hz PhysX reports in the moving slate frame.
 
 Body poses are world metres and xyzw quaternions. All geometry calculations
-below use millimetres. The virtual 120 x 80 mm region is centred between the
-inner edges of the rails (about 63 and 245 mm above the feet). No chalk or
-dirt removal is inferred from coverage.
+below use millimetres. Each cell of the moving slate is a texel. Measure the
+120 x 80 mm stroke, removal of actual chalk, and the protected heading separately.
 """
 
 from functools import lru_cache
@@ -11,6 +10,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
+from PIL import Image
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
@@ -19,9 +19,20 @@ from .safety import RIGID_MM, require
 RATE = 480
 SUBSTEPS = 8
 MIN_LOAD_N = 0.005
+MIN_SLIDE_MM_S = 1.0
+MIN_CHALK_FRACTION = 0.99
 CELL_MM = 0.5
 WIDTH, HEIGHT = 120, 80
 CENTER_Z = 154.0
+SLATE_MM = 192
+SIZE = int(SLATE_MM / CELL_MM)
+KEEP_Z = 210.0
+KEEP_ROW = int((KEEP_Z - CENTER_Z + SLATE_MM / 2) / CELL_MM)
+TARGET = (
+    slice(int((SLATE_MM - HEIGHT) / (2 * CELL_MM)), int((SLATE_MM + HEIGHT) / (2 * CELL_MM))),
+    slice(int((SLATE_MM - WIDTH) / (2 * CELL_MM)), int((SLATE_MM + WIDTH) / (2 * CELL_MM))),
+)
+SOURCE = Path(__file__).parents[1] / "models" / "erase_board_source"
 FELT_APEX = 40.85767
 Z_MIN = CENTER_Z - HEIGHT / 2
 BOARD_START = np.array([0, 750, 822.9])
@@ -58,6 +69,23 @@ def footprint():
     return np.zeros((int(HEIGHT / CELL_MM), int(WIDTH / CELL_MM)), dtype=bool)
 
 
+@lru_cache(maxsize=1)
+def slate():
+    """Keep row zero at the bottom, as in the board's UV coordinates."""
+
+    def read(name):
+        with Image.open(SOURCE / name) as image:
+            require(image.size == (SIZE, SIZE), "Wrong slate resolution")
+            return np.asarray(image.convert("RGBA"))[::-1]
+
+    clean, written = read("slate_clean.png"), read("slate_chalk.png")
+    ink = np.any(clean != written, axis=2)
+    require(ink[TARGET].any() and ink[KEEP_ROW:].any(), "Missing chalk or header")
+    require(ink.sum() == ink[TARGET].sum() + ink[KEEP_ROW:].sum(), "Chalk outside regions")
+    ink.setflags(write=False)
+    return clean, written, ink
+
+
 BAND_MM = 2.0
 NARROW_MM = 1.5
 
@@ -84,7 +112,7 @@ def felt_mesh():
 
 
 @lru_cache(maxsize=128)
-def band_cells(pose, cell_mm):
+def band_cells(pose, cell_mm, *, whole_slate=False):
     """Intersect board-normal rays through cell centres with the actual mesh.
 
     Keep the interpolated signed gap for each intersection. No bridging
@@ -99,10 +127,12 @@ def band_cells(pose, cell_mm):
     tri = faces[use]
     ids, inv = np.unique(tri, return_inverse=True)
     xyz = vertices[ids] @ rotation.T + offset + gap[ids, None] * INWARD
-    xy = (xyz[:, [0, 2]] - [-WIDTH / 2, Z_MIN]) / cell_mm - 0.5
+    width, height = (SLATE_MM, SLATE_MM) if whole_slate else (WIDTH, HEIGHT)
+    origin = [-width / 2, CENTER_Z - height / 2]
+    xy = (xyz[:, [0, 2]] - origin) / cell_mm - 0.5
     index = inv.reshape(-1, 3)
     a, b, c = (xy[col] for col in index.T)
-    rows, cols = int(HEIGHT / cell_mm), int(WIDTH / cell_mm)
+    rows, cols = int(height / cell_mm), int(width / cell_mm)
     low = np.ceil(np.minimum(np.minimum(a, b), c)).astype(int).clip(min=0)
     high = np.floor(np.maximum(np.maximum(a, b), c)).astype(int)
     span = (np.minimum(high, [cols - 1, rows - 1]) - low + 1).clip(min=0)
@@ -126,13 +156,6 @@ def band_cells(pose, cell_mm):
     height = (weights * vertices[faces_hit, 2]).sum(axis=1)
     valid = (height >= 24) & (dist >= -RIGID_MM) & (dist <= BAND_MM)
     return (y[hit] * cols + x[hit])[valid], dist[valid]
-
-
-def project_felt(mask, narrow, rotation, offset):
-    pose = tuple(np.column_stack((rotation, offset)).ravel())
-    cells, gaps = band_cells(pose, CELL_MM)
-    mask.flat[cells] = True
-    narrow.flat[cells[gaps <= NARROW_MM]] = True
 
 
 def imprint(mask, points):
@@ -217,65 +240,96 @@ def geometry(samples):
         support = ((INWARD @ rel[ids]) @ verts.T).max(axis=1)
         deepest = max(deepest, float(np.max(plane[ids] + support)))
     require(deepest <= RIGID_MM, "Eraser crossed the slate plane")
-    return b, e, rb, re, offset + rel[:, :, 2] * FELT_APEX, angles, float(drift.max()), deepest
+    return e, rb, re, offset + rel[:, :, 2] * FELT_APEX, angles, float(drift.max()), deepest
 
 
 def face_points(contacts, b, e, rb, re):
     """Reject rail, back, side, grazing, and unloaded proximity reports."""
     points = []
+    direct = False
     force = 0.0
     for c in contacts:
         if c.force <= 1e-6:
             continue
-        normal = rb.T @ c.normal
-        # Contact normals point towards the first actor (here the eraser).
-        if -(normal @ INWARD) < COS_LIMIT:
-            continue
         world = np.asarray(c.point) * 1000
         p = rb.T @ (world - b)
-        q = re.T @ (world - e)
         # The contact position may lie on either member of the pair.
         # Allow the two 0.25 mm contact envelopes plus the rigid budget
         # for identifying the surface only. A compressive load is mandatory.
+        if abs(p[0]) > 87 or not 64 <= p[2] <= 244 or abs((p - CENTER) @ INWARD) > 1.0:
+            continue
+        # A loaded hit on the heading fails even for a reversed tool.
+        if p[2] >= KEEP_Z:
+            direct = True
+        # Contact normals point towards the first actor (here the eraser).
+        if -(rb.T @ c.normal) @ INWARD < COS_LIMIT:
+            continue
+        q = re.T @ (world - e)
         if (
-            abs(p[0]) <= 87
-            and 64 <= p[2] <= 244
-            and abs((p - CENTER) @ INWARD) <= 1.0
-            and abs(q[0]) <= 52
+            abs(q[0]) <= 52
             and abs(q[1]) <= 28
             and 35 <= q[2] <= FELT_APEX + 1
             and -np.dot(re[:, 2], c.normal) >= COS_LIMIT
         ):
             points.append((p[0], p[2]))
             force += c.force
-    return points, force
+    return points, force, direct
 
 
-def measure(frames, *, mask=None):
-    """Measure the complete run, including failed strokes, without awarding success."""
-    labels = [frame.label for frame in frames]
-    wiping = np.flatnonzero(np.array(labels) == "Wipe")
-    require(len(wiping) and np.all(np.diff(wiping) == 1), "Missing continuous wipe")
-    require(all(len(frame.samples) == SUBSTEPS for frame in frames), "Missing substep")
-    samples = [s for frame in frames for s in frame.samples]
-    b, e, rb, re, rel, angle, drift, depth = geometry(samples)
-    forces = np.zeros(len(samples))
-    # Only the right hand may touch the eraser, including during the pivot.
-    pad_loads = np.zeros((len(samples), 2, 5))
-    raw_mask = footprint()
-    narrow = footprint()
-    contact_bounds = []
-    web = np.array([s.index_above_little_mm for s in samples])
-    require(np.isfinite(web).all(), "Invalid knuckle data")
-    on_table = np.zeros(len(frames))
-    touching = np.zeros(len(frames), dtype=bool)
-    if mask is None:
-        mask = footprint()
-    require(mask.shape == footprint().shape and not mask.any(), "Invalid initial mask")
-    start, stop = wiping[0] * SUBSTEPS, (wiping[-1] + 1) * SUBSTEPS
-    peak_depth = 0.0
-    for i, sample in enumerate(samples):
-        tick = i // SUBSTEPS
+class Report(NamedTuple):
+    pads: np.ndarray
+    desk: float
+    touching: bool
+    pair: bool
+    force: float
+
+
+class Chalk:
+    """Accumulate measured substeps identically in the Viewer and offline oracle."""
+
+    def __init__(self):
+        self.wiped = np.zeros((SIZE, SIZE), dtype=bool)
+        self.narrow = np.zeros_like(self.wiped)
+        self.raw_mask = footprint()
+        self.contact_bounds = []
+        self.previous_tip = None
+        self.peak_depth = 0.0
+        self.keepout_steps = 0
+        self.sliding_steps = 0
+
+    def rgba(self):
+        """A top-down copy for Kit. A failed stroke also shows its damage."""
+        clean, written, _ = slate()
+        pixels = written.copy()
+        pixels[self.wiped] = clean[self.wiped]
+        return pixels[::-1].copy()
+
+    def metrics(self):
+        _, _, ink = slate()
+        erased = ink & self.wiped
+        return {
+            "chalk_pixels": int(ink[TARGET].sum()),
+            "chalk_erased_pixels": int(erased[TARGET].sum()),
+            "chalk_erased_fraction": float(erased[TARGET].sum() / ink[TARGET].sum()),
+            "keepout_pixels": int(ink[KEEP_ROW:].sum()),
+            "keepout_erased_pixels": int(erased[KEEP_ROW:].sum()),
+            "keepout_erased_fraction": float(erased[KEEP_ROW:].sum() / ink[KEEP_ROW:].sum()),
+            "keepout_contact_steps": self.keepout_steps,
+            "keepout_z_mm": KEEP_Z,
+            "sliding_steps": self.sliding_steps,
+            "min_slide_mm_s": MIN_SLIDE_MM_S,
+        }
+
+    def update(self, sample):
+        """Consume one report, even when no viewport frame is requested."""
+        b, e = np.asarray((sample.board[:3], sample.eraser[:3])) * 1000
+        rb, re = Rotation.from_quat([sample.board[3:], sample.eraser[3:]]).as_matrix()
+        rotation = rb.T @ re
+        offset = rb.T @ (e - b)
+        tip = offset + rotation[:, 2] * FELT_APEX
+        previous, self.previous_tip = self.previous_tip, None
+        pads = np.zeros((2, 5))
+        desk, touching = 0.0, False
         pair = []
         for c in sample.contacts:
             require(
@@ -289,14 +343,13 @@ def measure(frames, *, mask=None):
             )
             if (c.a, c.b) == ("eraser", "chalkboard"):
                 require(c.kind == "rigid", "Invalid working pair")
-                peak_depth = max(peak_depth, c.depth)
+                self.peak_depth = max(self.peak_depth, c.depth)
                 require(c.depth <= RIGID_MM, "Eraser penetration")
                 if c.force > 1e-6 or c.depth > 0:
-                    start, stop = min(start, i), max(stop, i + 1)
                     pair.append(c)
             elif c.b == "desk":
                 if c.a == "eraser":
-                    on_table[tick] += c.force / SUBSTEPS
+                    desk += c.force / SUBSTEPS
             elif c.b in ("eraser", "chalkboard"):
                 right = c.a.startswith("right_")
                 tool = c.b == "eraser"
@@ -306,11 +359,11 @@ def measure(frames, *, mask=None):
                     "Wrong grasp link",
                 )
                 side = int(tool)
-                touching[tick] = True
+                touching = True
                 if c.kind == "soft":
                     digit = c.a.split("_")[1]
                     require(digit in DIGITS[:5], "Unknown fingertip")
-                    origin, axes = (e[i], re[i]) if tool else (b[i], rb[i])
+                    origin, axes = (e, re) if tool else (b, rb)
                     point = axes.T @ (np.asarray(c.point) * 1000 - origin)
                     direction = -1 if digit == "thumb" else 1
                     if tool:
@@ -318,22 +371,79 @@ def measure(frames, *, mask=None):
                     else:
                         on_grip = 245 <= point[2] <= 274 and direction * point[1] > 0
                     if on_grip and direction * np.dot(axes[:, 1], c.normal) > 0.5:
-                        pad_loads[i, side, DIGITS.index(digit)] += c.force
-        if pair:
-            pts, loads = face_points(pair, b[i], e[i], rb[i], re[i])
-            if loads < MIN_LOAD_N:
-                continue
-            imprint(raw_mask, pts)
-            contact_bounds.extend(pts)
-            # Grip and brace are tested in this same 480 Hz report. A good
-            # neighbouring substep cannot authorize an unloaded pose.
-            pads = pad_loads[i]
-            steady = (pads[:, 0] > MIN_LOAD_N) & (pads[:, 1:].max(axis=1) > MIN_LOAD_N)
-            if not steady.all() or web[i] <= 0 or angle[i] > 15:
-                continue
-            forces[i] = loads
-            project_felt(mask, narrow, rb[i].T @ re[i], rb[i].T @ (e[i] - b[i]))
+                        pads[side, DIGITS.index(digit)] += c.force
+        report = Report(pads, desk, touching, bool(pair), 0.0)
+        if not pair:
+            return report
 
+        pts, load, direct = face_points(pair, b, e, rb, re)
+        if load < MIN_LOAD_N:
+            self.keepout_steps += int(direct)
+            return report
+        imprint(self.raw_mask, pts)
+        self.contact_bounds.extend(pts)
+
+        # Check the entire protected strip, including blank spaces and even
+        # static touches. Never clip the projection at the exercise boundary.
+        pose = tuple(np.column_stack((rotation, offset)).ravel())
+        cells, gaps = band_cells(pose, CELL_MM, whole_slate=True)
+        if direct or np.any(cells >= KEEP_ROW * SIZE):
+            self.keepout_steps += 1
+
+        # A neighbouring substep cannot supply the load, grip or alignment.
+        steady = (pads[:, 0] > MIN_LOAD_N) & (pads[:, 1:].max(axis=1) > MIN_LOAD_N)
+        if not (
+            steady.all()
+            and sample.index_above_little_mm > 0
+            and rotation[:, 2] @ INWARD >= COS_LIMIT
+        ):
+            return report
+
+        # Relative velocity of the felt apex along the moving slate. Never
+        # interpolate a stroke between two poses or count a stationary press.
+        self.previous_tip = tip
+        if previous is not None:
+            delta = tip - previous
+            tangential = delta - INWARD * (delta @ INWARD)
+            if np.linalg.norm(tangential) * RATE >= MIN_SLIDE_MM_S:
+                self.wiped.flat[cells] = True
+                self.narrow.flat[cells[gaps <= NARROW_MM]] = True
+                self.sliding_steps += 1
+        return report._replace(force=load)
+
+
+def measure(frames, *, mask=None):
+    """Measure the complete run, including failed strokes, without awarding success."""
+    labels = [frame.label for frame in frames]
+    wiping = np.flatnonzero(np.array(labels) == "Wipe")
+    require(len(wiping) and np.all(np.diff(wiping) == 1), "Missing continuous wipe")
+    require(all(len(frame.samples) == SUBSTEPS for frame in frames), "Missing substep")
+    samples = [s for frame in frames for s in frame.samples]
+    e, rb, re, rel, angle, drift, depth = geometry(samples)
+    chalk = Chalk()
+    forces = np.zeros(len(samples))
+    pad_loads = np.zeros((len(samples), 2, 5))
+    web = np.array([s.index_above_little_mm for s in samples])
+    require(np.isfinite(web).all(), "Invalid knuckle data")
+    on_table = np.zeros(len(frames))
+    touching = np.zeros(len(frames), dtype=bool)
+    if mask is None:
+        mask = footprint()
+    require(mask.shape == footprint().shape and not mask.any(), "Invalid initial mask")
+    start, stop = wiping[0] * SUBSTEPS, (wiping[-1] + 1) * SUBSTEPS
+    for i, sample in enumerate(samples):
+        tick = i // SUBSTEPS
+        report = chalk.update(sample)
+        pad_loads[i] = report.pads
+        on_table[tick] += report.desk
+        touching[tick] |= report.touching
+        forces[i] = report.force
+        if report.pair:
+            start, stop = min(start, i), max(stop, i + 1)
+
+    mask[:] = chalk.wiped[TARGET]
+    narrow = chalk.narrow[TARGET]
+    raw_mask, contact_bounds = chalk.raw_mask, chalk.contact_bounds
     # Include seating and lift-off contact, even when outside the commanded
     # stroke. An intermittent stroke cannot shorten its own denominator.
     window = slice(start, stop)
@@ -369,6 +479,7 @@ def measure(frames, *, mask=None):
     )
     touched = np.flatnonzero(touching)
     return {
+        **chalk.metrics(),
         "target_mm": [WIDTH, HEIGHT],
         "center_mm": CENTER.tolist(),
         "cell_mm": CELL_MM,
@@ -394,7 +505,7 @@ def measure(frames, *, mask=None):
         "stroke_mm": [float(path[0] - path[turn]), float(path[-1] - path[turn])],
         "board_max_displacement_mm": drift,
         "mesh_plane_max_mm": depth,
-        "eraser_board_rigid_max_mm": peak_depth,
+        "eraser_board_rigid_max_mm": chalk.peak_depth,
         "wipe_force_mean_N": float(forces[window].mean()),
         "wipe_force_max_N": float(forces[window].max()),
         "pad_peak_N": held.max(axis=0).tolist(),
@@ -427,4 +538,9 @@ def check(frames, *, mask=None):
     require(result["settled"], "Missing hands-free table return")
     require(result["contact_fraction"] >= 0.9, "Effective contact below 90%")
     require(result["coverage"] >= 0.9, "Contact footprint below 90%")
+    require(result["chalk_erased_fraction"] >= MIN_CHALK_FRACTION, "Chalk left on the slate")
+    require(
+        result["keepout_contact_steps"] == 0 and result["keepout_erased_pixels"] == 0,
+        "Protected header touched",
+    )
     return result

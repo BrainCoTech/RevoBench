@@ -3,8 +3,8 @@
     customLayerData = {
         dictionary cameraSettings = {
             dictionary Perspective = {
-                double3 position = (1.35, -0.42, 2.45)
-                double3 target = (-0.055, 0.425, 1.015)
+                double3 position = (1.1, 1.7, 1.85)
+                double3 target = (-0.14, 0.435, 0.97)
             }
             string boundCamera = "/OmniverseKit_Persp"
         }
@@ -20,41 +20,32 @@ def Xform "World" (
 {
     def "Objects"
     {
-        def Xform "peg"
+        def Xform "peg" (
+            prepend references = @../models/insert_peg_peg.usdc@
+        )
         {
-            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
-            double3 xformOp:translate = (-0.23, 0.45, 0.8435)
+            quatf xformOp:orient = (6.123234e-17, 0.087155744, 0.9961947, -5.33675e-18)
+            double3 xformOp:translate = (-0.24, 0.4, 0.92265)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-
-            def "Model" (
-                prepend references = @../models/insert_peg_peg.usdc@
-            )
-            {
-            }
         }
 
-        def Xform "hole"
+        def Xform "hole" (
+            prepend references = @../models/insert_peg_hole.usdc@
+        )
         {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
-            double3 xformOp:translate = (-0.05, 0.65, 0.9235)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-
-            def "Model" (
-                prepend references = @../models/insert_peg_hole.usdc@
-            )
-            {
-            }
+            quatf xformOp:orient = (0.69840115, -0.11061587, -0.69840115, -0.11061587)
+            double3 xformOp:translate = (-0.02, 0.41000000000000003, 0.94265)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
     }
 
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 31
         float horizontalAperture = 24
-        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.6785307706149353)
         float verticalAperture = 15
-        matrix4d xformOp:transform = ( (0.7899866870150783, 0.6131239958922996, -2.7755575615628914e-17, 0), (-0.3292971523032372, 0.4242867154676326, 0.8435307751129575, -0), (0.5171889594953852, -0.6663780824267463, 0.5370808425529002, 0), (0.25283600168834164, 0.09538438368799351, 1.2899066161320651, 1) )
+        matrix4d xformOp:transform = ( (-0.9160038149254255, 0.40116955398193826, 1.387778780781446e-17, 0), (-0.10364849472124216, -0.23666406294683626, 0.9660471576747778, 0), (0.38754870736990965, 0.8849028818279603, 0.25836580491327293, -0), (0.15999999999999995, 1.12, 1.17, 1.0000000000000002) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 }

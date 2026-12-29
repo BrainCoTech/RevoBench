@@ -2,7 +2,7 @@
 
 from build_bun_weighing import hull, object_pair
 from build_open_fridge import post
-from build_precision_weighing import MODELS, box, layer, mm, physx, xform
+from build_common import MODELS, box, layer, mm, physx, xform
 from cooler_art import decorate
 from drink_bottle import bottle
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade

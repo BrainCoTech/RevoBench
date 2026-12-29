@@ -39,6 +39,7 @@ def mesh(parent, name, rings, colors):
     part.SetNormalsInterpolation("vertex")
     part.CreateDisplayColorAttr(Vt.Vec3fArray.FromNumpy(tints.reshape(-1, 3).astype("f")))
     part.GetDisplayColorPrimvar().SetInterpolation("vertex")
+    return points, faces
 
 
 def seeds(parent, centers, normals, angle, size, color):
@@ -53,22 +54,34 @@ def seeds(parent, centers, normals, angle, size, color):
     y = np.sqrt(1 - z**2) * np.sin(t) * (1 - 0.27 * x)
     shape = np.stack(np.broadcast_arrays(x, y, z), axis=-1) * size
     rings = centers[:, None, None] + np.einsum("ijc,ncd->nijd", shape, basis)
-    mesh(parent, "seeds", rings, color)
+    return mesh(parent, "seeds", rings, color)[0]
 
 
 def food(parent, name, radius, height):
-    """Add a closed, colored skin centered at the rigid body's local origin."""
+    """Draw the layer and return its closed skin and convex collision point sets."""
     rng = np.random.default_rng(324)
     a = np.arange(112) * (2 * np.pi / 112)
+    hulls = []
 
     def profile(*rings):
         r, z = np.asarray(rings).T
         return np.broadcast_arrays(r[:, None], z[:, None], a)[:2]
 
-    def skin(r, z, tint):
+    def skin(r, z, tint, *, rims=(), stride=14):
         xy = radius * r
         xyz = np.stack([xy * np.cos(a), xy * np.sin(a), height * (z - 0.5)], axis=-1)
-        mesh(parent, "skin", xyz, np.clip(tint, 0, 1))
+        points, faces = mesh(parent, "skin", xyz, np.clip(tint, 0, 1))
+        rings = points[:-2].reshape(xyz.shape)
+        if rims:
+            # Keep a single bearing surface on each flat center. Hull the
+            # intervening rim in sectors, separately above and below each fold.
+            core = np.r_[0 : rims[0], rims, rims[-1] + 1 : len(rings)]
+            hulls.append(rings[core].reshape(-1, 3))
+            for start in range(0, len(a), stride):
+                cols = (start + np.arange(stride + 1)) % len(a)
+                for first, last in zip(rims, rims[1:]):
+                    hulls.append(rings[first : last + 1, cols].reshape(-1, 3))
+        return points, faces
 
     def blend(first, second, amount):
         return np.array(first) + np.clip(amount, 0, 1)[..., None] * np.subtract(second, first)
@@ -77,7 +90,8 @@ def food(parent, name, radius, height):
         # A broad heel, a pale cut edge and a toasted, gently irregular brioche dome.
         top = name == "top_bun"
         if top:
-            dome = 0.72 - 0.00068 / height
+            # The central sesame seed reaches the nominal top of the bun.
+            dome = 0.72 - (0.00015 + 0.85 * 0.00058) / height
             u = np.linspace(0.1, np.pi / 2 - 0.05, 18)
             crown = zip(np.cos(u), 0.28 + dome * np.sin(u))
             r, z = profile((0.8, 0), (0.95, 0), (0.99, 0.064), (1, 0.28), *crown)
@@ -101,16 +115,21 @@ def food(parent, name, radius, height):
         tint = blend(tint, (0.53, 0.135, 0.019), 1.4 * (toast - 0.52))
         noise = rng.normal(0, 0.045, r.shape) + 0.054 * np.cos(7 * a + 4 * z)
         noise *= np.minimum(1, r * 2.5)
-        skin(r * (1 + 0.006 * np.sin(5 * a) + 0.027 * noise), z, tint * (1 + noise[..., None]))
+        surface = skin(
+            r * (1 + 0.006 * np.sin(5 * a) + 0.027 * noise),
+            z,
+            tint * (1 + noise[..., None]),
+            rims=() if top else (1, 7),
+        )
         if top:
             i = np.arange(58)
             t = i * 2.4 + rng.uniform(-0.045, 0.045, len(i))
-            q = 0.88 * np.sqrt((i + 1.5) / (len(i) + 1))
+            q = 0.88 * np.sqrt(i / (len(i) - 1))
             x, y, h = q * np.cos(t), q * np.sin(t), np.sqrt(1 - q * q)
             normal = np.c_[x, y, h * radius / (dome * height)]
             normal /= np.linalg.norm(normal, axis=1, keepdims=True)
             center = np.c_[radius * x, radius * y, height * (dome * h - 0.22)]
-            seeds(
+            sesame = seeds(
                 parent,
                 center + normal * 0.00015,
                 normal,
@@ -118,6 +137,16 @@ def food(parent, name, radius, height):
                 (0.00195, 0.00093, 0.00058),
                 (1, 0.825, 0.49),
             )
+            points = surface[0]
+            rings = points[:-2].reshape(-1, len(a), 3)
+            angles = np.arctan2(sesame[:, 1], sesame[:, 0])
+            crown = np.linalg.norm(sesame[:, :2], axis=1) < 0.002
+            for start in range(0, len(a), 14):
+                cols = (start + np.arange(15)) % len(a)
+                sector = (angles - a[start]) % (2 * np.pi) <= np.pi / 4
+                hulls.append(
+                    np.vstack((points[-2:], rings[:, cols].reshape(-1, 3), sesame[sector | crown]))
+                )
 
     elif name == "patty":
         edge = [(0.82, 0), (0.93, 0.04), (0.99, 0.11), (1, 0.20)]
@@ -130,7 +159,7 @@ def food(parent, name, radius, height):
         grill = np.exp(-14 * np.sin(10 * r * np.cos(a + 0.6)) ** 2) * (z > 0.9)
         shade = 0.58 + (0.17 * grain + 0.08 * np.cos(16 * a)) * np.minimum(1, r * 3) - 0.95 * grill
         tint = blend((0.029, 0.006, 0.003), (0.32, 0.085, 0.022), shade)
-        skin(r * (1 + edge_noise), z - grill * 0.026, tint)
+        surface = skin(r * (1 + edge_noise), z - grill * 0.026, tint, rims=(0, 13))
 
     elif name == "lettuce":
         # Two curled margins with fine ripples opening out from the center of the leaf.
@@ -161,7 +190,7 @@ def food(parent, name, radius, height):
         tint = blend(tint, (0.68, 0.9, 0.22), (1 - r) * ribs**14)
         tint = blend((0.53, 0.77, 0.15), tint, r * 2.6)
         ruffle = 0.025 * np.cos(13 * a + z * 7) + 0.029 * ribs + 0.018 * np.sin(23 * a)
-        skin(r + edge * ruffle, z + edge * wave, tint)
+        surface = skin(r + edge * ruffle, z + edge * wave, tint, rims=(1, 8, 15), stride=2)
 
     elif name == "cheese":
         # Two thin, slightly rotated slices. The overhanging corners curl down.
@@ -183,7 +212,7 @@ def food(parent, name, radius, height):
         extent = 0.954 / (np.cos(t) ** 6 + np.sin(t) ** 6) ** (1 / 6)
         corner = np.maximum(r * extent - 0.97, 0)
         tint = blend((0.95, 0.31, 0.008), (1, 0.68, 0.038), 0.24 + 0.7 * z - 0.5 * (z == 0.5))
-        skin(r * extent, z - corner**2 * 3.4 * z, tint)
+        surface = skin(r * extent, z - corner**2 * 3.4 * z, tint, rims=(1, 5, 10))
 
     elif name == "tomato":
         r, z = profile(
@@ -201,7 +230,7 @@ def food(parent, name, radius, height):
         tint = blend((0.69, 0.016, 0.005), (0.99, 0.125, 0.048), z == 1)
         tint = blend(tint, (0.53, 0.022, 0.003), gel)
         tint = blend(tint, (1, 0.52, 0.216), (0.35 - r) * 2)
-        skin(r * (1 + 0.011 * np.cos(5 * a)), z - 0.057 * gel, tint)
+        surface = skin(r * (1 + 0.011 * np.cos(5 * a)), z - 0.057 * gel, tint, rims=(1, 6))
         t = np.arange(5)[:, None] * (2 * np.pi / 5) + np.linspace(-0.235, 0.235, 5)
         t = t.ravel()
         q = rng.uniform(0.49, 0.64, len(t)) * radius
@@ -216,3 +245,4 @@ def food(parent, name, radius, height):
         )
     else:
         raise ValueError(f"Unknown burger layer {name}")
+    return surface, hulls

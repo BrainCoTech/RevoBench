@@ -4,42 +4,45 @@ import itertools
 from pathlib import Path
 
 import numpy as np
-from build_precision_weighing import layer, physx
+import trimesh
+from build_common import layer, physx, rigid
+from PIL import Image
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
+from scipy.ndimage import gaussian_filter
 from scipy.spatial import ConvexHull
+from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[1] / "src/revobench"
 M = ROOT / "models"
 TASK = "proposal_07_turn_bread"
 ORIGIN = np.array([0, 0.60, 0.8225])
-STEEL = (0.51, 0.56, 0.59)
-CREAM = (0.88, 0.86, 0.78)
 
 
-def hull(points, color):
+def hull(points):
     p = np.asarray(points, float)
     h = ConvexHull(p)
     f = h.simplices.copy()
     a, b, c = p[f].transpose(1, 0, 2)
     flip = (np.cross(b - a, c - a) * h.equations[:, :3]).sum(1) < 0
     f[flip] = f[flip, ::-1]
-    return p, f, np.tile(color, (len(f), 1))
+    return p, f
 
 
-def strip(a, b, color=STEEL):
-    return hull(
-        [
-            (x, y + dy, z + dz)
-            for x, y, z, w, h in (a, b)
-            for dy in (-w, w)
-            for dz in (-h, h)
-        ],
-        color,
-    )
+def strip(a, b):
+    # Rolled edges, including the four individual tines. Keep the working
+    # face and leading bevel at their measured heights.
+    points = []
+    for x, y, z, w, h in (a, b):
+        r = min(0.48, h * 0.55)
+        for u, v in itertools.product((-1, 1), repeat=2):
+            for angle in (0, np.pi / 4, np.pi / 2):
+                dy = w - r + r * np.cos(angle)
+                dz = h - r + r * np.sin(angle)
+                points.append((x, y + u * dy, z + v * dz))
+    return hull(points)
 
 
 def utensil(fork):
-    color = (0.035, 0.21, 0.21) if fork else (0.54, 0.105, 0.035)
     theta = (np.arange(16) + 0.5) * np.pi / 8
 
     def ring(x, r):
@@ -47,7 +50,7 @@ def utensil(fork):
 
     profile = [(-70, 7), (-67, 10), (59, 10), (63, 8), (66, 6)]
     for a, b in itertools.pairwise(profile):
-        yield hull(ring(*a) + ring(*b), color if a[0] < 59 else STEEL)
+        yield hull(ring(*a) + ring(*b))
     neck = [(66, 0, 0, 5, 2), (78, 0, -2, 4, 1.7), (92, 0, -7, 6, 1.3)]
     if fork:
         neck.extend([(105, 0, -8.8, 12, 1), (113, 0, -8.8, 12, 1)])
@@ -72,8 +75,8 @@ def plate():
     def point(t, r, z):
         return r * np.cos(t), r * np.sin(t), z
 
-    yield hull([point(t, 80, z) for t in theta for z in (0, 2)], CREAM)
-    yield hull([point(t, 102, z) for t in theta for z in (2, 5)], CREAM)
+    yield hull([point(t, 80, z) for t in theta for z in (0, 2)])
+    yield hull([point(t, 102, z) for t in theta for z in (2, 5)])
     for t in theta:
         yield hull(
             [
@@ -81,36 +84,76 @@ def plate():
                 for a in (t, t + np.pi / 32)
                 for r, z in [(102, 2), (102, 5), (119, 10), (119, 6)]
             ],
-            CREAM,
         )
 
 
+# The long straight sides of the loaf come from the tin. The exposed top
+# rises above the shoulders, slightly off-centre. +X is the blade entry.
+OUTLINE = np.array(
+    [
+        (-43, -45),
+        (43, -45),
+        (48, -43),
+        (50, -38),
+        (50, 26),
+        (48.5, 34),
+        (44, 39),
+        (34, 44),
+        (16, 48),
+        (-4, 49),
+        (-24, 46.7),
+        (-39, 41.5),
+        (-47, 35.5),
+        (-50, 27),
+        (-50, -38),
+        (-48, -43),
+    ]
+)
+
+
 def toast():
-    pts = []
-    for i in range(4):
-        for t in np.linspace(i * np.pi / 2, (i + 1) * np.pi / 2, 6):
-            for z, rad in [(-10, 3), (-7, 7), (7, 7), (10, 3)]:
-                pts.append(
-                    (
-                        (43 if i in (0, 3) else -43) + rad * np.cos(t),
-                        (38 if i < 2 else -38) + rad * np.sin(t),
-                        z,
-                    )
-                )
-    p, f, c = hull(pts, (0.39, 0.126, 0.032))
-    z = p[f, 2].mean(1)
-    c[z == 10] = (0.95, 0.69, 0.36)
-    c[z == -10] = (0.69, 0.31, 0.084)
-    yield p, f, c
+    # A single convex slice, with two tapered 3 mm cut shoulders.
+    points = []
+    for z, scale in [(-10, 0.92), (-7, 1), (7, 1), (10, 0.92)]:
+        points.extend((x, y, z) for x, y in OUTLINE * scale)
+    yield hull(points)
+
+
+def mass_properties(prim, mass, parts, head_mass):
+    """Integrate each closed solid, then shift to the combined mass centre.
+
+    The steel is formed sheet, so use the head's mass, not the density of
+    solid steel throughout the rolled envelope. The grip includes the tang.
+    """
+    rigid(prim, mass)
+    solids = [trimesh.Trimesh(p * 0.001, f, process=False) for p, f in parts]
+    volume = np.array([item.volume for item in solids])
+    assert np.all(volume > 0)
+    weights = mass * volume / volume.sum()
+    if head_mass:
+        weights[:4] = (mass - head_mass) * volume[:4] / volume[:4].sum()
+        weights[4:] = head_mass * volume[4:] / volume[4:].sum()
+    center = np.average([item.center_mass for item in solids], axis=0, weights=weights)
+    tensor = np.zeros((3, 3))
+    for item, weight in zip(solids, weights, strict=True):
+        delta = item.center_mass - center
+        tensor += weight * (
+            item.moment_inertia / item.volume + np.eye(3) * (delta @ delta) - np.outer(delta, delta)
+        )
+    values, axes = np.linalg.eigh(tensor)
+    axes[:, 0] *= np.linalg.det(axes)
+    x, y, z, w = Rotation.from_matrix(axes).as_quat()
+    api = UsdPhysics.MassAPI(prim)
+    api.CreateCenterOfMassAttr(Gf.Vec3f(*center))
+    api.CreateDiagonalInertiaAttr(Gf.Vec3f(*values))
+    api.CreatePrincipalAxesAttr(Gf.Quatf(w, x, y, z))
 
 
 def build(physical):
     stage = layer()
     if physical:
         table = stage.DefinePrim("/Table")
-        table.GetReferences().AddReference(
-            str(M / "stack_blocks_physics.usdc"), "/Table"
-        )
+        table.GetReferences().AddReference(str(M / "stack_blocks_physics.usdc"), "/Table")
         physx(table, "ContactReport", "threshold", 0.0)
         mat = UsdShade.Material.Define(stage, "/Kitchen")
         api = UsdPhysics.MaterialAPI.Apply(mat.GetPrim())
@@ -132,29 +175,25 @@ def build(physical):
         ("fork", 0.05, (-195, -145, 10.1), -5, utensil(True)),
         ("spatula", 0.072, (195, -145, 10.1), 185, utensil(False)),
     ]:
+        parts = list(parts)
         path = prefix + "/Objects/" + name
         obj = UsdGeom.Xform.Define(stage, path)
-        obj.AddTranslateOp().Set(Gf.Vec3d(*(ORIGIN + np.array(pos) * 0.001)))
-        obj.AddOrientOp().Set(
-            Gf.Quatf(
-                float(np.cos(np.deg2rad(yaw / 2))),
-                0,
-                0,
-                float(np.sin(np.deg2rad(yaw / 2))),
-            )
-        )
+        position = Gf.Vec3d(*(ORIGIN + np.array(pos) * 0.001))
+        angle = np.deg2rad(yaw / 2)
+        rotation = Gf.Quatf(float(np.cos(angle)), 0, 0, float(np.sin(angle)))
         if physical:
+            obj.AddTranslateOp().Set(position)
+            obj.AddOrientOp().Set(rotation)
             prim = obj.GetPrim()
-            UsdPhysics.RigidBodyAPI.Apply(prim)
-            UsdPhysics.MassAPI.Apply(prim).CreateMassAttr(mass)
-            physx(prim, "RigidBody", "sleepThreshold", 0.0)
+            if name == "plate":
+                rigid(prim, mass)
+            else:
+                mass_properties(prim, mass, parts, {"fork": 0.011, "spatula": 0.031}.get(name))
             physx(prim, "ContactReport", "threshold", 0.0)
-            for j, (p, f, _) in enumerate(parts):
+            for j, (p, f) in enumerate(parts):
                 m = define_mesh(stage, path + f"/part{j}", p * 0.001, f).GetPrim()
                 UsdPhysics.CollisionAPI.Apply(m)
-                UsdPhysics.MeshCollisionAPI.Apply(m).CreateApproximationAttr(
-                    "convexHull"
-                )
+                UsdPhysics.MeshCollisionAPI.Apply(m).CreateApproximationAttr("convexHull")
                 physx(m, "Collision", "contactOffset", 0.00025)
                 physx(m, "Collision", "restOffset", 0.0)
                 UsdShade.MaterialBindingAPI.Apply(m).Bind(
@@ -162,7 +201,9 @@ def build(physical):
                     materialPurpose="physics",
                 )
         else:
-            p, f, c = zip(*parts)
+            transform = Gf.Matrix4d().SetRotate(Gf.Rotation(rotation))
+            obj.AddTransformOp().Set(transform.SetTranslateOnly(position))
+            p, f = zip(*parts)
             offsets = np.cumsum([0] + list(map(len, p)))
             mesh = define_mesh(
                 stage,
@@ -170,15 +211,7 @@ def build(physical):
                 np.vstack(p) * 0.001,
                 np.vstack([v + i for v, i in zip(f, offsets)]),
             )
-            mesh.CreateDisplayColorPrimvar("uniform").Set(
-                Vt.Vec3fArray.FromNumpy(np.vstack(c).astype(np.float32))
-            )
-            bind_vertex_color_material(
-                stage,
-                "/World/materials/" + name,
-                mesh.GetPrim(),
-                0.65 if name == "bread" else 0.32,
-            )
+            unwrap(stage, name, mesh, parts)
     out = Sdf.Layer.CreateAnonymous()
     out.TransferContent(stage.GetRootLayer())
     if physical:
@@ -192,29 +225,139 @@ def define_mesh(stage, path, points, faces):
     mesh = UsdGeom.Mesh.Define(stage, path)
     mesh.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(points.astype(np.float32)))
     mesh.CreateFaceVertexCountsAttr(Vt.IntArray([3] * len(faces)))
-    mesh.CreateFaceVertexIndicesAttr(
-        Vt.IntArray.FromNumpy(faces.ravel().astype(np.int32))
-    )
+    mesh.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(faces.ravel().astype(np.int32)))
     mesh.CreateSubdivisionSchemeAttr("none")
     return mesh
 
 
-def bind_vertex_color_material(stage, mat_path, mesh_prim, roughness):
-    mat = UsdShade.Material.Define(stage, mat_path)
-    shader = UsdShade.Shader.Define(stage, f"{mat_path}/surface")
+def paint_atlas():
+    """Two independent cut faces, a strip of crust, wood, sheet steel and glaze."""
+    rng = np.random.default_rng(730)
+    atlas = np.empty((2048, 2048, 3), np.uint8)
+    y, x = (np.mgrid[:1024, :1024].astype("f") + 0.5) / 1024 - 0.5
+
+    def field(sigma, shape=x.shape):
+        a = gaussian_filter(rng.standard_normal(shape, dtype=np.float32), sigma, mode="wrap")
+        return a / a.std()
+
+    def store(row, col, rgb):
+        h, w = rgb.shape[:2]
+        atlas[row : row + h, col : col + w] = rgb.clip(0, 255)
+
+    # Bake irregular gas cells at several scales. Light rims and a darker
+    # far wall give the cut pores depth even after mip filtering.
+    edge = np.minimum.reduce(
+        [-(a * x * 108 + b * y * 108 + c) for a, b, c in ConvexHull(OUTLINE).equations]
+    )
+    for side in (0, 1):
+        cells = np.zeros_like(x)
+        for size, cut, contrast in [(1.2, 0.86, 36), (3.3, 1.14, 48), (7, 1.65, 58)]:
+            noise = field(size) + 0.23 * field(0.7 * size)
+            void = ((noise - cut) * 2.1).clip(0, 1)
+            cells += contrast * (0.49 * np.roll(void, 2, axis=0) - 1.34 * void)
+        burnt = 0.14 * field(42) + 0.08 * field(11) + 0.05 * field(2)
+        # The first side is honey coloured, the contact side is more toasted.
+        burnt += 0.29 + 0.28 * side + 0.17 * np.exp(-(((edge - 9) / 6) ** 2))
+        if side:
+            line = np.cos(2 * np.pi * (6.4 * x - 3.5 * y + 0.011 * field(8)))
+            burnt += 0.28 * np.maximum(line, 0) ** 5
+        rim = ((6.2 - edge + 0.36 * field(5) + 0.5 * field(19)) / 1.6).clip(0, 1)
+        crumb = [255, 225, 161] - burnt[..., None] * [69, 118, 119]
+        crust = [162, 78, 28] + (8 * field(32) + 10 * field(3))[..., None]
+        rgb = crumb + (crust - crumb) * rim[..., None]
+        store(0, 1024 * side, rgb + (cells * (1 - 0.65 * rim) + 8 * field(0))[..., None])
+
+    size = (256, 1024)
+    roast = 12 * field((12, 32), size) + 8 * field(3, size) + 9 * field(0.6, size)
+    roast += 14 * np.cos(np.linspace(-np.pi, np.pi, 256))[:, None]
+    store(1024, 0, [160, 78, 28] + roast[..., None])
+    grain = field((2, 46), size) * 7 + field((0.22, 9), size) * 10 + field(0, size) * 3
+    store(1280, 0, np.array([189, 195, 199]) + grain[..., None])
+
+    # Oiled hardwood with through pins, a narrow ferrule and end binding.
+    u, v = x[:512] * 146, y[:512] * 2 + 0.5
+    band = 19 * v + 0.4 * np.sin(0.08 * u + 6 * v) + 0.35 * field((14, 48), u.shape)
+    grain = 9 * np.sin(band * 2.1) + 8 * np.cos(9 * band) + 6 * field((0.5, 18), u.shape)
+    grain += 5 * field(0, u.shape) - 12 * np.maximum(np.sin(band * 4.2), 0) ** 12
+    wood = [126, 67, 35] + grain[..., None] * [1, 0.76, 0.48]
+    for pin in (-51, 42):
+        r = np.hypot(u - pin, 10 * np.cos(np.pi * v))
+        wood[r < 2.65] = [60, 34, 16]
+        wood[r < 2.2] = [195, 159, 101]
+    wood[(u < -64) | (u > 57)] = [51, 47, 43]
+    wood[(np.abs(u + 63) < 0.6) | (np.abs(u - 56) < 0.6)] = [212, 163, 89]
+    store(1536, 0, wood)
+    r = np.hypot(x, y) * 246
+    glaze = [231, 225, 209] + 1.7 * field(0)[..., None]
+    glaze[(abs(r - 115) < 1.5) | (abs(r - 105) < 0.55)] = [42, 99, 104]
+    glaze[abs(r - 112) < 0.42] = [178, 134, 71]
+    store(1024, 1024, glaze)
+    Image.fromarray(atlas[::-1]).save(ROOT / "textures" / (TASK + ".png"))
+
+
+def finish(stage, name, roughness, metallic=0.0):
+    path = "/World/materials/" + name
+    mat = UsdShade.Material.Define(stage, path)
+    shader = UsdShade.Shader.Define(stage, path + "/surface")
     shader.CreateIdAttr("UsdPreviewSurface")
-    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(float(roughness))
-    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(0.0)
-    reader = UsdShade.Shader.Define(stage, f"{mat_path}/vcolor")
-    reader.CreateIdAttr("UsdPrimvarReader_float3")
-    reader.CreateInput("varname", Sdf.ValueTypeNames.String).Set("displayColor")
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(roughness)
+    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(metallic)
+    reader = UsdShade.Shader.Define(stage, path + "/uv")
+    reader.CreateIdAttr("UsdPrimvarReader_float2")
+    reader.CreateInput("varname", Sdf.ValueTypeNames.String).Set("st")
+    tex = UsdShade.Shader.Define(stage, path + "/color")
+    tex.CreateIdAttr("UsdUVTexture")
+    tex.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(Sdf.AssetPath(f"../textures/{TASK}.png"))
+    tex.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
+    tex.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
+        reader.CreateOutput("result", Sdf.ValueTypeNames.Float2)
+    )
     shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).ConnectToSource(
-        reader.CreateOutput("result", Sdf.ValueTypeNames.Float3)
+        tex.CreateOutput("rgb", Sdf.ValueTypeNames.Float3)
     )
     mat.CreateSurfaceOutput().ConnectToSource(
         shader.CreateOutput("surface", Sdf.ValueTypeNames.Token)
     )
-    UsdShade.MaterialBindingAPI.Apply(mesh_prim).Bind(mat)
+    return mat
+
+
+def unwrap(stage, name, mesh, parts):
+    tri = np.vstack([p[f] for p, f in parts])
+    x, y, z = tri.transpose(2, 0, 1)
+    normals = trimesh.triangles.normals(tri)[0]
+    n = np.repeat(normals[:, None], 3, axis=1)
+    binding = UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim())
+    if name == "bread":
+        u = 0.25 + x / 216 + 0.5 * (z.mean(1)[:, None] < 0)
+        v = 0.25 + y / 216
+        wall = np.abs(normals[:, 2]) < 0.1
+        # Project the near-vertical crust separately from the two cut sides.
+        u[wall] = 0.25 + np.where(abs(normals[wall, 0:1]) > 0.7, y[wall], x[wall]) / 220
+        v[wall] = 0.5625 + z[wall] / 128
+        binding.Bind(finish(stage, "toast", 0.88))
+    elif name == "plate":
+        u, v = 0.75 + x / 492, 0.75 + y / 492
+        binding.Bind(finish(stage, "glaze", 0.23))
+    else:
+        u, v = 0.25 + (x - 115) / 244, 0.6875 + y / 600
+        wood = x.max(1) <= 59
+        u[wood] = 0.25 + x[wood] / 292
+        v[wood] = 0.875 + 0.119 * np.sin(np.arctan2(y[wood], z[wood]))
+        grip = (x.max(1) <= 66) & (abs(normals[:, 0]) < 0.95)
+        n[grip, :, 1:] = (
+            tri[grip, :, 1:]
+            * np.sqrt(1 - normals[grip, 0:1, None] ** 2)
+            / np.linalg.norm(tri[grip, :, 1:], axis=2, keepdims=True)
+        )
+        binding.Bind(finish(stage, "steel", 0.31, 0.83))
+        subset = binding.CreateMaterialBindSubset("grip", np.flatnonzero(wood).tolist())
+        UsdShade.MaterialBindingAPI.Apply(subset.GetPrim()).Bind(finish(stage, "walnut", 0.49))
+    mesh.CreateNormalsAttr(n.reshape(-1, 3).astype("f"))
+    mesh.SetNormalsInterpolation("faceVarying")
+    st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar(
+        "st", Sdf.ValueTypeNames.TexCoord2fArray, "faceVarying"
+    )
+    st.Set(np.column_stack((u.ravel(), v.ravel())).astype("f"))
 
 
 def scene():
@@ -237,9 +380,7 @@ def scene():
         cam.CreateHorizontalApertureAttr(24.0)
         cam.CreateVerticalApertureAttr(15.0)
         cam.AddTransformOp().Set(
-            Gf.Matrix4d()
-            .SetLookAt(Gf.Vec3d(*eye), Gf.Vec3d(*look), Gf.Vec3d(0, 0, 1))
-            .GetInverse()
+            Gf.Matrix4d().SetLookAt(Gf.Vec3d(*eye), Gf.Vec3d(*look), Gf.Vec3d(0, 0, 1)).GetInverse()
         )
     root = stage.GetRootLayer()
     root.customLayerData = {
@@ -261,6 +402,7 @@ def scene():
 
 
 if __name__ == "__main__":
+    paint_atlas()
     build(True)
     build(False)
     scene()

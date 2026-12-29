@@ -24,8 +24,8 @@ class Marker(unittest.TestCase):
 
     def test_one_skill_and_three_unattached_bodies(self):
         self.assertEqual(MarkerCapping.actions, ("Cap & Store",))
-        physics = Usd.Stage.Open(str(ROOT / "models/marker_capping_physics.usdc"))
-        display = Usd.Stage.Open(str(ROOT / "scenes/marker_capping.usda"))
+        physics = Usd.Stage.Open(str(ROOT / "models/desk_pens_physics.usdc"))
+        display = Usd.Stage.Open(str(ROOT / "scenes/desk_pens.usda"))
         self.assertFalse(any(p.IsA(UsdPhysics.Joint) for p in physics.Traverse()))
         for name, mass in (("marker", 0.022), ("cap", 0.006), ("cup", 0.248)):
             obj = physics.GetPrimAtPath("/" + name)
@@ -63,6 +63,42 @@ class Marker(unittest.TestCase):
             self.assertFalse(seated(shifted, self.axes))
         for opening in (self.up, [1.0, 0.0, 0.0]):
             self.assertFalse(seated(self.points, [self.up, np.array(opening)]))
+
+    def test_covered_nib_with_a_gap_or_off_axis_mouth_is_not_seated(self):
+        # These still enclose the tip, at more than 20 mm depth inside the bore.
+        for delta in ([0, 0, 0.0018], [0.0021, 0, 0]):
+            p = self.points.copy()
+            p[1] += delta
+            self.assertTrue(in_cup(p, self.axes, self.up))
+            self.assertFalse(seated(p, self.axes))
+
+        # Pivot the cap around a perfectly centred mouth, leaving no shoulder gap.
+        angle = np.deg2rad(8)
+        opening = np.array([np.sin(angle), 0, -np.cos(angle)])
+        p = self.points.copy()
+        p[1] = p[0] + 0.061 * self.up - 0.024 * opening
+        self.assertFalse(seated(p, [self.up, opening]))
+
+    def test_release_requires_cap_load_cup_support_and_no_hand(self):
+        task = MarkerCapping.__new__(MarkerCapping)
+        rot, pair, cup = MagicMock(), MagicMock(), MagicMock()
+        rot.__getitem__.side_effect = lambda i: pair if isinstance(i, slice) else cup
+        pair.apply.return_value = self.axes
+        cup.apply.return_value = self.up
+        task.poses = MagicMock(return_value=(self.points, rot))
+        force = np.zeros((3, 10))
+        force[1, 4], force[0, 6] = 0.05, 0.25
+        task.forces = MagicMock(return_value=force)
+        sim = MagicMock()
+        sim.move.side_effect = lambda _, count, label: [label] * count
+        self.assertEqual(list(task.finish(sim)).count("Verify"), 60)
+        for row, col, value in [(1, 4, 0), (0, 6, 0), (1, 2, 0.05), (0, 7, 0.15)]:
+            with self.subTest(row=row, col=col):
+                old = force[row, col]
+                force[row, col] = value
+                with self.assertRaisesRegex(RuntimeError, "cup must support"):
+                    list(task.finish(sim))
+                force[row, col] = old
 
     def test_pen_cannot_be_outside_or_suspended(self):
         self.assertTrue(in_cup(self.points, self.axes, self.up))

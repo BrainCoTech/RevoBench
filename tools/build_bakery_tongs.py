@@ -1,12 +1,14 @@
 """Author the bakery counter and two-piece spring tongs in millimetres with usd-core 24.5."""
 
 from itertools import pairwise
-from math import cos, exp, pi, sin
+from math import cos, pi, sin
 from random import Random
 
+import numpy as np
 from build_bun_weighing import bar, block, hull, joint, object_pair, pin, slab, surface
-from build_precision_weighing import MODELS, box, layer, xform
-from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade
+from build_common import MODELS, box, layer, xform
+from PIL import Image
+from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 
 STEEL = (0.49, 0.55, 0.56)
 EDGE = (0.022, 0.161, 0.17)
@@ -21,10 +23,85 @@ TRAY = (-109, 525, 841)
 PROFILE = [(23, 0), (28, 5), (32, 14), (32, 23), (28, 33), (19, 40), (6, 44)]
 
 
+def matte(root, name, color, roughness, texture=None):
+    stage = root.GetStage()
+    path = "/World/Looks/" + name
+    mat = UsdShade.Material.Define(stage, path)
+    shader = UsdShade.Shader.Define(stage, path + "/Surface")
+    shader.CreateIdAttr("UsdPreviewSurface")
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(roughness)
+    diffuse = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
+    diffuse.Set(color)
+    if texture:
+        reader = UsdShade.Shader.Define(stage, path + "/UV")
+        reader.CreateIdAttr("UsdPrimvarReader_float2")
+        reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set("st")
+        tex = UsdShade.Shader.Define(stage, path + "/Albedo")
+        tex.CreateIdAttr("UsdUVTexture")
+        tex.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(
+            Sdf.AssetPath("../textures/" + texture)
+        )
+        tex.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
+        tex.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
+            reader.ConnectableAPI(), "result"
+        )
+        diffuse.ConnectToSource(tex.ConnectableAPI(), "rgb")
+    mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+    return mat
+
+
+def score(x, y, seeded):
+    # A split baton and a sesame roll with individual baker's slashes.
+    if not seeded:
+        offset = x - 3.2 * np.sin(0.085 * y) - 0.12 * y
+        return np.exp(-((y / 40) ** 6) - (offset / 5.2) ** 2)
+    return np.maximum.reduce(
+        [
+            np.exp(-((x / 20) ** 4) - ((y - slope * x - c) / width) ** 2)
+            for c, slope, width in ((-24, 0.44, 3.9), (1, 0.61, 4.4), (26, 0.52, 3.6))
+        ]
+    )
+
+
+def bake(mesh, points, seeded):
+    """Lay the flanks out beyond the crown, without a seam at the ends of a roll."""
+    x, y, z = points.reshape(-1, 3).T
+    xy = np.column_stack((x, y / 1.74))
+    uv = xy * (np.where(z < 23, (55 - z) / np.linalg.norm(xy, axis=1), 1) / 112)[:, None]
+    st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, "vertex")
+    st.Set(Vt.Vec2fArray.FromNumpy((uv + 0.5).astype("f")))
+
+    rng = np.random.default_rng(274 + seeded)
+    axis = np.linspace(-56, 56, 768)
+    x, y = np.meshgrid(axis, -axis)
+    radius = np.hypot(x, y)
+    y *= 1.74
+    grain = rng.standard_normal(x.shape)
+    fleck = np.sin(0.34 * x + 0.23 * y) * np.sin(0.38 * y)
+    cut = score(x + 0.52 * grain, y + fleck, seeded)
+    lip = 4 * cut * (1 - cut)
+    # Blistered, dark edges, with the pale inside visible through each slash.
+    toast = (
+        0.95 + 0.08 * fleck + 0.09 * grain + 0.07 * np.sin(1.7 * x + np.sin(y)) * np.cos(1.2 * y)
+    )
+    toast *= 1 - 0.33 * lip - 0.24 * np.exp(-(((radius - 29) / 6) ** 2))
+    toast += 0.22 * np.exp(-(((radius - 41) / 5) ** 2))
+    shade = np.array([189, 95, 34] if seeded else [217, 130, 49])
+    crumb = np.array([254, 221, 159])
+    blend = np.clip(1.65 * cut**1.4, 0, 1)[..., None]
+    rgb = (shade * (1 - blend) + crumb * blend) * toast[..., None]
+    rgb[radius > 55.5] = shade
+    filename = "bakery_sesame.png" if seeded else "bakery_split.png"
+    Image.fromarray(np.clip(rgb, 0, 255).astype("uint8")).save(
+        MODELS.parent / "textures" / filename
+    )
+    return filename
+
+
 def crust(root, seeded):
     """Sample the same profile as the collision hull, scoring only the crown."""
     rng = Random(501 + seeded)
-    loops, colors = [], []
+    loops = []
     rings = PROFILE + [(0.05, 44.4)]
     for (ra, za), (rb, zb) in pairwise(rings):
         steps = 2 * max(abs(za - zb), abs(ra - rb))
@@ -35,37 +112,32 @@ def crust(root, seeded):
             for j in range(176):
                 a = j * 2 * pi / 176
                 x, y = r * cos(a), 1.74 * r * sin(a)
-                depth = 0
-                if z > 29:
-                    # Three slanted cuts with raised, toasted edges.
-                    offset = min(abs(y - 0.53 * x - c) for c in (-26, 0, 26))
-                    d = (x / 20) ** 4 + (offset / 5.1) ** 2
-                    depth = exp(-d)
-                noise = 0.16 * sin(1.2 * x + 0.64 * y) + rng.uniform(-0.15, 0.15)
-                ring.append(
-                    (x, y, z + min(1, z / 12) * (noise - 3.1 * depth + 4 * depth * (1 - depth)))
-                )
-                toast = (
-                    0.68 + 0.32 * sin(z * pi / 47) + 0.055 * sin(0.37 * x - 0.2 * y) + noise * 0.32
-                )
-                shade = (0.62, 0.206, 0.036) if seeded else GOLD
-                crumb = (0.99, 0.675, 0.275)
-                blend = min(1, depth * 1.58)
-                colors.append(
-                    tuple(v * toast * (1 - blend) + w * blend for v, w in zip(shade, crumb))
-                )
+                grain = rng.uniform(-1, 1)
+                fleck = sin(0.34 * x + 0.23 * y + sin(0.53 * z)) * sin(0.38 * y - 0.1 * z)
+                crown = min(1, max(0, (z - 27) / 7))
+                depth = crown * score(x + grain * 0.47, y + fleck, seeded)
+                lip = 4 * depth * (1 - depth)
+                height = z + crown * (0.13 * grain + 0.19 * fleck) - 3 * depth + 1.4 * lip
+                ring.append((x, y, height))
             loops.append(ring)
     mesh = surface(root, "crust", loops, GOLD)
-    color = mesh.GetDisplayColorPrimvar()
-    color.SetInterpolation(UsdGeom.Tokens.vertex)
-    color.Set(colors)
+    points = np.array(loops)
+    around = np.roll(points, -1, axis=1) - np.roll(points, 1, axis=1)
+    normals = np.cross(around, np.gradient(points, axis=0))
+    normals /= np.linalg.norm(normals, axis=-1, keepdims=True)
+    mesh.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy(normals.reshape(-1, 3).astype("f")))
+    mesh.SetNormalsInterpolation("vertex")
+    texture = bake(mesh, points, seeded)
+    name = "SesameCrust" if seeded else "SplitCrust"
+    UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim()).Bind(matte(root, name, GOLD, 0.86, texture))
     if seeded:
+        sesame = matte(root, "Sesame", (0.85, 0.61, 0.32), 0.77)
         # Place sesame on the uncut slopes, following the local normal.
         for i in range(85):
             a = rng.uniform(0, 2 * pi)
             r = rng.uniform(7, 26)
             x, y = r * cos(a), 1.74 * r * sin(a)
-            if min(abs(y - 0.53 * x - c) for c in (-26, 0, 26)) < 7 and abs(x) < 20:
+            if score(x, y, seeded) > 0.1:
                 continue
             slope = 4 / 13 if r < 19 else 7 / 9
             z = 40 + (19 - r) * slope
@@ -78,6 +150,7 @@ def crust(root, seeded):
             seed.AddRotateZOp().Set(rng.uniform(0, 180))
             seed.AddScaleOp().Set(Gf.Vec3f(0.78, 1.65, 0.5))
             seed.CreateDisplayColorAttr([(0.96, 0.716, 0.39)])
+            UsdShade.MaterialBindingAPI.Apply(seed.GetPrim()).Bind(sesame)
 
 
 def tool(view, sim):
@@ -85,6 +158,8 @@ def tool(view, sim):
     arms = []
     for s, side in ((1, "palm"), (-1, "fingers")):
         arm = object_pair(view, sim, side + "_arm", "/Tongs/" + side, RACK, 0.057)
+        for part in arm:
+            orient_on_counter(part)
         arms.append(arm)
         bar(arm, "shoulder", (s * 3, 0), (s * 16, -23), 4, 18, STEEL)
         bar(arm, "spine", (s * 16, -21), (s * 16, -121), 4, 19, STEEL)
@@ -121,16 +196,24 @@ def tool(view, sim):
     )
 
 
+def orient_on_counter(part):
+    # Across the short axis of each roll. This puts the near grip under the thumb.
+    attr = part.GetAttribute("xformOp:orient")
+    if not attr:
+        attr = UsdGeom.Xformable(part).AddOrientOp().GetAttr()
+    attr.Set(Gf.Quatf(Gf.Rotation(Gf.Vec3d.ZAxis(), -90).GetQuat()))
+
+
 def counter(view, sim):
     frame = (xform(view, "/World/Counter", (0, 0, 0)), xform(sim, "/Counter", (0, 0, 0)))
     x, y, _ = RACK
     decor, static = frame
-    box(static, "stand", (x, y, 833.75), (132, 99, 22.5), None)
-    slab(decor, "stand", (x, y, 833.75), (132, 99, 22.5), 14, WALNUT, 3)
-    slab(decor, "mat", (x, y, 844.68), (120, 69, 1), 9, EDGE, 0.35)
+    box(static, "stand", (x, y, 833.75), (99, 132, 22.5), None)
+    slab(decor, "stand", (x, y, 833.75), (99, 132, 22.5), 14, WALNUT, 3)
+    slab(decor, "mat", (x, y, 844.68), (69, 120, 1), 9, EDGE, 0.35)
     for s, side in ((1, "a"), (-1, "b")):
-        block(frame, "stop_" + side, (x + s * 55, y, 851), (6, 50, 12), WALNUT)
-        block(frame, "end_" + side, (x, y + s * 26, 851), (108, 6, 12), WALNUT)
+        block(frame, "stop_" + side, (x, y + s * 55, 851), (50, 6, 12), WALNUT)
+        block(frame, "end_" + side, (x + s * 26, y, 851), (6, 108, 12), WALNUT)
     for name, (x, y, z) in (("board", BOARD), ("tray", TRAY)):
         box(static, name, (x, y, (822.5 + z) / 2), (172, 302, z - 822.5), None)
     x, y, z = BOARD
@@ -165,6 +248,8 @@ def counter(view, sim):
             (BOARD[0], yy, BOARD[2] + 0.15),
             0.038,
         )
+        for part in pair:
+            orient_on_counter(part)
         crust(pair[0], seeded=i == 1)
         shape = hull(pair[1], "roll", PROFILE, None, 32)
         UsdGeom.Xformable(shape).AddScaleOp().Set(Gf.Vec3f(1, 1.74, 1))

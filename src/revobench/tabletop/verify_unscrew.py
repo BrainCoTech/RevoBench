@@ -6,6 +6,7 @@ from math import isfinite
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
 from .safety import RIGID_MM, require, verify_hand_posture, verify_motion
@@ -18,9 +19,10 @@ DIGITS = ("thumb", "index", "middle", "ring", "little")
 HZ = 480
 SUBSTEPS = 8
 ORIGIN = np.array([0.035, 0.460, 0.8225])
-MASSES = (0.455, 0.011)
-GRIP = (0.95, 0.85)
-THREAD = (0.21, 0.18)
+WATER_ML = 450
+MASSES = (WATER_ML * 0.998e-3 + 0.025, 0.00618941)
+GRIP = (0.95, 0.90)
+THREAD = (0.23, 0.20)
 RADIUS = 31.7
 CAP_RADIUS = 20.0
 CAP_BASE = 196.0
@@ -29,6 +31,7 @@ RISE = 0.047  # mm per degree on all three cam tracks
 LUG_BOTTOM = 7.5
 LUG_HEIGHT = 1.9
 LUG_HALF = 5.0
+LUG_RADIUS = 18.1
 TRACK_END = 36.0
 PLAY = 0.8
 RAIL_HEIGHT = 2.3
@@ -88,7 +91,7 @@ def thread_motion(pos, rot, rail_load):
     # The last edge of each lug must clear the end of its ramp in azimuth
     # before the lowest lug edge can pass above the upper retaining rail.
     slope = np.linalg.norm(basis[:, 2, :2], axis=1)
-    lug_low = offset[:, 2] + (LUG_BOTTOM - RISE * LUG_HALF) * basis[:, 2, 2] - 17.3 * slope
+    lug_low = offset[:, 2] + (LUG_BOTTOM - RISE * LUG_HALF) * basis[:, 2, 2] - LUG_RADIUS * slope
     skirt_low = offset[:, 2] - CAP_RADIUS * slope
     start = first(yaw >= 1, "No CCW motion")
     exit_index = first(yaw >= EXIT_ANGLE, "Did not turn past the end of the thread")
@@ -120,7 +123,8 @@ def thread_motion(pos, rot, rail_load):
     )
     above = np.flatnonzero(skirt_low > MOUTH)
     require(
-        np.all(np.diff(above) == 1) and skirt_low.max() > MOUTH + 10, "Incomplete lift or reseating"
+        np.all(np.diff(above) == 1) and skirt_low.max() > MOUTH + 10,
+        "Incomplete lift or reseating",
     )
     require(error[above[-1]] > RADIUS + CAP_RADIUS, "Did not move clear before lowering")
     return (
@@ -147,6 +151,10 @@ def rest_metrics(pos, rot):
     final = []
     drift = []
     for i, points in enumerate(vertices()):
+        # The excursion of an interior point is bounded by the largest
+        # excursion of its convex combination's vertices. The same holds
+        # for the support planes. Avoid a full time x mesh allocation.
+        points = points[ConvexHull(points).vertices]
         xyz = points @ rot[-REST - 1 :, i].transpose(0, 2, 1) + pos[-REST - 1 :, i, None]
         excursion = np.linalg.norm(np.ptp(xyz, axis=0), axis=1).max()
         require(excursion < 0.5, "Objects did not settle for two seconds")
@@ -204,7 +212,11 @@ def contact_loads(contacts, count, names, elbow):
             if (
                 up > 0.9
                 and abs(z - ORIGIN[2]) < 0.001
-                and (surface == "foot" if obj == "bottle" else surface.startswith("knurl_"))
+                and (
+                    surface.startswith("foot_")
+                    if obj == "bottle"
+                    else surface.startswith("knurl_")
+                )
             ):
                 desk[t, BODIES.index(obj)] += force * up
         else:
@@ -281,7 +293,8 @@ def verify(*, poses, links, names, contacts, masses, materials, steps):
         clear < landed < steps - REST and not coupled[clear:].any(), "Recontact or early landing"
     )
     require(
-        (desk[-REST - 1 :, 1] > 0.01).all() and not touching[-REST - 1 :].any(), "Missing free rest"
+        (desk[-REST - 1 :, 1] > 0.01).all() and not touching[-REST - 1 :].any(),
+        "Missing free rest",
     )
     speed = np.linalg.norm(pos[landed, 1] - pos[landed - 1, 1]) * HZ
     require(speed < 100, "Hard landing")

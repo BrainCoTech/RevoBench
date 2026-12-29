@@ -16,15 +16,17 @@ MODELS = Path(__file__).parents[1] / "models"
 BODIES = ("skillet", "lemon", "coaster")
 SIDES = ("left", "right")
 DIGITS = ("thumb", "index", "middle", "ring", "little")
-MASSES = (0.475, 0.085, 0.350)
+MASSES = (0.8998582, 0.085, 0.350)
 GRIP = (0.95, 0.85, 0.0)
 FLOOR = (0.38, 0.32, 0.0)
 FRUIT = (0.35, 0.30, 0.0)
 STONE = (0.65, 0.55, 0.0)
 HZ, SUBSTEPS = 480, 8
 DESK = np.array([0, 0, 0.8225])
-START = np.array([[-130.0, 397.0, 0.2], [-130.0, 397.0, 30.9], [85.0, 391.0, 0.2]])
+START = np.array([[-40.0, 425.0, 0.2], [-40.0, 425.0, 30.9], [-245.0, 520.0, 0.2]])
+# Handle direction in the scan frame, then initial placement on the worktop.
 YAW = -5.0
+START_YAW = -15.0
 REST = 2 * HZ
 
 
@@ -104,9 +106,11 @@ def check_grips(rows, anchors, pos, rot, links):
         ),
         "No opposing grip on the long handle",
     )
+    # The helper spans the restored arc opposite the handle, beyond the
+    # repair chord at x = -83 mm. Test in the moving skillet frame.
     require(
-        np.all((radius[~right] > 121) & (radius[~right] < 136) & (y[~right] > 90)),
-        "Left hand off skillet wall",
+        np.all((radius[~right] > 121) & (radius[~right] < 136) & (x[~right] < -100)),
+        "Left hand off repaired skillet wall",
     )
     outside = ~right & ~thumb
     require(np.all(radius[outside] > 129), "Support must be on exterior")
@@ -268,7 +272,7 @@ def carry(pos, rot, loads, vertical, touch, lower, lower_up, desk, target, fruit
     final = float(np.linalg.norm(xy[-1] - xy[0]))
     require(min(travel, final) >= 200, "Need 200 mm of raised horizontal travel")
     live = loads[air] > 0.005
-    require(live[:, :, 0].all() and (live.sum(2) >= 3).all(), "Lost multi-finger support")
+    require(live.all(), "Lost multi-finger support")
     up = vertical[air].sum(2)
     exterior = np.maximum(lower_up[air], 0).sum(1)
     supporting = (lower[air] > 0.005).sum(1)
@@ -341,7 +345,7 @@ def verify(*, poses, links, names, contacts, friction, masses, materials, plan_t
         )
     require(np.shape(masses) == (3,) and np.allclose(masses, MASSES), "Unexpected masses")
     for actual, expected in zip(
-        materials, ([FLOOR] + [GRIP] * 80, [FRUIT] * 6, [STONE]), strict=True
+        materials, ([FLOOR] + [GRIP] * 85, [FRUIT] * 6, [STONE]), strict=True
     ):
         require(
             np.shape(actual) == np.shape(expected)
@@ -350,9 +354,10 @@ def verify(*, poses, links, names, contacts, friction, masses, materials, plan_t
         )
     pos = (poses[:, :, :3] - DESK) * 1000
     rot = Rotation.from_quat(poses[:, :, 3:].reshape(-1, 4)).as_matrix().reshape(steps, 3, 3, 3)
+    initial = Rotation.from_euler("z", [START_YAW, 0, 0], degrees=True).as_matrix()
     require(
         np.allclose(pos[0], START, atol=0.5)
-        and np.allclose(rot[0], np.eye(3), atol=0.01)
+        and np.allclose(rot[0], initial, atol=0.01)
         and np.linalg.norm(np.diff(pos, axis=0), axis=2).max() < 1.5
         and np.linalg.norm(np.diff(rot, axis=0), axis=(2, 3)).max() < 0.04,
         "Wrong initial positions or discontinuous motion",

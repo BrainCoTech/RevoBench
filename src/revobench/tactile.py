@@ -313,7 +313,10 @@ class Touch:
                         self.targets[key] = model.GetChild(part)
         if "keyboard" in self.targets:
             keys = self.targets["keyboard"].GetChild("Model").GetChildren()
-            self.targets.update((p.GetName(), p) for p in keys if p.GetName().startswith("key_"))
+            # The printed legends are open, non-colliding meshes above the caps.
+            self.targets.update(
+                (p.GetName(), p.GetChild("cap")) for p in keys if p.GetName().startswith("key_")
+            )
 
         # Kit mounts the scene under the session layer. Stage.Open uses it as the root.
         layers = (Path(layer.realPath) for layer in self.stage.GetLayerStack())
@@ -333,9 +336,17 @@ class Touch:
         else:
             pairs = {}
             self.follow_targets = set()
+            if scene == "open_stapler":
+                # The left hand braces the bed and closes the lid. The right hand
+                # opens it and picks up the loose strip, which has its own frame.
+                lid = self.targets["stapler"]
+                self.targets["stapler"] = (
+                    (self.targets["stapler_base"], lid),
+                    (lid, self.stage.GetPrimAtPath("/World/staple_strip")),
+                )
             for label, left, right in (
                 ("Both dice", "die_a", "die_b"),
-                ("Both temples", "left temple", "right temple"),
+                ("Wok + spatula", "cooking_pot", "spatula"),
                 ("Both bars", "burr_x1", "burr_x0"),
                 ("Frame + post", "burr_x1", "burr_z1"),
                 ("Cover + pen", "cover", "object_1_insert_pen_pen"),
@@ -344,6 +355,16 @@ class Touch:
             ):
                 if left in self.targets and right in self.targets:
                     pairs[label] = (self.targets[left], self.targets[right])
+            if scene == "desk_glasses":
+                # Both hands brace the frame while folding temples, and the carry
+                # grip clamps the frame together with both folded temples.
+                stack = (
+                    self.targets["frame"],
+                    self.targets["left temple"],
+                    self.targets["right temple"],
+                )
+                self.targets["frame"] = (stack, stack)
+                pairs["Both temples"] = (stack, stack)
         self.targets = {**pairs, **self.targets}
         self.build_menu(0)
         self.bound = None
@@ -355,6 +376,11 @@ class Touch:
             self.combo = ui.ComboBox(index, *self.targets, identifier="target")
 
     def select(self, name):
+        if isinstance(name, tuple):
+            # Offer only the chords actually used, in left/right hand order.
+            label = " + ".join(name)
+            self.targets[label] = tuple(self.targets[key] for key in name)
+            name = label
         index = list(self.targets).index(name)
         if index != self.combo.model.get_item_value_model().as_int:
             self.build_menu(index)
@@ -389,6 +415,8 @@ class Touch:
             self.show_tips(
                 readings,
                 follow_contact="beanbag" in self.targets
+                or self.selected_target == "stapler"
+                or self.selected_target.startswith("key_")
                 or self.selected_target in self.follow_targets,
             )
             self.show_pressure(readings)

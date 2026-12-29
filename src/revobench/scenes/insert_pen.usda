@@ -15,46 +15,20 @@
 )
 
 def Xform "World" (
-    prepend references = @../models/studio.usdc@
+    prepend references = [
+        @../models/studio.usdc@,
+        @../models/insert_pen.usdc@
+    ]
 )
 {
-    def "Objects"
-    {
-        def Xform "holder"
-        {
-            quatf xformOp:orient = (1, 0, 0, 0)
-            double3 xformOp:translate = (0.23, 0.5, 0.8245)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-
-            def "Model" (
-                prepend references = @../models/insert_pen_holder.usdc@
-            )
-            {
-            }
-        }
-
-        def Xform "pen"
-        {
-            quatf xformOp:orient = (1, 0, 0, 0)
-            double3 xformOp:translate = (0.1781373, 0.3607895, 0.8254152)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-
-            def "Model" (
-                prepend references = @../models/insert_pen_pen.usdc@
-            )
-            {
-            }
-        }
-    }
-
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 22
         float horizontalAperture = 24
-        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.361040144546223)
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.35618385)
         float verticalAperture = 15
-        matrix4d xformOp:transform = ( (-0.9295779033226581, 0.36862572028312307, 0, 0), (-0.2878592905711629, -0.7259060370924978, 0.6246578696730974, 0), (0.23026495713876668, 0.580668152784716, 0.7808985502966872, -0), (0.2630391843960008, 0.6515532830507731, 1.1661113114049495, 1) )
+        matrix4d xformOp:transform = ( (-0.6340795882070468, -0.7732677904963985, 0, 0), (0.6218885540433925, -0.5099486143155819, 0.5943122387326684, 0), (-0.4595625117097786, 0.3768412596020184, 0.8042343954921125, 0), (0.05215923397505687, 0.5832830810921755, 1.186227424023422, 1) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 }

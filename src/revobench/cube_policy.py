@@ -16,9 +16,22 @@ HAND_INIT = np.array([
 ])
 # fmt: on
 
+# A square center sticker has four indistinguishable orientations. Sample a
+# fixed set of phase origins for the six hinges, shared across all scrambles.
+PHASES = np.random.default_rng(0).integers(0, 4, (24, 6)) * np.pi / 2
+
+
+def phase_observations(obs):
+    """Change only the absolute hinge phases in the teacher's 104 inputs."""
+    batch = np.tile(obs, (len(PHASES), 1))
+    angles = np.arctan2(obs[57:63], obs[63:69]) + PHASES
+    batch[:, 57:63] = np.sin(angles)
+    batch[:, 63:69] = np.cos(angles)
+    return batch
+
 
 class CubePolicy:
-    """One recurrent state per scramble. Run at 20 Hz and hold targets for three ticks."""
+    """Run at 20 Hz with one recurrent state per observation stream."""
 
     def __init__(self, path, initial, limits):
         from pickle import UnpicklingError
@@ -68,7 +81,14 @@ class CubePolicy:
             module.load_state_dict({k: weights[prefix + k] for k in module.state_dict()})
             module.eval()
 
-    def infer(self, q, pos_palm, features):
+    def restart(self, q, warmup):
+        """Reacquire the current grip without carrying over a stalled command."""
+        self.hidden = None
+        self.action.fill(0)
+        self.target = np.array(q, dtype=float)
+        self.warmup = warmup
+
+    def infer(self, q, pos_palm, features, *, average_phases=False):
         import torch
 
         # The teacher expects middle finger first, including its action history.
@@ -77,14 +97,17 @@ class CubePolicy:
         obs = np.concatenate((measured, measured - goal, pos_palm, features, self.action))
         if obs.shape != (104,) or not np.isfinite(obs).all():
             raise ValueError("Invalid cube policy observation")
+        if average_phases:
+            obs = phase_observations(obs)
         with torch.inference_mode():
             x = (torch.from_numpy(obs.astype(np.float32)) - self.mean) / self.scale
-            output, self.hidden = self.rnn(x.reshape(1, 1, 104), self.hidden)
-            action = self.head(output[0])[0, :21].numpy().astype(float)
+            output, self.hidden = self.rnn(x.reshape(1, -1, 104), self.hidden)
+            actions = self.head(output[0])[:, :21].numpy().astype(float)
+            action = actions.mean(axis=0)
         if not np.isfinite(action).all():
             raise ValueError("Invalid cube policy joint command")
         self.action = np.clip(action, -1, 1)
-        # Run the LSTM for 0.4 s while maintaining the measured reset posture.
+        # Warm up from the measured posture on reset or after a regrasp.
         if self.warmup:
             self.warmup -= 1
         else:

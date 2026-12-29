@@ -310,11 +310,12 @@ class UtilityKnife(unittest.TestCase):
         self.assertAlmostEqual(
             stage.GetPrimAtPath("/tool/E_body_1").GetAttribute("physics:mass").Get(), 0.12439
         )
-        self.assertFalse(
-            stage.GetPrimAtPath("/tool/E_link_blade_2")
-            .GetAttribute("physics:mass")
-            .HasAuthoredValueOpinion()
-        )
+        slider = UsdPhysics.MassAPI(stage.GetPrimAtPath("/tool/E_link_blade_2"))
+        self.assertAlmostEqual(slider.GetMassAttr().Get(), 0.015610622)
+        moments = np.asarray(slider.GetDiagonalInertiaAttr().Get())
+        self.assertTrue(np.all(moments > 0) and 2 * moments.max() < moments.sum())
+        self.assertTrue(slider.GetCenterOfMassAttr().HasAuthoredValueOpinion())
+        self.assertAlmostEqual(slider.GetPrincipalAxesAttr().Get().GetLength(), 1.0)
         joints = [p for p in objects if p.IsA(UsdPhysics.Joint)]
         self.assertEqual(len(joints), 1)
         rail = UsdPhysics.PrismaticJoint(joints[0])

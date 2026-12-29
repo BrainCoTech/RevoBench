@@ -22,10 +22,6 @@ def Xform "World" (
     {
         def Xform "knob_board"
         {
-            float3 xformOp:scale = (0.222, 8, 8.182)
-            double3 xformOp:translate = (-0.02, 0.6, 1.0475)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-
             def "Model" (
                 prepend references = @../models/rotate_knob_board.usdc@
             )
@@ -35,10 +31,6 @@ def Xform "World" (
 
         def Xform "knob"
         {
-            float3 xformOp:scale = (0.3, 0.3, 0.2)
-            double3 xformOp:translate = (0.02, 0.6, 0.9725)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-
             def "Model" (
                 prepend references = @../models/rotate_knob.usdc@
             )
@@ -50,7 +42,7 @@ def Xform "World" (
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 32
         float horizontalAperture = 24
         custom vector3d omni:kit:centerOfInterest = (0, 0, -0.8)
         float verticalAperture = 15

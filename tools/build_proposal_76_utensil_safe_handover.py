@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from build_proposal_28_extract_l_piece import physics_material
 from build_proposal_65_book_ramp_ball import collide, diffuse, paint
 from PIL import Image

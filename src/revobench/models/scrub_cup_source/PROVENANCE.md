@@ -11,7 +11,7 @@ component terms apply. The two source files are unchanged.
 | Local file | Original path under Objects |
 | --- | --- |
 | `025_mug/textured.usd` | `025_mug/usd_decomposition_linux/textured.usd` |
-| `025_mug/texture_map.png` | `025_mug/texture_map.png` |
+| `025_mug/textures/texture_map.png` | `025_mug/texture_map.png` |
 
 The builder checks both SHA-256 digests. The display and collision layers
 share the scan, including the lip, handle and recessed lower bowl. The

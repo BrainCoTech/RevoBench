@@ -105,6 +105,27 @@ class DeskChecks(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "moved during release"):
             next(motion)
 
+    def test_earcup_hulls_preserve_the_original_envelope_and_pose(self):
+        sim = Usd.Stage.Open(str(ROOT / "models/desk_organization_physics.usdc"))
+        source = Usd.Stage.Open(str(ROOT / "models/real2sim_desk_tidy_physics.usdc"))
+        cache = UsdGeom.XformCache()
+        for side in ("left", "right"):
+            path = f"/over_ear_headphones/Colliders/hp_earcup_{side}"
+            cup = sim.GetPrimAtPath(path)
+            original = UsdGeom.Cylinder.Get(source, path)
+            self.assertEqual(
+                cache.GetLocalToWorldTransform(cup),
+                cache.GetLocalToWorldTransform(original.GetPrim()),
+            )
+            self.assertTrue(UsdPhysics.CollisionAPI(cup).GetCollisionEnabledAttr().Get())
+            hull = UsdPhysics.MeshCollisionAPI(cup)
+            self.assertEqual(hull.GetApproximationAttr().Get(), "convexHull")
+            xyz = np.asarray(UsdGeom.Mesh(cup).GetPointsAttr().Get(), dtype=float)
+            self.assertEqual(xyz.shape, (128, 3))
+            radii = np.linalg.norm(xyz[:, :2], axis=1)
+            np.testing.assert_allclose(radii, original.GetRadiusAttr().Get())
+            np.testing.assert_allclose(abs(xyz[:, 2]), original.GetHeightAttr().Get() / 2)
+
     def test_key_can_travel_and_return(self):
         stage = Usd.Stage.Open(str(ROOT / "models/desk_organization_physics.usdc"))
         display = Usd.Stage.Open(str(ROOT / "scenes/desk_organization.usda"))

@@ -1,8 +1,10 @@
 """Exercise the free closure geometry and measurement-only acceptance gates."""
 
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
+from PIL import Image
 from pxr import Usd, UsdGeom, UsdPhysics
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
@@ -27,6 +29,7 @@ from revobench.tabletop.verify_unscrew import (
     SIDES,
     TASK,
     THREAD,
+    WATER_ML,
     reporting_names,
     verify,
     verify_mt,
@@ -46,6 +49,7 @@ class ClosureAssets(unittest.TestCase):
 
     def test_registered_free_pair(self):
         self.assertIs(TASKS[TASK], Unscrew)
+        self.assertEqual(Unscrew.actions, ("Unscrew bottle cap",))
         self.assertEqual(PAIRS[Unscrew.target], BODIES)
         self.assertEqual(Unscrew.robot, "tabletop_revotron")
         self.assertFalse(any(p.IsA(UsdPhysics.Joint) for p in self.stage.Traverse()))
@@ -99,10 +103,49 @@ class ClosureAssets(unittest.TestCase):
             self.assertAlmostEqual(
                 np.linalg.norm(points[:, :2], axis=1).max(), (RADIUS, CAP_RADIUS)[i], places=4
             )
-        self.assertEqual(
-            len(self.stage.GetPrimAtPath("/Objects/bottle").GetChildren()), 7 + 24 + 3 * 11
-        )
-        self.assertEqual(len(self.stage.GetPrimAtPath("/Objects/cap").GetChildren()), 32 + 1 + 3)
+
+    def test_mass_distribution_and_hollow_cap(self):
+        bottle = self.stage.GetPrimAtPath("/Objects/bottle")
+        cap = self.stage.GetPrimAtPath("/Objects/cap")
+        self.assertAlmostEqual(attr(bottle, "physics:mass") - WATER_ML * 0.998e-3, 0.025)
+        for body, centre, axial in ((bottle, 0.082, 2.33e-4), (cap, 0.01465, 1.91e-6)):
+            np.testing.assert_allclose(
+                attr(body, "physics:centerOfMass"), [0, 0, centre], atol=0.0002
+            )
+            ix, iy, iz = attr(body, "physics:diagonalInertia")
+            self.assertAlmostEqual(ix, iy, places=9)
+            self.assertTrue(0 < iz < 2 * ix)
+            self.assertAlmostEqual(iz / axial, 1, delta=0.01)
+        volume = sum(ConvexHull(np.asarray(attr(p, "points"))).volume for p in cap.GetChildren())
+        self.assertAlmostEqual(attr(cap, "physics:mass") / volume, 910, delta=0.1)
+        self.assertTrue(0.20 <= THREAD[1] <= THREAD[0] <= 0.35)
+        self.assertTrue(0.90 <= GRIP[1] <= GRIP[0] <= 0.95)
+
+    def test_mould_and_wrap(self):
+        bottle = self.visible.GetPrimAtPath("/World/Objects/bottle")
+        cap = self.visible.GetPrimAtPath("/World/Objects/cap")
+        for body, prefix, count in (
+            (bottle, "foot_", 8),
+            (bottle, "support_", 48),
+            (bottle, "seal_", 48),
+            (bottle, "neck_", 48),
+            (cap, "knurl_", 72),
+        ):
+            self.assertEqual(
+                sum(p.GetName().startswith(prefix) for p in body.GetChildren()), count
+            )
+        for prim in (bottle.GetChild("barrel"), cap.GetChild("crown")):
+            normals = np.array(attr(prim, "normals"))
+            self.assertEqual(len(normals), len(attr(prim, "faceVertexIndices")))
+            np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1, atol=1e-6)
+        wrap = np.array(attr(bottle.GetChild("barrel"), "primvars:st")).reshape(-1, 3, 2)
+        self.assertTrue(((wrap >= 0) & (wrap <= 1)).all())
+        # Every outside triangle covers a single meridian, even at the back seam.
+        outside = wrap[np.ptp(wrap[:, :, 1], axis=1) > 0]
+        self.assertEqual(len(outside), 2 * 64)
+        np.testing.assert_allclose(np.ptp(outside[:, :, 0], axis=1), 1 / 64)
+        with Image.open(MODELS.parent / "textures" / f"{TASK}.png") as atlas:
+            self.assertEqual(atlas.size, (4096, 2048))
 
     def test_straight_pull_intersects_all_three_retaining_rails(self):
         def hull(path):
@@ -160,7 +203,9 @@ def fixture():
     right[:, 3:] = (angle * Rotation.from_euler("y", 90, degrees=True)).as_quat()
     contacts = []
     for k in range(n):
-        contacts.append((k + 1, "bottle", "desk", "rigid", 4, 0, "foot", "table", *ORIGIN, 0, 0, 1))
+        contacts.append(
+            (k + 1, "bottle", "desk", "rigid", 4, 0, "foot_0", "table", *ORIGIN, 0, 0, 1)
+        )
         if k < 970:
             contacts.append(
                 (k + 1, "cap", "bottle", "rigid", 0.1, 0, "lug_0", "lower_0_1", *ORIGIN, 0, 0, 1)
@@ -215,6 +260,40 @@ class Acceptance(unittest.TestCase):
     def check_failure(self, message, **change):
         with self.assertRaisesRegex(RuntimeError, message):
             verify(**{**self.data, **change})
+
+    def test_measured_substep_limits(self):
+        # A single out-of-range fetch between commands must fail immediately.
+        for joint, position, speed, reason in (
+            (27, -1.01, 0, "Measured joint limit"),
+            (28, 0, -2.01, "Measured joint speed"),
+            (4, -0.94, 0, "Wrist near limit"),
+            (34, 0.94, 0, "Wrist near limit"),
+        ):
+            with self.subTest(joint=joint):
+                q = np.zeros((1, 56))
+                dq = np.zeros_like(q)
+                hand = SimpleNamespace(
+                    get_link_transforms=lambda: self.data["links"][:1],
+                    get_dof_positions=lambda q=q: q,
+                    get_dof_velocities=lambda dq=dq: dq,
+                    get_dof_max_velocities=lambda: np.full((1, 56), 2.0),
+                )
+                task = Unscrew.__new__(Unscrew)
+                task.robot = SimpleNamespace(
+                    hand=hand,
+                    ids=np.arange(56).reshape(2, 28),
+                    bounds=np.broadcast_to([-1.0, 1.0], (2, 28, 2)),
+                    sim=SimpleNamespace(get_contact_report=lambda: ([], [])),
+                    clock=1,
+                )
+                task.read = lambda: self.data["poses"][0]
+                task.samples, task.links = [], []
+                task.joint_margin = np.full((2, 28), np.inf)
+                task.sample()
+                task.robot.clock = 2
+                q[0, joint], dq[0, joint] = position, speed
+                with self.assertRaisesRegex(RuntimeError, reason):
+                    task.sample()
 
     def test_pitch_grip_and_free_rest(self):
         r = self.result

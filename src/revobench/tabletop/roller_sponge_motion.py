@@ -70,18 +70,21 @@ def plan(robot):
     rest = carry.copy()
     rest[:, MCP] -= [0.058, 0.026, 0.026, 0.026, 0.026]
     move("Load", 24, rest)
-    roll = robot.shift(carry, [0, 0, 0.008])
+    # Follow the settling strip tops while the barrel takes the load.
+    roll = robot.shift(carry, [0, 0, 0.001])
     roll[:, 7:] = ROLL
-    roll[:, MCP] += [0.022, 0.008, 0.008, 0.008, 0.008]
+    roll[:, MCP] += [0.026, 0.009, 0.009, 0.009, 0.009]
     move("Adjust", 45, roll)
-    pause("Load", 16)
-    shift("Roll forward", 94, far - near, 0)
+    pause("Load", 30)
+    shift("Roll forward", 108, far - near, 0)
     pause("Reverse", 10)
-    shift("Roll back", 94, near - far, 0)
+    shift("Roll back", 108, near - far, 0)
     pause("Hold", 16)
-    move("Cup", 45, rest)
-    move("Grasp", 24, carry)
-    shift("Lift clear", 42, 0, 47 - HEIGHT)
+    # Close below the handle equator while the near strips are still loaded.
+    cup = robot.shift(carry, [0, 0, -0.005])
+    move("Cup", 45, robot.shift(rest, [0, 0, -0.005]))
+    move("Grasp", 24, cup)
+    shift("Lift clear", 42, 0, 52 - HEIGHT)
     shift("Return to desk", 36, PARK - near, 0)
     shift("Set down", 52, 0, -47)
     pause("Set down", 16)
@@ -96,7 +99,7 @@ def plan(robot):
     move("Open", 28, robot.shift(opened, [0, 0, 0.005]))
     move("Clear", 41, above)
     move("Withdraw", 96, robot.home)
-    pause("Settle", 36)
+    pause("Settle", 37)
     q = np.stack([pose for _, pose in poses])
     low, high = robot.bounds.transpose(2, 0, 1)
     require(np.all((low <= q) & (q <= high)), "Joint limit")

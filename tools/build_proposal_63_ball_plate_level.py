@@ -6,9 +6,10 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from build_precision_weighing import layer, physx
+from build_common import layer, physx
 from build_proposal_28_extract_l_piece import mesh, physics_material
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
+from scipy.spatial.transform import Rotation
 
 from revobench.tabletop.verify_level import (
     BALL_MM,
@@ -130,6 +131,22 @@ def collision(prim, material):
     UsdShade.MaterialBindingAPI.Apply(prim).Bind(material, materialPurpose="physics")
 
 
+def coaster_inertia(mass, points, faces):
+    """Integrate the stone scan in metres, excluding air under the convex hull."""
+    stone = trimesh.Trimesh((points * 0.001).astype("f"), faces)
+    if not stone.is_volume:
+        raise ValueError("Expected a closed coaster scan")
+    stone.density = mass.GetMassAttr().Get() / stone.volume
+    if not 2200 <= stone.density <= 2500:
+        raise ValueError("Expected stone density at the serving scale")
+    moments, axes = np.linalg.eigh(stone.moment_inertia)
+    axes[:, 0] *= np.linalg.det(axes)
+    x, y, z, w = Rotation.from_matrix(axes).as_quat()
+    mass.CreateCenterOfMassAttr(Gf.Vec3f(*stone.center_mass))
+    mass.CreateDiagonalInertiaAttr(Gf.Vec3f(*moments))
+    mass.CreatePrincipalAxesAttr(Gf.Quatf(w, x, y, z))
+
+
 def build(items, physical):
     stage = layer()
     if physical:
@@ -162,6 +179,9 @@ def build(items, physical):
                 mass.CreateCenterOfMassAttr(Gf.Vec3f(0))
                 mass.CreateDiagonalInertiaAttr(Gf.Vec3f(0.4 * MASSES[i] * (BALL_MM * 0.001) ** 2))
                 mass.CreatePrincipalAxesAttr(Gf.Quatf(1))
+            elif name == "coaster":
+                vertices, triangles = items[name][0][1:3]
+                coaster_inertia(mass, vertices, triangles)
             physx(body, "RigidBody", "sleepThreshold", 0.0)
             physx(body, "ContactReport", "threshold", 0.0)
         else:

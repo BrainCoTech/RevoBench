@@ -4,6 +4,7 @@ import copy
 import unittest
 
 import numpy as np
+import trimesh
 from pxr import Usd, UsdGeom, UsdPhysics
 from scipy.spatial.transform import Rotation
 
@@ -35,7 +36,7 @@ class Scans(unittest.TestCase):
                     body.GetAttribute("physxRigidBody:" + key).HasAuthoredValueOpinion()
                 )
             self.assertEqual(body.GetChildrenNames(), obj.GetChildrenNames())
-            self.assertEqual(len(body.GetChildren()), (81, 6, 1)[i])
+            self.assertEqual(len(body.GetChildren()), (86, 6, 1)[i])
             np.testing.assert_allclose(
                 UsdGeom.Xformable(obj).GetLocalTransformation(),
                 UsdGeom.Xformable(body).GetLocalTransformation(),
@@ -65,11 +66,44 @@ class Scans(unittest.TestCase):
                         shape.GetAttribute(attr).Get(), rendered.GetAttribute(attr).Get()
                     )
                 triangles += len(shape.GetAttribute("faceVertexCounts").Get())
-            self.assertEqual(triangles, (16384, 16384, 17984)[i])
+            self.assertEqual(triangles, (16912, 16384, 17984)[i])
         pan, fruit, stone = vs.geometry()
-        np.testing.assert_allclose(np.ptp(pan, axis=0), [460.11, 265.54, 87.71], atol=0.01)
+        np.testing.assert_allclose(np.ptp(pan, axis=0), [467.70, 265.54, 87.71], atol=0.01)
         np.testing.assert_allclose(np.ptp(fruit, axis=0), [60.59, 59.30, 53.02], atol=0.01)
         np.testing.assert_allclose(np.ptp(stone, axis=0), [159.69, 160, 9.86], atol=0.01)
+
+    def test_continuous_wall_and_mass_properties(self):
+        stage = Usd.Stage.Open(str(vs.MODELS / f"{vs.TASK}_physics.usdc"))
+        pan = stage.GetPrimAtPath("/Objects/skillet")
+        walls = {p.GetName(): p for p in pan.GetChildren() if p.GetName().startswith("wall_")}
+        self.assertEqual(set(walls), {f"wall_{i:03}" for i in range(37, 73)})
+        for name, wall in walls.items():
+            z = np.asarray(wall.GetAttribute("points").Get())[:, 2]
+            self.assertLess(z.min(), 0.006, name)
+            self.assertGreater(z.max(), 0.065, name)
+
+        def volume(body):
+            # Weld the exact exported positions across all partitions and UV seams.
+            vertices = []
+            for p in body.GetChildren():
+                points = np.asarray(p.GetAttribute("points").Get())
+                vertices.append(points[np.asarray(p.GetAttribute("faceVertexIndices").Get())])
+            points, index = np.unique(np.vstack(vertices), axis=0, return_inverse=True)
+            solid = trimesh.Trimesh(points, index.reshape(-1, 3), process=False)
+            self.assertTrue(solid.is_volume)
+            return solid.volume
+
+        self.assertAlmostEqual(volume(pan) * 1e6, 372.286, places=2)
+        mass = UsdPhysics.MassAPI(pan)
+        np.testing.assert_allclose(
+            mass.GetCenterOfMassAttr().Get(), [0.025197, -0.001955, 0.023268], atol=1e-6
+        )
+        np.testing.assert_allclose(
+            mass.GetDiagonalInertiaAttr().Get(), [0.005255, 0.010316, 0.014679], atol=1e-6
+        )
+        self.assertAlmostEqual(mass.GetPrincipalAxesAttr().Get().GetLength(), 1, places=6)
+        stone = stage.GetPrimAtPath("/Objects/coaster")
+        self.assertAlmostEqual(vs.MASSES[2] / volume(stone), 2494.26, places=2)
 
 
 def example(progress=1):
@@ -84,6 +118,7 @@ def example(progress=1):
     poses = np.zeros((n, 3, 7))
     poses[:, :, :3] = vs.DESK + pos / 1000
     poses[:, :, 6] = 1
+    poses[:, 0, 3:] = Rotation.from_euler("z", vs.START_YAW, degrees=True).as_quat()
     names = sorted(vs.reporting_names())
     links = np.zeros((n, 66, 7))
     links[:, :, 6] = 1
@@ -97,7 +132,7 @@ def example(progress=1):
                     "skillet",
                     support,
                     "rigid",
-                    5.49,
+                    9.81 * sum(vs.MASSES[:2]),
                     0.01,
                     *pan,
                     0,
@@ -127,27 +162,28 @@ def example(progress=1):
             (j + 1, "coaster", "desk", "rigid", 3.4, 0.01, *stone, 0, 0, 1, "scan_000", "mesh")
         )
 
-    mount = Rotation.from_euler("z", vs.YAW, degrees=True)
+    mount = Rotation.from_euler("z", vs.YAW + vs.START_YAW, degrees=True)
     for i, side in enumerate(vs.SIDES):
         links[:, names.index(("Link4_L", "Link4_R")[i]), 2] = 1.15
         palm = links[:, names.index(side + "_hand_base_link")]
         palm[:, :3] = [(2 * i - 1) * 0.40, 0.35, 1.1]
         palm[:, 3:] = Rotation.from_matrix([[0, -1, 0], [0, 0, 1], [-1, 0, 0]]).as_quat()
         local = (
-            [(0, 126, 54), (-27, 129, 27), (0, 132, 25), (25, 130, 26)],
-            [(220, -18, 69), (213, 8, 63), (240, 8, 64)],
+            [(-113, 56, 54), (-104, 81, 27), (-117, 59, 25), (-128, 31, 26), (-132, 3, 42)],
+            [(220, -18, 69), (203, 8, 63), (225, 8, 64), (252, 6, 67), (280, 6, 72)],
         )[i]
         for d, p in enumerate(local):
             link = f"{side}_{vs.DIGITS[d]}_DIP_Link"
             point = poses[:, 0, :3] + mount.apply(p) / 1000
-            normal = [0, -1 if d == 0 else 1, 0] if i == 0 else [0, 0.8 if d else -0.8, -0.6]
-            part = "handle_102" if i else "wall_045"
+            normal = [1 if d == 0 else -1, 0, 0] if i == 0 else [0, 0.8 if d else -0.8, -0.6]
+            normal = mount.apply(normal)
+            part = "handle_102" if i else "wall_052"
             links[:, names.index(link), :3] = point + 0.02 * np.array(normal)
             for j in range(lift - 12, land + 24):
                 contacts.append(
                     (j + 1, link, "skillet", "soft", 2, 0.9, *point[j], *normal, "pad", part)
                 )
-                if not i and d:
+                if not i and 0 < d < 4:
                     friction.append(
                         (j + 1, link, "skillet", "soft", *point[j], 0, 0, -1.2 / vs.HZ, "pad", part)
                     )
@@ -160,7 +196,7 @@ def example(progress=1):
         "contacts": contacts,
         "friction": friction,
         "masses": vs.MASSES,
-        "materials": [[vs.FLOOR] + [vs.GRIP] * 80, [vs.FRUIT] * 6, [vs.STONE]],
+        "materials": [[vs.FLOOR] + [vs.GRIP] * 85, [vs.FRUIT] * 6, [vs.STONE]],
     }
 
 
@@ -175,8 +211,8 @@ class Evidence(unittest.TestCase):
 
     def test_loaded_transfer(self):
         result = vs.verify(**self.trace)
-        self.assertEqual(result["skillet"]["min_fingers"], [4, 3])
-        self.assertAlmostEqual(result["skillet"]["travel_mm"], np.hypot(215, 6))
+        self.assertEqual(result["skillet"]["min_fingers"], [5, 5])
+        self.assertAlmostEqual(result["skillet"]["travel_mm"], np.hypot(205, 95))
         self.assertAlmostEqual(result["skillet"]["mean_lower_net_N"], 3.6)
         self.assertEqual(result["skillet"]["settled_s"], 2)
 
@@ -184,7 +220,8 @@ class Evidence(unittest.TestCase):
         contacts = self.trace["contacts"]
         for step, link, message in (
             (800, "right_thumb", "multi-finger"),
-            (800, "left_ring", "lower exterior"),
+            (800, "left_little", "multi-finger"),
+            (800, "lemon", "Lost lemon support"),
             (1441, "left_", "before bottom support"),
         ):
             with self.subTest(link=link):
@@ -192,6 +229,13 @@ class Evidence(unittest.TestCase):
                     message,
                     contacts=[r for r in contacts if not (r[0] == step and r[1].startswith(link))],
                 )
+        # Five contacts alone do not guarantee a low supporting grip.
+        high = list(contacts)
+        index = next(i for i, r in enumerate(high) if r[0] == 800 and r[1].startswith("left_ring"))
+        row = list(high[index])
+        row[8] += 0.012
+        high[index] = tuple(row)
+        self.reject("lower exterior", contacts=high)
         # A hand squeezing without supporting weight cannot pass.
         self.reject("upward load", friction=[r for r in self.trace["friction"] if r[0] != 825])
         # A first impact before release followed by a bounce is insufficient.
@@ -199,6 +243,17 @@ class Evidence(unittest.TestCase):
             "before coaster",
             contacts=[r for r in contacts if not (r[0] == 1470 and r[1] == "skillet")],
         )
+
+    def test_helper_must_grip_opposite_the_handle(self):
+        contacts = list(self.trace["contacts"])
+        i = next(i for i, r in enumerate(contacts) if r[1] == "left_index_DIP_Link")
+        row = list(contacts[i])
+        # Still on the lower exterior, but on the side of the pan.
+        origin = self.trace["poses"][row[0] - 1, 0, :3]
+        mount = Rotation.from_euler("z", vs.YAW + vs.START_YAW, degrees=True)
+        row[6:9] = origin + mount.apply([-0.093, 0.094, 0.027])
+        contacts[i] = tuple(row)
+        self.reject("off repaired skillet wall", contacts=contacts)
 
     def test_contacts_and_posture(self):
         contacts = self.trace["contacts"]
@@ -227,7 +282,7 @@ class Evidence(unittest.TestCase):
             self.reject("Palm turned up", links=links)
 
     def test_short_travel_and_rolling_lemon(self):
-        self.reject("200 mm", **example(0.9))
+        self.reject("200 mm", **example(0.85))
         for displacement, error in ((0.056, "half-radius"), (0.002, "Unsettled objects")):
             poses = self.trace["poses"].copy()
             poses[:, 1, 0] += np.interp(

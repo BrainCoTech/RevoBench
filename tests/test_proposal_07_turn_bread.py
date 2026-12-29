@@ -500,9 +500,33 @@ class BreadChecks(unittest.TestCase):
                     else "/Kitchen",
                 )
                 parts.append(triangles(col))
-            np.testing.assert_array_equal(
-                np.vstack(parts), triangles(visible.GetChild("mesh"))
-            )
+            mesh = visible.GetChild("mesh")
+            surface = triangles(mesh)
+            np.testing.assert_array_equal(np.vstack(parts), surface)
+            uv = np.asarray(mesh.GetAttribute("primvars:st").Get())
+            self.assertEqual(uv.shape, (3 * len(surface), 2))
+            self.assertTrue(((0 <= uv) & (uv <= 1)).all())
+            normals = np.asarray(mesh.GetAttribute("normals").Get())
+            self.assertEqual(normals.shape, (3 * len(surface), 3))
+            np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1, atol=1e-6)
+            if key == "bread":
+                # The exposed top of the loaf rises above both shoulders.
+                x, y, z = surface.reshape(-1, 3).T * 1000
+                self.assertGreater(y[abs(x) < 10].max(), y[abs(x) > 40].max() + 6)
+                np.testing.assert_allclose([z.min(), z.max()], [-10, 10])
+            if key != "plate":
+                api = UsdPhysics.MassAPI(body)
+                moments = np.sort(api.GetDiagonalInertiaAttr().Get())
+                self.assertGreater(moments[0], 0)
+                self.assertLess(moments[2], moments[0] + moments[1])
+                self.assertAlmostEqual(api.GetPrincipalAxesAttr().Get().GetLength(), 1)
+                center = np.asarray(api.GetCenterOfMassAttr().Get())
+                if key == "bread":
+                    self.assertLess(np.linalg.norm(center), 0.001)
+                else:
+                    # A steel head shifts the balance toward the blade.
+                    self.assertGreater(center[0], 0)
+                    self.assertLess(center[0], 0.066)
         steel = physics.GetPrimAtPath("/Steel")
         for name, value in zip(
             ("staticFriction", "dynamicFriction", "restitution"), (0.30, 0.25, 0)

@@ -49,10 +49,9 @@ class Carton:
         fingers = ("thumb", "index", "middle", "ring", "little")
         tips = [f"{BODY}/{side}_{finger}_DIP_Link" for side in ("left", "right") for finger in fingers]
         self.contacts = sim.view.create_rigid_contact_view(tips, [["/carton"]] * len(tips))
-        # Match the carton's surface friction, preserving compliant material entries.
-        materials = sim.hand.get_material_properties()
-        materials[..., :2] = (1.2, 1.0)
-        sim.hand.set_material_properties(materials, np.array([0], np.int32))
+        # The closed scan encloses 22.43 L including air. The empty 600 g
+        # corrugated carton thus averages 26.75 kg/m³ over its outer volume.
+        sim.set_hand_friction(0.95, 0.85)
 
     def pose(self):
         return self.box.get_transforms()[0]

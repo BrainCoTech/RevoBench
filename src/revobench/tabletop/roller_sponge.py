@@ -5,7 +5,24 @@ from functools import lru_cache
 import numpy as np
 
 from .safety import reporting_links, require
-from .verify_roller_sponge import BODIES, FINGERS, HZ, SUBSTEPS, verify
+from .verify_roller_sponge import (
+    BODIES,
+    DAMPING,
+    FINGERS,
+    HEIGHT,
+    HZ,
+    SCOUR,
+    SKIN,
+    STIFFNESS,
+    STRIPS,
+    STROKE,
+    SUBSTEPS,
+    crown_error,
+    crown_rows,
+    foam_fraction,
+    strip_profile,
+    verify,
+)
 
 
 @lru_cache(maxsize=256)
@@ -15,6 +32,38 @@ def decode(actor, collider):
     name = PhysicsSchemaTools.intToSdfPath(actor).name
     path = PhysicsSchemaTools.intToSdfPath(collider)
     return "desk" if name == "Table" else name, path.name, "_DIP_rubber_link/" in str(path)
+
+
+class SpongeSkin:
+    """Deform the original surface in the free backing's local coordinates."""
+
+    def __init__(self, prim):
+        self.points = prim.GetAttribute("points")
+        self.normals = prim.GetAttribute("normals")
+        self.rest = np.asarray(self.points.Get())
+        self.normal = np.asarray(self.normals.Get())
+        self.rows = crown_rows(self.rest)
+        self.y, self.index = np.unique(self.rest[:, 1] * 1000, return_inverse=True)
+        self.fraction = foam_fraction(self.rest[:, 2])
+
+    def update(self, travel):
+        from pxr import Vt
+
+        profile = strip_profile(travel)
+        displacement = profile(self.y)[self.index]
+        points = self.rest.copy()
+        points[:, 2] -= self.fraction * displacement / 1000
+        crown_error(points[self.rows, 2], travel[:, None])
+
+        # Inverse transpose of the vertical compression's Jacobian, up to
+        # normalization. The slope term tilts the normals along the trough.
+        normals = self.normal.copy()
+        scale = np.where(self.fraction > 0, 1 - displacement / (HEIGHT - SCOUR), 1)
+        normals[:, :2] *= scale[:, None]
+        normals[:, 1] += normals[:, 2] * self.fraction * profile(self.y, 1)[self.index]
+        normals /= np.linalg.norm(normals, axis=1, keepdims=True)
+        self.points.Set(Vt.Vec3fArray.FromNumpy(points))
+        self.normals.Set(Vt.Vec3fArray.FromNumpy(normals))
 
 
 class RollerSponge:
@@ -35,17 +84,38 @@ class RollerSponge:
         physics = UsdUtils.StageCache.Get().Find(robot.sid)
         scene = physics.GetPrimAtPath("/Physics")
         require(
-            scene.GetAttribute("physxScene:timeStepsPerSecond").Get() == HZ,
-            "Unexpected PhysX scene rate",
+            scene.GetAttribute("physxScene:timeStepsPerSecond").Get() == HZ
+            and scene.GetAttribute("physxScene:solverType").Get() == "TGS"
+            and not scene.GetAttribute("physxScene:enableGPUDynamics").Get(),
+            "Expected 480 Hz CPU PhysX TGS",
         )
-        self.views, self.objs = [], []
+        hand_friction = robot.hand.get_material_properties()[..., :2]
+        require((hand_friction <= 1.0).all(), "Excessive hand friction")
+        self.pin = robot.view.create_rigid_body_view("/Objects/pin")
+        self.foam = robot.view.create_articulation_view("/Objects/sponge")
+        links = list(self.foam.shared_metatype.link_names)
+        require(
+            self.pin.count == self.foam.count == 1
+            and not self.foam.shared_metatype.fixed_base
+            and set(links) == set(BODIES[1:])
+            and self.foam.max_dofs == len(STRIPS),
+            "Missing pin or foam strips",
+        )
+        require(
+            np.allclose(self.foam.get_dof_limits(), [-STROKE / 1000, 0])
+            and np.allclose(self.foam.get_dof_stiffnesses(), STIFFNESS)
+            and np.allclose(self.foam.get_dof_dampings(), DAMPING)
+            and not self.foam.get_dof_position_targets().any()
+            and not self.foam.get_dof_velocity_targets().any(),
+            "Foam springs must be passive",
+        )
+        self.order = [links.index(n) for n in BODIES[1:]]
+        self.objs = []
         for name in BODIES:
             path = "/Objects/" + name
-            body = robot.view.create_rigid_body_view(path)
             prim = physics.GetPrimAtPath(path)
             require(
-                body.count == 1
-                and prim.GetAttribute("physics:rigidBodyEnabled").Get()
+                prim.GetAttribute("physics:rigidBodyEnabled").Get()
                 and not prim.GetAttribute("physics:kinematicEnabled").Get()
                 and not prim.GetAttribute("physxRigidBody:disableGravity").Get()
                 and prim.GetAttribute("physxRigidBody:sleepThreshold").Get() == 0
@@ -61,10 +131,16 @@ class RollerSponge:
                     and shape.GetAttribute("physxCollision:restOffset").Get() == 0,
                     "Incorrect collision offsets for " + name,
                 )
-            self.views.append(body)
             self.objs.append(robot.stage.GetPrimAtPath("/World" + path))
-        self.masses_kg = [v.get_masses().item() for v in self.views]
-        self.materials = [v.get_material_properties()[0].tolist() for v in self.views]
+        self.skin = SpongeSkin(robot.stage.GetPrimAtPath(SKIN))
+        self.masses_kg = [
+            self.pin.get_masses().item(),
+            *self.foam.get_masses()[0, self.order].tolist(),
+        ]
+        self.materials = [
+            self.pin.get_material_properties()[0].tolist(),
+            self.foam.get_material_properties()[0].tolist(),
+        ]
         self.plan = plan(robot)
         self.frames = []
         self.result = None
@@ -75,18 +151,27 @@ class RollerSponge:
         self.links = []
         self.samples = []
         self.velocities = []
+        self.joints = []
         self.poses = self.read()
 
     def read(self):
-        return np.stack([body.get_transforms()[0] for body in self.views])
+        return np.concatenate(
+            (self.pin.get_transforms(), self.foam.get_link_transforms()[0, self.order])
+        )
 
     def show(self):
-        from pxr import Gf
+        from pxr import Gf, Sdf, Usd
 
         from ..physics import matrices
 
-        for prim, matrix in zip(self.objs, matrices(self.poses), strict=True):
-            prim.GetAttribute("xformOp:transform").Set(Gf.Matrix4d(matrix.T.tolist()))
+        world = matrices(self.poses)
+        # Project the measured relative translations onto the backing's Z.
+        # Its rigid motion carries both the scouring layer and the foam.
+        travel = (world[1, :3, 3] - world[2:, :3, 3]) @ world[1, :3, 2] * 1000
+        with Usd.EditContext(self.robot.stage, self.robot.edits), Sdf.ChangeBlock():
+            for prim, matrix in zip(self.objs, world, strict=True):
+                prim.GetAttribute("xformOp:transform").Set(Gf.Matrix4d(matrix.T.tolist()))
+            self.skin.update(travel)
 
     def before_step(self):
         if self.part:
@@ -99,8 +184,13 @@ class RollerSponge:
     def sample(self):
         self.poses = self.read()
         self.samples.append(self.poses)
-        self.velocities.append(np.stack([v.get_velocities()[0] for v in self.views]))
+        self.velocities.append(
+            np.concatenate(
+                (self.pin.get_velocities(), self.foam.get_link_velocities()[0, self.order])
+            )
+        )
         self.links.append(self.robot.hand.get_link_transforms()[0].copy())
+        self.joints.append(self.robot.hand.get_dof_positions().take(self.robot.ids))
         step = self.robot.clock
         require(step == len(self.samples), "Non-consecutive PhysX samples")
         heads, data = self.robot.sim.get_contact_report()
@@ -140,6 +230,7 @@ class RollerSponge:
             "poses": np.stack(self.samples),
             "velocities": np.stack(self.velocities),
             "links": np.stack(self.links),
+            "q": np.stack(self.joints),
             "names": list(self.robot.meta.link_names),
             "contacts": self.contacts,
             "masses": self.masses_kg,

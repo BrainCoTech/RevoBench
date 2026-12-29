@@ -15,80 +15,12 @@
 )
 
 def Xform "World" (
-    prepend references = @../models/studio.usdc@
+    prepend references = [
+        @../models/studio.usdc@,
+        @../models/kitchen.usdc@
+    ]
 )
 {
-    def "Objects"
-    {
-        def Xform "cooking_pot"
-        {
-            quatf xformOp:orient = (0, 0, 0, 1)
-            double3 xformOp:translate = (-0.12, 0.47, 0.8235)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-
-            def "Model" (
-                prepend references = @../models/frying_pan.usdc@
-            )
-            {
-            }
-        }
-
-        def Xform "meat_chunk_0"
-        {
-            quatf xformOp:orient = (0.9914448614, 0, 0, 0.1305261922)
-            float3 xformOp:scale = (0.245, 0.245, 0.245)
-            double3 xformOp:translate = (-0.155, 0.465, 0.8545)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def "Model" (
-                prepend references = @../models/meat_cube.usdc@
-            )
-            {
-            }
-        }
-
-        def Xform "meat_chunk_1"
-        {
-            quatf xformOp:orient = (0.9762960071, 0, 0, -0.2164396139)
-            float3 xformOp:scale = (0.245, 0.245, 0.245)
-            double3 xformOp:translate = (-0.092, 0.475, 0.8545)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def "Model" (
-                prepend references = @../models/meat_cube.usdc@
-            )
-            {
-            }
-        }
-
-        def Xform "potato_chunk_0"
-        {
-            quatf xformOp:orient = (1, 0, 0, 0)
-            float3 xformOp:scale = (3, 3, 3)
-            double3 xformOp:translate = (-0.125, 0.52, 0.846)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def "Model" (
-                prepend references = @../models/potato.usdc@
-            )
-            {
-            }
-        }
-
-        def Xform "empty_bowl"
-        {
-            quatf xformOp:orient = (1, 0, 0, 0)
-            double3 xformOp:translate = (0.2, 0.47, 0.866312)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-
-            def "Model" (
-                prepend references = @../models/cereal_bowl_000.usdc@
-            )
-            {
-            }
-        }
-    }
-
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)

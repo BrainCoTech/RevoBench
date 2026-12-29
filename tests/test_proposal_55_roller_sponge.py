@@ -1,18 +1,26 @@
 """Analytic two-stroke reference, failures at individual steps, and native USD structure."""
 
 import hashlib
+import sys
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
-from pxr import Usd, UsdGeom, UsdPhysics
+import trimesh
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics
 from scipy.spatial.transform import Rotation
 
 from revobench.tabletop import PAIRS, TASKS, RollerSponge
+from revobench.tabletop.roller_sponge import SpongeSkin
 from revobench.tabletop.verify_roller_sponge import (
     BARREL,
     BODIES,
+    CENTERS,
+    DAMPING,
     DIGITS,
     FOAM,
+    GAP,
     GRIP,
     HALF_BARREL,
     HANDLE,
@@ -22,19 +30,28 @@ from revobench.tabletop.verify_roller_sponge import (
     MODELS,
     ORIGIN,
     PARK,
+    PITCH,
     RADIUS,
+    SCOUR,
     SIDES,
+    SKIN,
     SPAN,
+    STIFFNESS,
+    STRIPS,
+    STROKE,
     SUBSTEPS,
     TASK,
     WIDTH,
+    crown_error,
     reporting_names,
+    rest_skin,
+    strip_profile,
     verify,
     verify_mt,
 )
 
 
-def fixture(*, distance=92, back=92, rotation=1, lift=True):
+def fixture(*, distance=92, back=92, rotation=1, lift=True, compression=5.5):
     n = 1600
     names = sorted(reporting_names())
     phases = ["Carry"] * 50 + ["Roll forward"] * 35 + ["Reverse"] * 5
@@ -47,18 +64,28 @@ def fixture(*, distance=92, back=92, rotation=1, lift=True):
     z = RADIUS + np.interp(
         positions,
         [0, 100, 200, 340, 400, 1020, 1090, 1200, 1280],
-        [0, 0, 44, 44, HEIGHT, HEIGHT, 44, 44, 0],
+        [0, 0, 44, 44, HEIGHT - compression, HEIGHT - compression, 44, 44, 0],
     )
     if not lift:
-        z[1020:] = RADIUS + HEIGHT * (1 - np.clip((positions[1020:] - 1020) / 260, 0, 1))
-    poses = np.zeros((n, 2, 7))
+        z[1020:] = RADIUS + (HEIGHT - compression) * (
+            1 - np.clip((positions[1020:] - 1020) / 260, 0, 1)
+        )
+    poses = np.zeros((n, len(BODIES), 7))
     poses[:, 0, :3] = ORIGIN + np.column_stack((np.zeros(n), y, z)) / 1000
     poses[:, 0, 3:] = Rotation.from_euler(
         "x", -rotation * (distance * out - back * returning) / RADIUS
     ).as_quat()
     poses[:, 1, :3] = ORIGIN + [0, 0, HEIGHT / 2000]
-    poses[:, 1, 6] = 1
-    velocities = np.zeros((n, 2, 6))
+    poses[:, 1:, 6] = 1
+    poses[:, 2:, :3] = poses[:, 1:2, :3]
+    poses[:, 2:, 1] += CENTERS / 1000
+    # Tangencies of the circular barrel with the flat and bordering strips.
+    reach = (PITCH - GAP) / 2
+    contact_y = np.clip(y[:, None], CENTERS - reach, CENTERS + reach)
+    radial = np.sqrt(np.maximum(0, RADIUS**2 - (contact_y - y[:, None]) ** 2))
+    depth = np.maximum(0, radial - RADIUS + compression)
+    poses[400:1021, 2:, 2] -= depth[400:1021] / 1000
+    velocities = np.zeros((n, len(BODIES), 6))
     velocities[1:, :, :3] = np.diff(poses[:, :, :3], axis=0) * HZ
     velocities[1:, 0, 3] = (
         -np.diff(rotation * (distance * out - back * returning)) * HZ / RADIUS
@@ -77,8 +104,12 @@ def fixture(*, distance=92, back=92, rotation=1, lift=True):
         if i <= 100 or i >= 1280:
             contacts.append((i + 1, "pin", "desk", "rigid", 1.0, 0.01, "barrel", *ORIGIN))
         if 400 <= i <= 1020:
-            point = ORIGIN + [0, y[i] / 1000, HEIGHT / 1000]
-            contacts.append((i + 1, "sponge", "pin", "rigid", 1.2, 0.02, "barrel", *point))
+            for j in np.flatnonzero(depth[i]):
+                force = STIFFNESS * depth[i, j] / 1000
+                point = ORIGIN + np.array([0, contact_y[i, j], HEIGHT - depth[i, j]]) / 1000
+                contacts.append(
+                    (i + 1, STRIPS[j], "pin", "rigid", force, 0.02, "barrel", *point)
+                )
         if 80 <= i < 1320:
             for side in SIDES:
                 for digit in DIGITS[:3]:
@@ -98,10 +129,11 @@ def fixture(*, distance=92, back=92, rotation=1, lift=True):
         "poses": poses,
         "velocities": velocities,
         "links": links,
+        "q": np.zeros((n, 2, 28)),
         "names": names,
         "contacts": contacts,
         "masses": MASSES,
-        "materials": [[BARREL, GRIP, GRIP], [FOAM]],
+        "materials": [[BARREL, GRIP, GRIP], [FOAM] * (7 + 3 * len(STRIPS))],
         "phases": phases,
         "steps": n,
         "plan_ticks": n // SUBSTEPS,
@@ -113,12 +145,26 @@ class TestRolling(unittest.TestCase):
         metrics = verify(**fixture())
         for key in ("forward", "return"):
             self.assertAlmostEqual(metrics[key]["distance_mm"], 92)
-            self.assertAlmostEqual(metrics[key]["coverage"], 92 / SPAN)
+            self.assertGreaterEqual(metrics[key]["coverage"], 0.8)
             self.assertAlmostEqual(metrics[key]["rolling_ratio"], 1)
         self.assertLess(metrics["forward"]["angle_rad"], 0)
         self.assertGreater(metrics["return"]["angle_rad"], 0)
+        self.assertAlmostEqual(metrics["compression"]["max_mm"], 5.5)
+        self.assertEqual(metrics["compression"]["residual_mm"], 0)
         self.assertEqual(metrics["min_fingers"], [3, 3])
         self.assertEqual(metrics["safety"]["robot_links_reporting"], 66)
+        self.assertLess(metrics["skin"]["max_crown_error_mm"], 0.00001)
+        self.assertEqual(metrics["skin"]["crown_samples"], 1600 * len(STRIPS))
+
+    def test_velocity_spike_on_one_substep(self):
+        for side, joint, limit in [(0, 3, 150), (1, 0, 150), (0, 4, 240), (1, 27, 240)]:
+            f = fixture()
+            f["q"][555, side, joint] = np.radians(limit + 0.1) / HZ
+            with (
+                self.subTest(side=side, joint=joint),
+                self.assertRaisesRegex(RuntimeError, "joint velocity"),
+            ):
+                verify(**f)
 
     def test_short_stroke(self):
         for args in ({"distance": 0.799 * SPAN}, {"back": 0.799 * SPAN}, {"back": 0}):
@@ -151,9 +197,64 @@ class TestRolling(unittest.TestCase):
 
     def test_missing_compression_at_turnaround(self):
         f = fixture()
-        f["contacts"] = [c for c in f["contacts"] if c[:3] != (700, "sponge", "pin")]
+        f["contacts"] = [c for c in f["contacts"] if not (c[0] == 700 and c[1] in STRIPS)]
         with self.assertRaisesRegex(RuntimeError, "Interrupted barrel"):
             verify(**f)
+
+    def test_overlap_without_force_cannot_count_as_contact(self):
+        f = fixture()
+        for i, c in enumerate(f["contacts"]):
+            if c[0] == 700 and c[1] in STRIPS:
+                f["contacts"][i] = (*c[:4], 0, *c[5:])
+        with self.assertRaisesRegex(RuntimeError, "Interrupted barrel"):
+            verify(**f)
+
+    def test_coverage_uses_loaded_contact_points(self):
+        f = fixture()
+        # The centre travelled far enough, but a load concentrated on the
+        # inside of the starting patch did not cover 80% of the sponge.
+        contacts = f["contacts"]
+        i = max(
+            (i for i, c in enumerate(contacts) if c[0] == 401 and c[1] in STRIPS),
+            key=lambda i: contacts[i][-2],
+        )
+        c = contacts[i]
+        contacts[i] = (*c[:4], 5, *c[5:])
+        with self.assertRaisesRegex(RuntimeError, "80% contact coverage"):
+            verify(**f)
+
+    def test_compression_requires_moving_strips(self):
+        with self.assertRaisesRegex(RuntimeError, "4-8 mm"):
+            verify(**fixture(compression=3.99))
+        f = fixture()
+        f["poses"][:, 2:, 2] = f["poses"][:, 1:2, 2]
+        with self.assertRaisesRegex(RuntimeError, "4-8 mm"):
+            verify(**f)
+
+    def test_displaced_or_jammed_strip(self):
+        for tick, axis, delta, reason in [
+            (600, 1, 0.0001, "vertical travel"),
+            (600, 2, -0.008, "vertical travel"),
+            (600, 2, -0.001, "Non-local"),
+            (1240, 2, -0.00051, "elastic rebound"),
+            (1530, 2, -0.0001, "not settled"),
+        ]:
+            f = fixture()
+            f["poses"][tick, 2, axis] += delta
+            with (
+                self.subTest(tick=tick, reason=reason),
+                self.assertRaisesRegex(RuntimeError, reason),
+            ):
+                verify(**f)
+
+    def test_sponge_contact_on_backing_or_wrong_strip(self):
+        for name, reason in [("sponge", "Unexpected pin"), (STRIPS[-1], "sponge top")]:
+            f = fixture()
+            i = next(i for i, c in enumerate(f["contacts"]) if c[0] == 490 and c[1] in STRIPS)
+            step, _, *rest = f["contacts"][i]
+            f["contacts"][i] = (step, name, *rest)
+            with self.subTest(name=name), self.assertRaisesRegex(RuntimeError, reason):
+                verify(**f)
 
     def test_end_cap_and_non_cylindrical_contact(self):
         for section, x, reason in (
@@ -162,14 +263,14 @@ class TestRolling(unittest.TestCase):
         ):
             f = fixture()
             f["contacts"].append(
-                (490, "pin", "sponge", "rigid", 0.5, 0.01, section, x, 0.45, 0.841)
+                (490, "pin", STRIPS[0], "rigid", 0.5, 0.01, section, x, 0.45, 0.841)
             )
             with self.subTest(section=section), self.assertRaisesRegex(RuntimeError, reason):
                 verify(**f)
 
     def test_penetration_self_contact_and_table(self):
         for a, b, depth, reason in [
-            ("pin", "sponge", 0.501, "Rigid penetration"),
+            ("pin", STRIPS[0], 0.501, "Rigid penetration"),
             ("Link4_R", "Link4_L", 0.01, "self-collision"),
             ("left_index_DIP_Link", "desk", 0, "hit the table"),
         ]:
@@ -236,8 +337,8 @@ class TestTactile(unittest.TestCase):
                 row[side] = {
                     "targets": ["/World/Objects/pin"],
                     "depth_mm": [signal] * 5,
-                    "marker_mm": [0.0] * 5,
-                    "pressure": [signal] * 3 + [0.0] * 448,
+                    "marker_mm": [signal] * 5,
+                    "pressure": [signal] * 5 + [0.0] * 446,
                 }
             self.samples.append(row)
 
@@ -248,16 +349,16 @@ class TestTactile(unittest.TestCase):
         result = self.check()
         self.assertEqual(result["work_ticks"], 8)
         for side in SIDES:
-            self.assertEqual(result[side]["min_fingers"], 3)
+            self.assertEqual(result[side]["min_fingers"], 5)
 
     def test_missing_or_mismatched_finger(self):
         for side in SIDES:
-            for key in ("depth_mm", "pressure"):
+            for key in ("depth_mm", "marker_mm", "pressure"):
                 values = self.samples[4][side][key]
                 values[2] = 0.0
                 with (
                     self.subTest(side=side, key=key),
-                    self.assertRaisesRegex(RuntimeError, "three active"),
+                    self.assertRaisesRegex(RuntimeError, "five-finger MT"),
                 ):
                     self.check()
                 values[2] = 1.0
@@ -281,6 +382,111 @@ class TestTactile(unittest.TestCase):
             self.samples[4][field] = old
 
 
+class TestSkin(unittest.TestCase):
+    def setUp(self):
+        self.stage = Usd.Stage.Open(str(MODELS / (TASK + ".usdc")))
+        self.prim = self.stage.GetPrimAtPath(SKIN)
+        self.skin = SpongeSkin(self.prim)
+
+    def test_welded_shell_and_rest_envelope(self):
+        self.assertLess(rest_skin()[0], 0.00001)
+        meshes = [p for p in self.stage.Traverse() if p.IsA(UsdGeom.Mesh)]
+        self.assertEqual({str(p.GetPath()) for p in meshes}, {SKIN, "/World/Objects/pin/scan"})
+        mesh = UsdGeom.Mesh(self.prim)
+        faces = np.asarray(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 4)
+        shell = trimesh.Trimesh(self.skin.rest, faces, process=False)
+        self.assertTrue(shell.is_volume)
+        self.assertEqual(shell.euler_number, 2)
+        self.assertEqual(mesh.GetNormalsInterpolation(), "vertex")
+        self.assertGreaterEqual(len(np.unique(self.skin.rest[:, 1])), 90)
+        self.assertGreaterEqual(self.skin.rows.shape[1], 32)
+        pad = self.prim.GetChild("backing")
+        z = self.skin.rest[faces, 2] * 1000 + HEIGHT / 2
+        np.testing.assert_array_equal(
+            pad.GetAttribute("indices").Get(), np.flatnonzero(z.mean(axis=1) < SCOUR)
+        )
+        self.assertTrue(np.all((z.min(1) >= SCOUR - 1e-5) | (z.max(1) <= SCOUR + 1e-5)))
+        uv = np.asarray(self.prim.GetAttribute("primvars:st").Get())
+        normal_uv = np.asarray(self.prim.GetAttribute("primvars:st1").Get())
+        np.testing.assert_allclose(normal_uv, uv + [0.5, 0], atol=1e-7)
+        self.assertEqual(len(uv), faces.size)
+        self.assertTrue(((uv > 0) & (uv < [0.5, 1])).all())
+        # Each material unwraps continuously from its cap across all four walls.
+        for mask in (z.mean(1) < SCOUR, z.mean(1) > SCOUR):
+            ids = faces[mask].ravel()
+            coords = uv.reshape(-1, 4, 2)[mask].reshape(-1, 2)
+            order = np.argsort(ids)
+            same = np.diff(ids[order]) == 0
+            self.assertFalse(np.diff(coords[order], axis=0)[same].any())
+
+    def test_profile_is_pinned_and_c1_without_overshoot(self):
+        travel = np.random.default_rng(57).uniform(0, STROKE, len(STRIPS))
+        curve = strip_profile(travel)
+        np.testing.assert_allclose(curve(CENTERS), travel, atol=1e-12)
+        np.testing.assert_allclose(
+            curve(CENTERS - 1e-8, 1), curve(CENTERS + 1e-8, 1), atol=1e-7
+        )
+        for y, a, b in zip(CENTERS[:-1], travel[:-1], travel[1:], strict=True):
+            values = curve(np.linspace(y, y + PITCH, 30))
+            self.assertGreaterEqual(values.min(), min(a, b) - 1e-12)
+            self.assertLessEqual(values.max(), max(a, b) + 1e-12)
+
+    def test_show_uses_only_measured_strips_and_edits_layer(self):
+        def matrices(poses):
+            m = np.tile(np.eye(4), (len(poses), 1, 1))
+            m[:, :3, :3] = Rotation.from_quat(poses[:, 3:]).as_matrix()
+            m[:, :3, 3] = poses[:, :3]
+            return m
+
+        edits = Sdf.Layer.CreateAnonymous()
+        self.stage.GetSessionLayer().subLayerPaths = [edits.identifier]
+        task = RollerSponge.__new__(RollerSponge)
+        task.robot = SimpleNamespace(stage=self.stage, edits=edits)
+        task.objs = [self.stage.GetPrimAtPath("/World/Objects/" + name) for name in BODIES]
+        task.skin = self.skin
+        rotation = Rotation.from_euler("xyz", [0.3, -0.2, 0.9])
+        poses = np.zeros((len(BODIES), 7))
+        poses[:, 3:] = rotation.as_quat()
+        poses[1, :3] = [0.01, 0.48, 0.83]
+        local = np.zeros((len(STRIPS), 3))
+        local[:, 1] = CENTERS
+        rest = self.skin.rest
+        fraction = np.clip((rest[:, 2] * 1000 + HEIGHT / 2 - SCOUR) / (HEIGHT - SCOUR), 0, 1)
+        with patch.dict(sys.modules, {"revobench.physics": SimpleNamespace(matrices=matrices)}):
+            for j in range(len(STRIPS)):
+                travel = np.zeros(len(STRIPS))
+                travel[j] = STROKE
+                local[:, 2] = -travel
+                poses[2:, :3] = poses[1, :3] + rotation.apply(local / 1000)
+                task.poses = poses.copy()
+                task.show()
+                np.testing.assert_array_equal(task.poses, poses)
+                p = np.asarray(self.skin.points.Get())
+                n = np.asarray(self.skin.normals.Get())
+                np.testing.assert_array_equal(p[:, :2], rest[:, :2])
+                np.testing.assert_array_equal(p[fraction == 0], rest[fraction == 0])
+                np.testing.assert_allclose(np.linalg.norm(n, axis=1), 1, atol=2e-7)
+                self.assertGreater(np.max(abs(n - self.skin.normal)), 0.4)
+                delta = (rest[:, 2] - p[:, 2]) * 1000
+                expected = fraction * strip_profile(travel)(rest[:, 1] * 1000)
+                np.testing.assert_allclose(delta, expected, atol=2e-6)
+                self.assertLess(crown_error(p[self.skin.rows, 2], travel[:, None]), 1e-5)
+            task.poses[0, :3] = [1, -2, 3]
+            task.show()
+            np.testing.assert_array_equal(self.skin.points.Get(), p)
+        self.assertFalse(self.stage.GetRootLayer().dirty)
+        self.assertTrue(edits.dirty)
+        edits.Clear()
+        np.testing.assert_array_equal(self.skin.points.Get(), rest)
+        np.testing.assert_array_equal(self.skin.normals.Get(), self.skin.normal)
+
+    def test_reject_one_wrong_crown(self):
+        heights = self.skin.rest[self.skin.rows, 2].copy()
+        heights[3, 12] -= 0.000151
+        with self.assertRaisesRegex(RuntimeError, "PhysX crowns"):
+            crown_error(heights, np.zeros((len(STRIPS), 1)))
+
+
 class TestAssets(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -297,45 +503,95 @@ class TestAssets(unittest.TestCase):
         self.assertTrue(scene.GetPrimAtPath("/World/Robot/Model/left_hand_base_link"))
         self.assertTrue(scene.GetPrimAtPath("/World/Objects/pin/scan"))
 
-    def test_scans_and_turning_profile(self):
-        expected = [
-            (19136, 35604, "df7a34763a74351eeac0345adbb6705d139c9412999dbf5c3bccafd28bb22677"),
-            (8416, 16384, "6142ea452b074fa976ed29e0836af0e1ba2216720d483fe9efaa529c78a001f5"),
-        ]
-        for name, (vertices, faces, digest) in zip(BODIES, expected, strict=True):
-            scan = self.display.GetPrimAtPath("/World/Objects/" + name + "/scan")
-            points = np.array(scan.GetAttribute("points").Get()) * 1000
-            self.assertEqual(len(points), vertices)
-            self.assertEqual(len(scan.GetAttribute("primvars:st").Get()), vertices)
-            self.assertEqual(len(scan.GetAttribute("faceVertexCounts").Get()), faces)
+    def test_scan_atlases_and_turning_profile(self):
+        expected = {
+            "pin": "df7a34763a74351eeac0345adbb6705d139c9412999dbf5c3bccafd28bb22677",
+            "sponge": "635ffb4398e0ed2896e16683e12ff58313a4d2a7c602873409f9e0ec38dbee5f",
+        }
+        for name, digest in expected.items():
             atlas = self.display.GetPrimAtPath("/World/Looks/" + name + "/Atlas")
             file = atlas.GetAttribute("inputs:file").Get()
             self.assertEqual(file.path, f"../textures/{TASK}_{name}.png")
             self.assertEqual(
                 hashlib.sha256((MODELS / file.path).read_bytes()).hexdigest(), digest
             )
-            if name == "sponge":
-                np.testing.assert_allclose(
-                    np.ptp(points, axis=0), [WIDTH, SPAN, HEIGHT], atol=0.001
-                )
-            else:
-                x = abs(points[:, 0])
-                radial = np.linalg.norm(points[:, 1:], axis=1)
-                np.testing.assert_allclose(radial[x < HALF_BARREL], RADIUS, atol=1e-4)
-                np.testing.assert_allclose(radial[(x > 68) & (x < 143)], HANDLE, atol=1e-4)
-                self.assertAlmostEqual(np.ptp(points[:, 0]), 320, delta=0.1)
+        pin = self.display.GetPrimAtPath("/World/Objects/pin/scan")
+        points = np.array(pin.GetAttribute("points").Get()) * 1000
+        self.assertEqual(len(points), 19136)
+        self.assertEqual(len(pin.GetAttribute("primvars:st").Get()), len(points))
+        self.assertEqual(len(pin.GetAttribute("faceVertexCounts").Get()), 35604)
+        x = abs(points[:, 0])
+        radial = np.linalg.norm(points[:, 1:], axis=1)
+        np.testing.assert_allclose(radial[x < HALF_BARREL], RADIUS, atol=1e-4)
+        np.testing.assert_allclose(radial[(x > 68) & (x < 143)], HANDLE, atol=1e-4)
+        self.assertAlmostEqual(np.ptp(points[:, 0]), 320, delta=0.1)
 
-    def test_only_two_free_bodies_and_no_joints(self):
+    def test_full_stroke_clears_neighbors_and_scouring_layer(self):
+        cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default"])
+
+        def boxes(name):
+            body = self.physics.GetPrimAtPath("/Objects/" + name)
+            for part in body.GetChildren():
+                box = cache.ComputeWorldBound(part).ComputeAlignedRange()
+                yield (
+                    (np.asarray(box.GetMin()) - ORIGIN) * 1000,
+                    (np.asarray(box.GetMax()) - ORIGIN) * 1000,
+                )
+
+        pad = list(boxes("sponge"))
+        previous = None
+        for name in STRIPS:
+            pieces = list(boxes(name))
+            lo = np.min([a for a, _ in pieces], axis=0)
+            hi = np.max([b for _, b in pieces], axis=0)
+            np.testing.assert_allclose([lo[0], hi[0]], [-WIDTH / 2, WIDTH / 2], atol=1e-5)
+            if previous is not None:
+                self.assertAlmostEqual(lo[1] - previous, GAP, places=5)
+            previous = hi[1]
+            for bottom, top in pieces:
+                for lower, upper in pad:
+                    overlap = np.minimum(top, upper) - np.maximum(bottom, lower)
+                    if (overlap[:2] > 0).all():
+                        self.assertGreater(bottom[2] - STROKE, upper[2])
+
+    def test_free_pin_and_floating_pad_with_only_passive_springs(self):
+        self.assertEqual(
+            hashlib.sha256((MODELS / (TASK + "_physics.usdc")).read_bytes()).hexdigest(),
+            "0aaea016d61d21d577ccd4fe5d64c46e4f34a025f1b0fc5a3191ce85746b9ae7",
+        )
         stage = self.physics
-        roots = {p.GetName() for p in stage.GetPseudoRoot().GetChildren()}
-        self.assertEqual(roots, {"Objects", "Table", "Foam", "Wax", "Wood"})
-        self.assertFalse(any(p.IsA(UsdPhysics.Joint) for p in stage.Traverse()))
         objects = stage.GetPrimAtPath("/Objects")
+        roots = {p.GetName() for p in stage.GetPseudoRoot().GetChildren()}
+        self.assertEqual(roots, {"Objects", "Table", "Foam", "Wood", "Wax", "Springs"})
         self.assertEqual({p.GetName() for p in objects.GetChildren()}, set(BODIES))
         self.assertEqual(
-            [p.GetName() for p in Usd.PrimRange(objects) if p.HasAPI(UsdPhysics.RigidBodyAPI)],
-            list(BODIES),
+            {p.GetName() for p in objects.GetChildren() if p.HasAPI(UsdPhysics.RigidBodyAPI)},
+            set(BODIES),
         )
+        self.assertTrue(objects.GetChild("sponge").HasAPI(UsdPhysics.ArticulationRootAPI))
+        joints = [p for p in stage.Traverse() if p.IsA(UsdPhysics.Joint)]
+        self.assertEqual(len(joints), len(STRIPS))
+        for name, center in zip(STRIPS, CENTERS, strict=True):
+            prim = stage.GetPrimAtPath("/Springs/" + name)
+            self.assertTrue(prim.IsA(UsdPhysics.PrismaticJoint))
+            joint = UsdPhysics.PrismaticJoint(prim)
+            self.assertEqual(
+                list(map(str, joint.GetBody0Rel().GetTargets())), ["/Objects/sponge"]
+            )
+            self.assertEqual(
+                list(map(str, joint.GetBody1Rel().GetTargets())), ["/Objects/" + name]
+            )
+            self.assertEqual(joint.GetAxisAttr().Get(), "Z")
+            np.testing.assert_allclose(joint.GetLocalPos0Attr().Get(), [0, center / 1000, 0])
+            self.assertAlmostEqual(joint.GetLowerLimitAttr().Get(), -STROKE / 1000)
+            self.assertEqual(joint.GetUpperLimitAttr().Get(), 0)
+            drive = UsdPhysics.DriveAPI(prim, "linear")
+            self.assertEqual(drive.GetTypeAttr().Get(), "force")
+            self.assertEqual(drive.GetTargetPositionAttr().Get(), 0)
+            self.assertEqual(drive.GetTargetVelocityAttr().Get(), 0)
+            self.assertAlmostEqual(drive.GetStiffnessAttr().Get(), STIFFNESS)
+            self.assertAlmostEqual(drive.GetDampingAttr().Get(), DAMPING)
+        self.assertAlmostEqual(sum(MASSES[1:]), 0.065)
         for name, mass in zip(BODIES, MASSES, strict=True):
             body = objects.GetChild(name)
             self.assertTrue(body.GetAttribute("physics:rigidBodyEnabled").Get())
@@ -351,11 +607,15 @@ class TestAssets(unittest.TestCase):
                 UsdGeom.Xformable(body).GetLocalTransformation(),
                 UsdGeom.Xformable(view).GetLocalTransformation(),
             )
-            parts = (
-                {"barrel": BARREL, "left": GRIP, "right": GRIP}
-                if name == "pin"
-                else {"foam": FOAM}
-            )
+            if name == "pin":
+                parts = {"barrel": BARREL, "left": GRIP, "right": GRIP}
+            elif name == "sponge":
+                parts = dict.fromkeys(("cloth", "left", "right", "left_rim", "right_rim"), FOAM)
+            else:
+                self.assertFalse(list(view.GetChildren()))
+                parts = dict.fromkeys(("crown", "left", "right"), FOAM)
+                if name in (STRIPS[0], STRIPS[-1]):
+                    parts["end"] = FOAM
             self.assertEqual({p.GetName() for p in body.GetChildren()}, set(parts))
             for part, material in parts.items():
                 shape = body.GetChild(part)
@@ -379,7 +639,18 @@ class TestAssets(unittest.TestCase):
                         RADIUS if part == "barrel" else HANDLE,
                     )
                 else:
-                    np.testing.assert_allclose(
-                        np.array(shape.GetAttribute("xformOp:scale").Get()) * 1000,
-                        [WIDTH, SPAN, HEIGHT],
-                    )
+                    if part == "crown":
+                        points = np.array(shape.GetAttribute("points").Get()) * 1000
+                        self.assertEqual(
+                            shape.GetAttribute("physics:approximation").Get(), "convexHull"
+                        )
+                        np.testing.assert_allclose(
+                            np.ptp(points, axis=0), [WIDTH, PITCH - GAP, 1.5], atol=1e-5
+                        )
+                        self.assertAlmostEqual(points[:, 2].max(), HEIGHT / 2, places=5)
+                        self.assertEqual(len(points), 12)
+                    else:
+                        self.assertTrue(shape.IsA(UsdGeom.Cube))
+                        size = np.array(shape.GetAttribute("xformOp:scale").Get()) * 1000
+                        if part == "cloth":
+                            np.testing.assert_allclose(size[:2], [WIDTH, SPAN])

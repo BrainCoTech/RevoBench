@@ -15,7 +15,6 @@ from .carton import Carton
 from .charger import Charger
 from .coffee import Coffee
 from .cube_reorient import SingleCube, checkpoint
-from .cup import Cup
 from .desk_books import DeskBooks
 from .desk_cup import DeskCup
 from .desk_drawer import DeskDrawer
@@ -28,7 +27,6 @@ from .fasten_screw import FastenScrew
 from .folder_store_pen import FolderStorePen
 from .fridge_drinks import FridgeDrinks
 from .fruit_basket import FruitBasket
-from .glasses import Glasses
 from .hammer import Hammer
 from .insert_pen import InsertPen
 from .insertion import InsertPeg, InsertPipette
@@ -38,21 +36,18 @@ from .knob import Knob
 from .labyrinth import Labyrinth
 from .lens_swap import LensSwap
 from .make_burger import Burger
-from .marker_capping import MarkerCapping
 from .open_book import OpenBook
 from .open_fridge import OpenFridge
 from .oven import Oven
 from .physics import Manipulation
 from .pipette import Pipette
 from .power_drill import PowerDrill
-from .precision_weighing import PrecisionWeighing
 from .stack import Stack
 from .tabletop import TASKS as TABLETOP_TASKS
 from .turntable import Turntable
 from .typing_task import Typing
 
 CONTINUOUS_TOSSES = 6
-WEIGHING = (BunWeighing, PrecisionWeighing)
 
 DESK_TASKS = {
     "desk_books": DeskBooks,
@@ -72,11 +67,9 @@ CONTROLLERS = {
     "carry_dutch_oven": Oven,
     "coffee_handle_turn": Coffee,
     "cube_reorient": SingleCube,
-    "cup_hang": Cup,
     "dj_turntable": Turntable,
     "double_dice_reorient": Dice,
     "fasten_screw": FastenScrew,
-    "fold_glasses": Glasses,
     "folder_store_pen": FolderStorePen,
     "fridge_drinks": FridgeDrinks,
     "fruit_basket": FruitBasket,
@@ -91,13 +84,11 @@ CONTROLLERS = {
     "lift_kettle_lid": Kettle,
     "lift_pot_lid": Pot,
     "make_burger": Burger,
-    "marker_capping": MarkerCapping,
     "open_book": OpenBook,
     "open_fridge": OpenFridge,
     "open_stapler": Stapler,
     "plug_charger": Charger,
     "power_drill": PowerDrill,
-    "precision_weighing": PrecisionWeighing,
     "pull_jenga_block": Jenga,
     "rotate_knob": Knob,
     "solve_burr_puzzle": Burr,
@@ -166,7 +157,7 @@ class Skills:
                                 identifier="type_text", width=ui.Fraction(3), tooltip="Text to type"
                             )
                         )
-                    elif self.controller in WEIGHING:
+                    elif self.controller is BunWeighing:
                         ui.Label("Target (g)", width=72)
                         field = ui.StringField(
                             identifier="target_grams",
@@ -274,7 +265,7 @@ class Skills:
         self.status.text = "Pen Spinning" if self.scene == "pen_spin" else "Ready"
         if self.controller is Typing:
             self.status.text = "Enter text, then click Type"
-        elif self.controller in WEIGHING:
+        elif self.controller is BunWeighing:
             self.status.text = self.controller.hint
         elif self.controller is Dice:
             self.status.text = "Choose the top face for each die"
@@ -333,7 +324,7 @@ class Skills:
         if self.controller is Typing and not self.inputs[0].model.as_string:
             self.status.text = "Enter text first"
             return
-        new_batch = self.controller in WEIGHING and index == 0
+        new_batch = self.controller is BunWeighing and index == 0
         if new_batch:
             try:
                 grams = self.controller.parse_grams(self.inputs[0].model.as_string)
@@ -427,13 +418,7 @@ class Skills:
             )
             return
         self.index += 1
-        if self.controller is PrecisionWeighing:
-            task = self.session.task
-            self.ready()
-            self.status.text = (
-                f"{task.result:.1f} / {task.grams} g  ·  Stable  ·  Execute for new batch"
-            )
-        elif self.controller in (Dice, Typing):
+        if self.controller in (Dice, Typing):
             self.index = 0
             self.ready()
             self.status.text = f"{title} complete"

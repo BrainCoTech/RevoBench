@@ -3,8 +3,8 @@
     customLayerData = {
         dictionary cameraSettings = {
             dictionary Perspective = {
-                double3 position = (-1.63, 0.36, 2.29)
-                double3 target = (-0.05, 0.4, 1.027)
+                double3 position = (-1.10, 1.61, 1.655)
+                double3 target = (-0.035, 0.335, 1.07)
             }
             string boundCamera = "/OmniverseKit_Persp"
         }
@@ -15,48 +15,20 @@
 )
 
 def Xform "World" (
-    prepend references = @../models/studio.usdc@
+    prepend references = [
+        @../models/studio.usdc@,
+        @../models/plug_charger.usdc@
+    ]
 )
 {
-    def "Objects"
-    {
-        def Xform "charger"
-        {
-            quatf xformOp:orient = (0.70710678, 0, 0, 0.70710678)
-            float3 xformOp:scale = (2.5, 2.5, 2.5)
-            double3 xformOp:translate = (-0.26, 0.36, 0.8545)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def "Model" (
-                prepend references = @../models/plug_charger_charger.usdc@
-            )
-            {
-            }
-        }
-
-        def Xform "receptacle"
-        {
-            float3 xformOp:rotateXYZ = (0, 0, 90)
-            float3 xformOp:scale = (2.5, 2.5, 2.5)
-            double3 xformOp:translate = (-0.04, 0.59, 0.9495)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
-
-            def "Model" (
-                prepend references = @../models/plug_charger_receptacle.usdc@
-            )
-            {
-            }
-        }
-    }
-
     def Camera "Detail"
     {
         float2 clippingRange = (0.005, 500)
-        float focalLength = 20
+        float focalLength = 25
         float horizontalAperture = 24
-        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.66)
+        custom vector3d omni:kit:centerOfInterest = (0, 0, -0.557)
         float verticalAperture = 15
-        matrix4d xformOp:transform = ( (0.7563631724521444, 0.6541519329315845, 2.775557561562892e-17, 0), (-0.5701965863294887, 0.6592898029434711, 0.4901150973730123, -0), (0.3206097383055076, -0.37070500991574307, 0.8716577260180987, 0), (0.10495000135041788, 0.18080000111758718, 1.5236999999999998, 1) )
+        matrix4d xformOp:transform = ( (-0.7919911559278422, -0.6105325617295778, 0, 0), (0.19173684981163297, -0.2487236534708179, 0.949406933105315, -0), (-0.5796438469926097, 0.7519218943959858, 0.3140485239124047, 0), (-0.398, 0.9550000000000004, 1.1150000000000002, 1.0000000000000002) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
     }
 }

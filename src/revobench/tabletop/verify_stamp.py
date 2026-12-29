@@ -6,6 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from .safety import require, verify_hand_posture, verify_motion
+from .stamp_ink import COVER, MAX_TILT_DEG, MIN_FORCE_N, RADIUS, Ink
 
 TASK = "proposal_50_stamp_notebook"
 MODELS = Path(__file__).parents[1] / "models"
@@ -22,10 +23,70 @@ ORIGIN = np.array([0.255, 0.47, 0.8225])
 # Distances in millimetres. Stamp origin at its sole, book origin under the cover centre.
 START = np.array([[0, 0, 0.2], [-166, 0, 0.2]])
 TARGETS = np.array([[45, 0], [-45, 0]])
-COVER = 22.76
 
 
-def impressions(local, rotation, pressure):
+def body_frames(poses):
+    """Express either one sample or the full pair of tracks in table coordinates."""
+    poses = np.asarray(poses, float)
+    pos = (poses[..., :3] - ORIGIN) @ BASIS * 1000
+    rot = BASIS.T @ Rotation.from_quat(poses[..., 3:].reshape(-1, 4)).as_matrix().reshape(
+        *poses.shape[:-1], 3, 3
+    )
+    return pos, rot
+
+
+def page_load(report, pos, rot):
+    """Return compressive load on the paper, or None for a different contact."""
+    _, a, b, ca, cb, kind, force, _, x, y, z, nx, ny, nz = report
+    if {a, b} != set(BODIES) or ca != "scan_0" or cb != "scan_0" or kind != "rigid":
+        return None
+    point = (np.array([x, y, z]) - ORIGIN) @ BASIS * 1000
+    stamp = (point - pos[0]) @ rot[0]
+    book = (point - pos[1]) @ rot[1]
+    # PhysX normals point into actor 0. Exclude side swipes and the ribbon.
+    up = (1 if a == "stamp" else -1) * (np.array([nx, ny, nz]) @ BASIS)
+    cosine = up @ rot[1, :, 2]
+    if (
+        abs(stamp[2]) < 0.8
+        and np.linalg.norm(stamp[:2]) <= RADIUS + 0.5
+        and abs(book[2] - COVER) < 0.8
+        and np.all(np.abs(book[:2]) < [99, 74])
+        and cosine > 0.98
+        and up @ rot[0, :, 2] > 0.98
+    ):
+        return force * cosine
+    return None
+
+
+def ink_quality(center, rotation, pressure, page):
+    """Compare deposited pixels with one complete die at the measured registration."""
+    wet = pressure >= MIN_FORCE_N
+    require(wet.any(), "No ink transfer")
+    xy = np.median(center[wet, :2], axis=0)
+    yaw = np.median(np.arctan2(rotation[wet, 1, 0], rotation[wet, 0, 0]))
+    reference = Ink()
+    reference.transfer([*xy, COVER], Rotation.from_euler("z", yaw).as_matrix(), MIN_FORCE_N)
+    printed = Ink()
+    for i in np.flatnonzero(wet):
+        printed.transfer(center[i], rotation[i], pressure[i])
+    overlap = np.minimum(reference.mask, printed.mask).sum()
+    area = reference.mask.sum()
+    coverage = float(overlap / area)
+    ghost = float((printed.mask.sum() - overlap) / area)
+    require(coverage >= 0.95, "Incomplete ink coverage")
+    require(ghost <= 0.08, "Ghost or smudged double imprint")
+    np.maximum(page.mask, printed.mask, out=page.mask)
+    return {
+        "ink_coverage": coverage,
+        "ghost_ratio": ghost,
+        "ink_pixels": int(np.count_nonzero(printed.mask)),
+        "ink_steps": int(wet.sum()),
+        "center_mm": xy.tolist(),
+        "yaw_deg": float(np.degrees(yaw)),
+    }
+
+
+def impressions(local, rotation, pressure, live_ink=None):
     """Segment only continuous compressive contact. No labels or planned times."""
     from scipy.spatial.distance import pdist
 
@@ -34,7 +95,7 @@ def impressions(local, rotation, pressure):
     require(len(groups) == 2, "Expected two continuous impressions")
     # A 30 mm radius disk encloses the entire scanned face. Its lowest
     # projected point bounds the clearance even when the wrist pitches.
-    gap = local[:, 2] - COVER - 30 * np.linalg.norm(rotation[:, 2, :2], axis=1)
+    gap = local[:, 2] - COVER - RADIUS * np.linalg.norm(rotation[:, 2, :2], axis=1)
     first, second = groups
     separation = gap[first[-1] + 1 : second[0]]
     require(len(separation) and separation.max() >= 20, "No clear separation")
@@ -44,10 +105,11 @@ def impressions(local, rotation, pressure):
     require(len(crossing) and gap[crossing].min() >= 15, "Dragging across the cover")
 
     events = []
+    page = Ink()
     for target, span in zip(TARGETS, groups, strict=True):
         seconds = len(span) / HZ
         require(0.3 <= seconds <= 0.8, "Contact duration outside 0.3–0.8 s")
-        require(pressure[span].mean() > 0.05, "No sustained press")
+        require(pressure[span].mean() > MIN_FORCE_N, "No sustained press")
         center = local[span]
         r = rotation[span]
         xy = np.linalg.norm(center[:, :2] - target, axis=1)
@@ -56,11 +118,11 @@ def impressions(local, rotation, pressure):
         tilt = np.degrees(np.arccos(r[:, 2, 2].clip(-1, 1)))
         require(error.max() <= 5, "Impression more than 5 mm from target")
         require(yaw.max() <= 10, "Yaw error exceeds 10 degrees")
-        require(tilt.max() <= 3 and np.abs(gap[span]).max() < 1, "Face not flat on cover")
+        require(tilt.max() <= MAX_TILT_DEG and np.abs(gap[span]).max() < 1, "Face not flat on paper")
         # Bound the lateral travel of every point of the sole, including
         # rotation about its centre, over every pair of samples in this press.
         slip = pdist(center[:, :2]).max()
-        rim = 30 * pdist(r[:, :2, :2].reshape(len(span), 4)).max()
+        rim = RADIUS * pdist(r[:, :2, :2].reshape(len(span), 4)).max()
         require(slip + rim <= 2, "Lateral slip exceeds 2 mm")
         # Check the final approach and initial withdrawal over 3 mm of
         # vertical travel, relative to the moving cover.
@@ -72,8 +134,11 @@ def impressions(local, rotation, pressure):
             delta = path[: raised[0] + 1, :2] - path[0, :2]
             excursions.append(float(np.linalg.norm(delta, axis=1).max()))
         require(max(excursions) <= 2, "Nonvertical approach or withdrawal")
+        ink = ink_quality(center, r, pressure[span], page)
         events.append(
             {
+                **ink,
+                "center_offset_mm": float(np.linalg.norm(ink["center_mm"] - target)),
                 "steps": [int(span[0] + 1), int(span[-1] + 1)],
                 "target_mm": target.tolist(),
                 "duration_s": seconds,
@@ -87,6 +152,8 @@ def impressions(local, rotation, pressure):
                 "mean_normal_N": float(pressure[span].mean()),
             }
         )
+    if live_ink is not None:
+        require(np.array_equal(page.mask, live_ink), "Viewer ink differs from contact evidence")
     return {
         "impressions": events,
         "separation_mm": float(separation.max()),
@@ -106,7 +173,8 @@ def contact_forces(contacts, pos, rot, names):
     desk = np.zeros((n, 2))
     press = np.zeros(n)
     touching = np.zeros(n, bool)
-    for step, a, b, ca, cb, kind, force, depth, x, y, z, nx, ny, nz in contacts:
+    for report in contacts:
+        step, a, b, ca, cb, kind, force, depth, x, y, z, nx, ny, nz = report
         require(
             1 <= step <= n
             and np.isfinite([force, depth, x, y, z, nx, ny, nz]).all()
@@ -122,10 +190,10 @@ def contact_forces(contacts, pos, rot, names):
             desk[t, BODIES.index(body)] += force * abs(nz)
             continue
         require("stamp" in (a, b), "Unexpected contact away from stamp")
-        other, sole, shape = (b, ca, cb) if a == "stamp" else (a, cb, ca)
-        point = (np.array([x, y, z]) - ORIGIN) @ BASIS * 1000
-        stamp = (point - pos[t, 0]) @ rot[t, 0]
+        other, sole = (b, ca) if a == "stamp" else (a, cb)
         if other in robot:
+            point = (np.array([x, y, z]) - ORIGIN) @ BASIS * 1000
+            stamp = (point - pos[t, 0]) @ rot[t, 0]
             require(
                 other in pads
                 and kind == "soft"
@@ -136,28 +204,13 @@ def contact_forces(contacts, pos, rot, names):
             touching[t] = True
             forces[t, pads.index(other)] += force
         else:
-            # PhysX normals point into actor 0. A side swipe, rim caught on
-            # the book edge or a contact on the ribbon cannot count as a mark.
-            book = (point - pos[t, 1]) @ rot[t, 1]
-            normal = np.array([nx, ny, nz]) @ BASIS
-            up = (1 if a == "stamp" else -1) * normal
-            require(
-                other == "notebook"
-                and kind == "rigid"
-                and sole == shape == "scan_0"
-                and abs(stamp[2]) < 0.8
-                and np.linalg.norm(stamp[:2]) <= 30.5
-                and abs(book[2] - COVER) < 0.8
-                and np.all(np.abs(book[:2]) < [99, 74])
-                and up @ rot[t, 1, :, 2] > 0.98
-                and up @ rot[t, 0, :, 2] > 0.98,
-                "Contact outside the sole or top cover",
-            )
-            press[t] += force * (up @ rot[t, 1, :, 2])
+            load = page_load(report, pos[t], rot[t])
+            require(load is not None, "Contact outside the sole or paper")
+            press[t] += load
     return pairs, forces, desk, press, touching
 
 
-def verify(*, poses, links, names, contacts, masses, materials, plan_ticks, steps):
+def verify(*, poses, links, names, contacts, masses, materials, plan_ticks, steps, live_ink=None):
     from pxr import Usd
 
     stage = Usd.Stage.Open(str(MODELS / "tabletop_revotron_physics.usdc"))
@@ -187,10 +240,7 @@ def verify(*, poses, links, names, contacts, masses, materials, plan_ticks, step
             np.shape(actual) == (1, 3) and np.allclose(actual, [[*friction, 0]]),
             "Unexpected friction or restitution",
         )
-    pos = (poses[:, :, :3] - ORIGIN) @ BASIS * 1000
-    rot = BASIS.T @ Rotation.from_quat(poses[:, :, 3:].reshape(-1, 4)).as_matrix().reshape(
-        steps, 2, 3, 3
-    )
+    pos, rot = body_frames(poses)
     require(np.linalg.norm(pos[0] - START, axis=1).max() < 1, "Unexpected initial poses")
     require(np.linalg.norm(np.diff(pos, axis=0), axis=2).max() < 2, "Discontinuous motion")
     require(np.linalg.norm(np.diff(rot, axis=0), axis=(2, 3)).max() < 0.05, "Rotation jump")
@@ -203,7 +253,7 @@ def verify(*, poses, links, names, contacts, masses, materials, plan_ticks, step
 
     local = np.einsum("ni,nij->nj", pos[:, 0] - pos[:, 1], rot[:, 1])
     relative = rot[:, 1].transpose(0, 2, 1) @ rot[:, 0]
-    marks = impressions(local, relative, press)
+    marks = impressions(local, relative, press, live_ink)
     require(np.all(desk[HZ // 4 : HZ // 2].mean(0) > 0.3), "Missing initial support")
     require(np.all(desk[-REST:] > 0.05), "Missing free table support")
     require(not touching[-REST:].any(), "Hand did not release")
@@ -304,7 +354,7 @@ def verify_mt(samples, regions, result, ticks):
     last = (end + SUBSTEPS - 1) // SUBSTEPS
     require(1 <= first < last <= ticks and start <= lift < land <= end, "Invalid grip window")
     held = slice(first - 1, last)
-    active = (depth[held] > 0.15) & (tips[held] > 0)
+    active = (depth[held] > 0.15) & (tips[held] > 0) & (marker[held] > 0)
     require(active[:, 0].all() and np.all(active.sum(1) >= 3), "Lost multi-finger MT contact")
     require(not depth[-1].any() and not pressure[-1].any(), "MT still active at rest")
     return {
@@ -312,6 +362,7 @@ def verify_mt(samples, regions, result, ticks):
         "lag_ticks": 0,
         "min_digits": int(active.sum(1).min()),
         "min_depth_mm": depth[held].min(0).tolist(),
+        "min_marker_mm": marker[held].min(0).tolist(),
         "min_tip_pressure": tips[held].min(0).tolist(),
         "peak_depth_mm": depth.max(0).tolist(),
         "max_matrix_error": max(row["matrix_error"] for row in samples),

@@ -43,6 +43,24 @@ def make_task(scene):
     tool.get_masses.return_value = np.array([[0.1, 0.01]])
     tool.get_link_transforms.return_value = np.zeros((1, 2, 7))
 
+    if scene == TASK:
+        from revobench.tabletop.verify_roller_sponge import (
+            BODIES, DAMPING, FOAM, MASSES, STIFFNESS, STRIPS, STROKE,
+        )
+
+        tool.shared_metatype.link_names = BODIES[1:]
+        tool.shared_metatype.fixed_base = False
+        tool.max_dofs = n = len(STRIPS)
+        tool.get_dof_limits.return_value = np.tile([-STROKE / 1000, 0], (1, n, 1))
+        tool.get_dof_stiffnesses.return_value = np.full((1, n), STIFFNESS)
+        tool.get_dof_dampings.return_value = np.full((1, n), DAMPING)
+        tool.get_dof_position_targets.return_value = np.zeros((1, n))
+        tool.get_dof_velocity_targets.return_value = np.zeros((1, n))
+        tool.get_masses.return_value = np.array([MASSES[1:]])
+        tool.get_material_properties.return_value = np.tile(FOAM, (1, 7 + 3 * n, 1))
+        tool.get_link_transforms.return_value = np.zeros((1, n + 1, 7))
+        tool.get_link_velocities.return_value = np.zeros((1, n + 1, 6))
+
     # usd-core preserves the authored PhysX schemas but cannot register them without Kit.
     def schemas(prim):
         return prim.GetMetadata("apiSchemas").GetAppliedItems()

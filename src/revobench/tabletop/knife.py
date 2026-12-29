@@ -255,8 +255,8 @@ def plan(robot):
     onset = labels.index("Seat") - 20
     off = labels.index("Release") - 5
     v = np.clip(np.minimum((ticks - onset) / 23, (off - ticks) / 20), 0.0, 1.0)
-    commands[:, 1, 12:16] += (v**3 * (10 + v * (6 * v - 15)))[:, None] * np.array(
-        [0, 0.016, 0, -0.008]
+    commands[:, 1, 12:20] += (v**3 * (10 + v * (6 * v - 15)))[:, None] * np.array(
+        [0, 0.016, 0, -0.008, 0, 0.02, 0, -0.04]
     )
     require(
         np.isfinite(commands).all()
@@ -299,6 +299,7 @@ class Knife:
     target = "Grip + slider"
 
     def __init__(self, robot):
+        robot.set_hand_friction(0.95, 0.85)
         self.robot = robot
         self.tool = robot.view.create_articulation_view("/tool/E_body_1")
         require(

@@ -16,10 +16,18 @@ _WRAP = np.array(_OPEN) + 0.93 * (np.array(_CLOSED) - _OPEN)
 
 
 class LensSwap:
+    robot = "tabletop_revotron"
     actions = ("Remove 50mm", "Mount 85mm")
     targets = ("Camera + 50mm", "Camera + 85mm")
 
     def __init__(self, sim):
+        # The stock palm and proximal shells allow 1.7 mm of overlap. Bring
+        # them flush with the barrel without changing the fingertip pads.
+        offsets = sim.hand.get_rest_offsets().copy()
+        offsets[offsets < -0.001] = 0.0
+        hand = np.array([0], np.int32)
+        sim.hand.set_rest_offsets(offsets, hand)
+        sim.hand.set_contact_offsets(np.full_like(offsets, 0.00025), hand)
         names = ["dslr_body", "lens_prime", "lens_tele"]
         self.objects = [sim.stage.GetPrimAtPath("/World/Objects/" + name) for name in names]
         self.items = [sim.view.create_rigid_body_view("/" + name) for name in names]
@@ -116,17 +124,23 @@ class LensSwap:
         yield from s.move(s.target, 8, "Settle")
 
     def remove(self, s):
-        s.set_hand_friction(1.2, 1.0)
+        s.set_hand_friction(0.95, 0.85)
         q = s.home.copy()
-        q[0, :7] = [1.674429, -1.364276, -1.215853, -1.439027, 1.521647, 0.346803, 0.380288]
+        # Approach the camera shoulder from the side. Keep the thumb clear
+        # of the prism and the forearm above the table throughout both turns.
+        q[0, :7] = [0.9214926, -0.8913592, -0.576459, -1.0652587, 1.1196061, -0.9057331, 0.6640598]
         q[1, :7] = [1.219623, -1.668148, -0.415219, -1.28027, 0.14344, 0.858369, 1.14733]
-        q[0, 7:] = [0.34, 0.04, 0.05, 0.05, 0.04] + [
-            v for a in [-0.02, 0, 0.02, 0.05] for v in [a, 0.02, 0.04, 0.04]
-        ]
+        q[0, 7:] = (
+            [0.34, 0.04, 0.05, 0.05, 0.04]
+            + [-0.02, 0.62, 0.98, 0.72]
+            + [0, 0.62, 0.98, 0.72]
+            + [0.02, 0.62, 0.92, 0.66]
+            + [0.05, 0.64, 0.88, 0.6]
+        )
         q[1, 7:] = _OPEN
-        q = s.shift(q, [[-0.015, -0.012, 0.005], [0.001, 0.008, -0.004]])
-        high = s.shift(q, [[-0.048, -0.048, 0.108], [0.025, -0.01, 0.038]])
-        start = s.shift(q, [[-0.028, -0.028, 0.048], _STILL])
+        q = s.shift(q, [[-0.028, 0.004, -0.006], [0.001, 0.008, -0.001]])
+        high = s.shift(q, [[-0.028, -0.025, 0.076], [0.025, -0.01, 0.038]])
+        start = s.shift(q, [[0, 0, 0.042], _STILL])
         above = s.home.copy()
         above[1, :7] = [1.964507, -1.291237, -1.224647, -2.408899, 0.695727, 0.650733, -0.179881]
         # Clear the upright telephoto lens before crossing the bench.
@@ -139,14 +153,7 @@ class LensSwap:
         yield from s.move(close, 36, "Gripping")
         q[1] = close[1]
         yield from s.move(q, 45, "Seat")
-        held = q.copy()
-        held[0, 7:] = (
-            [0.64, 0.54, 0.59, 0.43, 0.32]
-            + [-0.02, 0.62, 0.98, 0.72]
-            + [0, 0.62, 0.98, 0.72]
-            + [0.02, 0.62, 0.92, 0.66]
-            + [0.05, 0.64, 0.88, 0.6]
-        )
+        held = s.shift(q, [[0, 0, -0.009], _STILL])
         yield from s.move(held, 36, "Clamp")
         yield from s.move(held, 12, "Settle")
         self.check_brace(1)
@@ -175,6 +182,8 @@ class LensSwap:
         q = s.target.copy()
         q[1, :7] = [1.258184, -1.418833, -1.236099, -1.097667, 0.603596, -0.093411, 0.308061]
         q[1, 7:] = _OPEN
+        # Leave room for the taller lens hood inside the palm.
+        q = s.shift(q, [_STILL, [0.002, 0, 0.005]])
         pre = R.from_matrix(s.palms(q)[1, :3, :3]).apply([-0.08, 0, -0.08])
         yield from s.move(s.shift(q, [_STILL, pre + [0, 0, 0.145]]), 85, "Reach 85mm")
         yield from s.move(s.shift(q, [_STILL, pre]), 65, "Lower")
@@ -193,7 +202,7 @@ class LensSwap:
             orientation = self.rot(0) * R.from_euler("z", 55, degrees=True)
             yield from self.align(s, 2, position, orientation, ticks, "Align")
             yield from s.move(s.target, 8, "Check")
-        yield from s.translate([[0.003, 0.001, -0.002], _STILL], 24, "Brace")
+        yield from s.translate([[0, 0, -0.0005], _STILL], 24, "Brace")
         if self.check_mount(2) < 38:
             raise RuntimeError("85mm not seated")
         yield from self.twist(s, -48, "Lock")
@@ -210,8 +219,7 @@ class LensSwap:
         ):
             raise RuntimeError("85mm unsupported")
         yield from s.translate([_STILL, [0.045, -0.035, 0.10]], 65, "Withdraw")
-        free = s.target.copy()
-        free[0, 7:] = self.retract[7:]
+        free = s.shift(s.target, [[0, 0, 0.022], _STILL])
         yield from s.move(free, 38, "Unclamp")
         free[0] = self.retract
         yield from s.move(free, 65, "Retract")

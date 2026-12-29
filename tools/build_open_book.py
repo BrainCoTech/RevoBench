@@ -1,25 +1,17 @@
-"""Build the desk shelf and a freely moving, passively hinged book (usd-core 24.5, mm)."""
+"""Build the desk shelf and a freely moving, passively hinged book (mm)."""
 
-from book_art import GOLD, PAPER, decorate
+from book_art import GOLD, HALF, PAPER, section
 from build_bun_weighing import slab
-from build_precision_weighing import MODELS, box, layer, physx, rigid, xform
+from build_common import MODELS, box, layer, physx, xform
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade
 
 WOOD = (0.35, 0.155, 0.065)
 TRIM = (0.17, 0.06, 0.02)
-# The front board and pages overhang the lower block by 29 mm at the reader's edge.
-HALVES = (
-    ("book", 0.145, (0, 4.5, -16), (150, 171, 32)),
-    ("cover", 0.070, (0, -10, 16), (150, 200, 32)),
-)
 
 
 def shelf(root, visual):
     def part(name, center, size, tint=WOOD):
-        if visual:
-            slab(root, name, center, size, 4, tint)
-        else:
-            box(root, name, center, size, None)
+        slab(root, name, center, size, 4, tint if visual else None)
 
     part("floor", (0, 30, 12.5), (790, 180, 25))
     part("back", (0, 113, 52), (790, 14, 54))
@@ -48,8 +40,8 @@ def main():
     view.SetDefaultPrim(UsdGeom.Xform.Define(view, "/World").GetPrim())
     UsdGeom.Xform.Define(view, "/World/Objects")
     material = UsdPhysics.MaterialAPI.Apply(UsdShade.Material.Define(sim, "/Guide").GetPrim())
-    material.CreateStaticFrictionAttr(1.2)
-    material.CreateDynamicFrictionAttr(1.0)
+    material.CreateStaticFrictionAttr(0.85)
+    material.CreateDynamicFrictionAttr(0.75)
     material.CreateRestitutionAttr(0)
     turn = Gf.Quatf(Gf.Rotation(Gf.Vec3d(0, 0, 1), 8).GetQuat())
     for stage, path in [(view, "/World/Shelf"), (sim, "/Shelf")]:
@@ -60,18 +52,11 @@ def main():
             physx(rack, "ContactReport", "threshold", 0.0)
         shelf(rack, stage == view)
 
-    halves = []
-    for name, mass, center, size in HALVES:
-        origin = (0, 550, 879.65)
-        visual = xform(view, "/World/Objects/" + name, origin)
-        body = xform(sim, "/" + name, origin)
-        for prim in (visual, body):
-            UsdGeom.Xformable(prim).AddOrientOp().Set(turn)
-        rigid(body, mass)
-        physx(body, "ContactReport", "threshold", 0.0)
-        box(body, "block", center, size, None)
-        halves.append(visual)
-    decorate(*halves)
+    for name, side in (("book", -1), ("cover", 1)):
+        for stage, prefix in ((view, "/World/Objects/"), (sim, "/")):
+            body = xform(stage, prefix + name, (0, 550, 847.65 + HALF))
+            UsdGeom.Xformable(body).AddOrientOp().Set(turn)
+            section(body, stage == view, side)
 
     # Center the limits on the upright page. The spine has damping but no restoring torque.
     joint = UsdPhysics.RevoluteJoint.Define(sim, "/spine")
@@ -85,7 +70,7 @@ def main():
     joint.CreateUpperLimitAttr(90)
     hinge = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), "angular")
     hinge.CreateStiffnessAttr(0.0)
-    hinge.CreateDampingAttr(0.00012)
+    hinge.CreateDampingAttr(0.00055)
 
     view.GetRootLayer().Export(str(MODELS / "open_book.usdc"))
     out = Sdf.Layer.CreateAnonymous()

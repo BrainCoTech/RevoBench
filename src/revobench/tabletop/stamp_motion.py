@@ -49,10 +49,10 @@ OPEN = GRIP.copy()
 OPEN[[2, 6, 10, 14, 18]] -= [0.19, 0.135, 0.19, 0.19, 0.135]
 
 
-def solve(robot, seed, point):
+def solve(robot, seed, point, trim):
     goal = np.eye(4)
-    goal[:3, :3] = BASIS @ ORIENTATION
-    goal[:3, 3] = ORIGIN + BASIS @ (point + PALM_MM) * 0.001
+    goal[:3, :3] = BASIS @ trim @ ORIENTATION
+    goal[:3, 3] = ORIGIN + BASIS @ (point + trim @ PALM_MM) * 0.001
     links, axes, mount = robot.arms[1]
     chain = links.copy()
     delta = seed - robot.home[1, :7]
@@ -67,20 +67,27 @@ def plan(robot):
     home = robot.home[1]
     top = np.array([0.0, 0.0, 80.0])
     point = top
-    arm = solve(robot, SEED, top)
+    tilt = np.zeros(3)
+    arm = solve(robot, SEED, top, np.eye(3))
     commands = []
 
     def append(label, rows):
         for row in rows:
             commands.append((label, np.r_[robot.home[0], row]))
 
-    def follow(label, fingers, *waypoints):
-        nonlocal arm, point
+    def follow(label, fingers, *waypoints, level=None):
+        nonlocal arm, point, tilt
         path = joint_spline(point, *waypoints)
-        for waypoint in path:
-            arm = solve(robot, arm, waypoint)
+        # Trim the wrist about the sole during free travel to compensate for
+        # deflection of the loaded finger pads after the first press.
+        angles = np.broadcast_to(tilt, (len(path), 3))
+        if level is not None:
+            angles = joint_spline(tilt, (len(path), level))
+        for waypoint, angle in zip(path, angles, strict=True):
+            arm = solve(robot, arm, waypoint, Rotation.from_rotvec(angle, degrees=True).as_matrix())
             append(label, [np.r_[arm, fingers]])
         point = path[-1]
+        tilt = angles[-1]
 
     append("Ready", [home] * 20)
     append("Reach", joint_spline(home, (100, np.r_[arm, OPEN])))
@@ -94,14 +101,14 @@ def plan(robot):
     for i, (target, correction) in enumerate(zip(TARGETS, offsets, strict=True), 1):
         press = np.r_[START[1, :2] + target + correction, 22.0]
         over = press + [0, 0, 46]
-        follow(f"Align {i}", GRIP, (54 if i == 1 else 46, over))
+        follow(f"Align {i}", GRIP, (54 if i == 1 else 46, over), level=None if i == 1 else [0.6, 0.2, 0])
         follow(f"Lower {i}", GRIP, (35, press + [0, 0, 8]))
         follow(f"Press {i}", GRIP, (25, press))
         append(f"Dwell {i}", [np.r_[arm, GRIP]] * 21)
         follow(f"Lift {i}", GRIP, (16, press + [0, 0, 9]), (32, over))
 
     rest = np.array([-1.4, 3.9, 0.0])
-    follow("Return stamp", GRIP, (76, rest + [0, 0, 68]))
+    follow("Return stamp", GRIP, (76, rest + [0, 0, 68]), level=np.zeros(3))
     follow("Lower stamp", GRIP, (44, rest + [0, 0, 8]))
     follow("Set down", GRIP, (25, rest))
     append("Rest", [np.r_[arm, GRIP]] * 10)

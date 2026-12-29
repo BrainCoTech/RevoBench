@@ -10,8 +10,8 @@ from scipy.spatial.transform import Rotation
 
 # x, reference grasp height, seated height, and three pad increments in mm.
 STATIONS = (
-    (-0.213, 0.879, 0.8835, (5.0, 3.0, 3.0)),
-    (0.024, 0.8717, 0.857, (10.0, 9.0, 10.0)),
+    (-0.213, 0.879, 0.8835, (4.5, 2.1, 2.8)),
+    (0.024, 0.8717, 0.845, (10.0, 9.0, 10.0)),
     (0.205, 0.869, 0.835, (5.0, 3.5, 3.5)),
 )
 # Damping/stiffness in control ticks, shared RevoTron absolute-position servos.
@@ -80,14 +80,20 @@ class Grasp:
 
     def pick(self, home):
         approach, down, close, lift = (70, 36, 32, 40) if self.index == 0 else (50, 28, 30, 34)
+        bottom = (0.83525, 0.8351, 0.8345)[self.index]
+        # Descend with the open fingers above the fixture. Ease the pads
+        # down to grasp height as they close around the workpiece.
+        hover = bottom + (0.0 if self.index == 2 else 0.003)
         above = self.pose(0.472, 0.9065, grip=-0.009)
         path = list(home + ramp(approach)[:, None] * (above - home))
-        path.extend(self.pose(0.472, 0.9065 - 0.072 * f, grip=-0.009) for f in ramp(down))
+        path.extend(
+            self.pose(0.472, 0.9065 + (hover - 0.9065) * f, grip=-0.009) for f in ramp(down)
+        )
         for i in range(1, close + 1):
-            path.append(
-                self.pose(0.472, 0.8345, grip=-0.009 + (0.009 + self.grip) * smooth(i / 24))
-            )
-        path.extend(self.pose(0.472, 0.8345 + 0.078 * f) for f in ramp(lift))
+            z = hover + (bottom - hover) * smooth(i / 16)
+            grip = -0.009 + (0.009 + self.grip) * smooth(i / 24)
+            path.append(self.pose(0.472, z, grip=grip))
+        path.extend(self.pose(0.472, bottom + (0.9125 - bottom) * f) for f in ramp(lift))
         return segment(path)
 
     def carry(self):
