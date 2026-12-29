@@ -11,7 +11,15 @@ from unittest.mock import Mock, patch
 import numpy as np
 from pxr import Usd, UsdUtils
 
-from revobench.tabletop import PAIRS, TASKS, roll_motion, roller_sponge_motion
+from revobench.tabletop import (
+    PAIRS,
+    TASKS,
+    concert_cello_motion,
+    concert_harp_motion,
+    roll_motion,
+    roller_sponge_motion,
+)
+from revobench.tabletop.concert_harp_model import STRINGS as HARP_STRINGS
 from revobench.tabletop.verify_roller_sponge import HZ, SUBSTEPS, TASK, reporting_names
 
 ROOT = Path(__file__).resolve().parents[1] / "src/revobench"
@@ -27,10 +35,14 @@ def make_task(scene):
     robot = Mock()
     robot.stage = Usd.Stage.Open(str(ROOT / "scenes" / f"{scene}.usda"))
     robot.ids = np.arange(56).reshape(2, 28)
+    robot.bounds = np.stack([np.full((2, 28), -3.2), np.full((2, 28), 3.2)], axis=-1)
     robot.meta.link_names = sorted(reporting_names())
     robot.meta.dof_names = range(56)
+    robot.hand.get_rest_offsets.return_value = np.zeros(66)
+    robot.hand.get_contact_offsets.return_value = np.full(66, 0.00025)
     body = robot.view.create_rigid_body_view.return_value
     body.count = 1
+    body.prim_paths = ["/Objects/" + name for name in HARP_STRINGS]
     body.get_masses.return_value = np.array([[0.1]])
     body.get_coms.return_value = body.get_transforms.return_value = np.zeros((1, 7))
     body.get_velocities.return_value = np.zeros((1, 6))
@@ -65,8 +77,14 @@ def make_task(scene):
     def schemas(prim):
         return prim.GetMetadata("apiSchemas").GetAppliedItems()
 
-    planners = {"proposal_43_roll_and_catch": roll_motion, TASK: roller_sponge_motion}
+    planners = {
+        "proposal_43_roll_and_catch": roll_motion,
+        TASK: roller_sponge_motion,
+        "concert_harp": concert_harp_motion,
+        "concert_cello": concert_cello_motion,
+    }
     planner = planners.get(scene, sys.modules[controller.__module__])
+    plan_result = (np.zeros((2, 28)), []) if scene == "concert_cello" else []
     physics = SimpleNamespace(BODY="/revotron_bimanual", STEP=1 / 480)
     cache = UsdUtils.StageCache.Get()
     robot.sid = cache.Insert(stage)
@@ -74,7 +92,7 @@ def make_task(scene):
         with (
             patch.dict(sys.modules, {"revobench.physics": physics}),
             patch.object(Usd.Prim, "GetAppliedSchemas", schemas),
-            patch.object(planner, "plan", return_value=[]),
+            patch.object(planner, "plan", return_value=plan_result),
         ):
             return controller(robot)
     finally:
@@ -83,7 +101,7 @@ def make_task(scene):
 
 class TabletopKit(unittest.TestCase):
     def test_all_controller_interfaces(self):
-        self.assertEqual(len(TASKS), 25)
+        self.assertEqual(len(TASKS), 31)
         for scene in TASKS:
             with self.subTest(scene=scene):
                 task = make_task(scene)

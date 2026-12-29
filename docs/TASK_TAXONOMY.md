@@ -93,10 +93,10 @@ Each row counts tasks once, including those without stages. 每行按任务计�
 
 | DTCH | 1 | 2 | 3 | 4 | Total / 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| D | 19 | 40 | 7 | 4 | 70 |
-| T | 4 | 37 | 29 | 0 | 70 |
-| C | 23 | 14 | 27 | 6 | 70 |
-| H | 17 | 45 | 7 | 1 | 70 |
+| D | 19 | 44 | 9 | 4 | 76 |
+| T | 4 | 37 | 35 | 0 | 76 |
+| C | 23 | 16 | 29 | 8 | 76 |
+| H | 17 | 50 | 8 | 1 | 76 |
 
 ## Required scoring workflow · 贡献者与 Coding Agent 强制评分流程
 

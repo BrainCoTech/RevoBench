@@ -232,6 +232,40 @@
         "continuous_regulation"
       ]
     },
+    "concert_cello": {
+      "D": 3,
+      "T": 3,
+      "C": 4,
+      "H": 2,
+      "code": "D3-T3-C4-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Left index through little fingers stop distinct string positions while right fingers stabilize the free 6-DoF bow.",
+        "T": "Continuous regulation of bow normal force, transverse speed and stopping contact keeps the strings sounding without slip.",
+        "C": "Left-hand stopping and right-hand bowing across string crossings and stroke reversals couple continuously in real time.",
+        "H": "A prescribed 16-note Bach Prelude motif follows one ordered bowing and stopping sequence without temporary staging."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "concert_harp": {
+      "D": 3,
+      "T": 3,
+      "C": 2,
+      "H": 2,
+      "code": "D3-T3-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Thumb, index, middle and ring fingers on each hand independently deflect, release and close into the palm across 32 strings while keeping the little finger clear.",
+        "T": "Regulate fingertip deflection and release across elastic string spans without brushing adjacent strings or double-striking.",
+        "C": "Left-hand bass accompaniment and right-hand treble melody pluck independent strings on a fixed harp frame.",
+        "H": "A prescribed multi-bar Canon in D sequence executes 42 ordered bass and melody plucks."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
     "cube_reorient": {
       "D": 4,
       "T": 3,
@@ -629,6 +663,23 @@
         "T": "Correct tilt continuously from the measured face orientation while maintaining support. At least two fingertips on each hand must remain loaded at the final alignment check.",
         "C": "Each hand holds a separate die and has its own face target.",
         "H": "Each Turn starts independently with both dice showing 1 and ends with the requested pair facing up."
+      },
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
+    "drumkit": {
+      "D": 2,
+      "T": 3,
+      "C": 2,
+      "H": 2,
+      "code": "D2-T3-C2-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Both hands hold free 6-DoF drumsticks in a full-wrap matched grip resisting repeated rebound torque.",
+        "T": "Continuously maintain grip preload and absorb recoil across 54 drum and cymbal strikes without stick drift or release.",
+        "C": "Left and right hands drive independent free drumsticks on separate snare, tom and cymbal voices in time.",
+        "H": "A prescribed 54-hit rock groove coordinates four percussion voices across repeated bars."
       },
       "rua_tags": [
         "continuous_regulation"
@@ -1900,6 +1951,39 @@
         "multi_step_planning"
       ]
     },
+    "putt_golf_ball": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Both hands wrap the flat-front paddle grip along the palm lifeline with straight thumbs resisting putter head torque.",
+        "T": "Regulate bilateral grip contact and face alignment through lift-off, backswing and a single crisp strike without sole drag.",
+        "C": "Both hands share the weight and pendulum torque of one rigid free putter throughout the stroke.",
+        "H": "Acquire and lift the free putter, address the ball, then execute the pendulum putt into the cup."
+      },
+      "stages": [
+        {
+          "name": "Grip and address",
+          "D": 2,
+          "T": 2,
+          "C": 3,
+          "rationale": "Seat both palms and curled fingers around the free putter and lift the sole clear behind the ball."
+        },
+        {
+          "name": "Backswing and putt",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Rock both arms together on a pendulum arc and impart one clean impulse that rolls the ball into the cup."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
+    },
     "rotate_knob": {
       "D": 2,
       "T": 3,
@@ -2101,6 +2185,47 @@
         "multi_step_planning"
       ]
     },
+    "tie_cow_hitch": {
+      "D": 2,
+      "T": 3,
+      "C": 4,
+      "H": 3,
+      "code": "D2-T3-C4-H3",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Multi-finger grasps guide a 10 mm 60-link articulated braided rope through the bight and pull both tails taut.",
+        "T": "Continuously regulate rope tension, friction and seating pressure while threading and cinching the knot to lock against tugs.",
+        "C": "Both hands apply coupled opposing tension and maintain open loop geometry simultaneously on a deformable rope.",
+        "H": "Three ordered stages preserve an uninterrupted topological loop over the timber rail through threading, exchange and cinching."
+      },
+      "stages": [
+        {
+          "name": "Loop and thread",
+          "D": 2,
+          "T": 3,
+          "C": 4,
+          "rationale": "Hold the bight open over the timber rail while guiding both free tails through the loop once."
+        },
+        {
+          "name": "Exchange and seat",
+          "D": 2,
+          "T": 3,
+          "C": 4,
+          "rationale": "Transfer tail control cleanly without collapsing the hitch topology and draw the collar flush against the rail."
+        },
+        {
+          "name": "Cinch and lock",
+          "D": 2,
+          "T": 3,
+          "C": 4,
+          "rationale": "Pull both tails tight under balanced tension so the hitch holds through hands-free rest and multi-directional tugs."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation",
+        "multi_step_planning"
+      ]
+    },
     "type_text": {
       "D": 1,
       "T": 2,
@@ -2114,6 +2239,39 @@
         "C": "The two index fingers operate separate keys, including Shift and the character key.",
         "H": "The requested prefix must match after every character, including ordered modifier strokes."
       }
+    },
+    "unroll_bamboo_mat": {
+      "D": 2,
+      "T": 3,
+      "C": 3,
+      "H": 2,
+      "code": "D2-T3-C3-H2",
+      "tactile_status": "estimated",
+      "rationale": {
+        "D": "Multi-finger palm-down contacts press and advance the curved 42-slat bamboo roll without slipping over the crest.",
+        "T": "Continuously regulate downward normal load and forward push force against passive inter-slat hinge resistance across two strokes.",
+        "C": "Both hands share the spreading load symmetrically across the wide roll so the mat unrolls straight.",
+        "H": "Unroll the first half to a stable residual coil, then reposition behind the roll for a second loaded push to finish flattening."
+      },
+      "stages": [
+        {
+          "name": "First push",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Press and roll the first half of the 42 slats flat while leaving a stable coiled residual roll."
+        },
+        {
+          "name": "Reposition and finish push",
+          "D": 2,
+          "T": 3,
+          "C": 3,
+          "rationale": "Re-engage behind the residual coil and push the remaining slats completely flat on the table."
+        }
+      ],
+      "rua_tags": [
+        "continuous_regulation"
+      ]
     },
     "wooden_labyrinth": {
       "D": 2,

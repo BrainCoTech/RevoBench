@@ -241,7 +241,7 @@ class RecipeTests(unittest.TestCase):
             for path in (SRC / "scenes").glob("*.usda")
             if self.panel.has_skills(path.stem)
         }
-        self.assertEqual(len(registered), 70)
+        self.assertEqual(len(registered), 76)
         self.assertSetEqual(set(recorder.ALL_RECIPES), registered)
         self.assertSetEqual(set(recorder.TABLETOP), set(self.panel.TABLETOP_TASKS))
         self.assertEqual(recorder.parse_args([]).scenes, list(recorder.RECIPES))

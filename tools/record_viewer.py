@@ -103,6 +103,12 @@ TABLETOP = {
     "proposal_75_can_pyramid": "Stack cans",
     "proposal_76_utensil_safe_handover": "Hand over knife safely",
     "proposal_91_loaded_skillet_support": "Move loaded skillet",
+    "putt_golf_ball": "Bimanual golf putt",
+    "unroll_bamboo_mat": "Unroll bamboo mat",
+    "tie_cow_hitch": "Tie cow hitch",
+    "drumkit": "Rock Groove",
+    "concert_harp": "Play Canon in D",
+    "concert_cello": "Bach · BWV 1007",
 }
 
 ALL_RECIPES = {

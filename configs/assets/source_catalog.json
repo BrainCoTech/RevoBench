@@ -1,6 +1,6 @@
 {
-  "selection": "v35.json",
-  "selection_sha256": "4592ab78b872f4f37b595fb2723acf51b3dcae3be51700fb1827da5ff5d2cd37",
+  "selection": "v36.json",
+  "selection_sha256": "0fc468fdb565eef3ffc90e03441fabc067d2233215bc1d161a159167be226d3d",
   "restore": "Restore the v35 source tree or matching wheel with all relative paths under revobench/ intact. Run python tools/asset_sources.py check --usd from the source root. The v35 manifest defines the current files and hashes. Earlier source records describe their own revisions, including retired assets.",
   "sources": [
     {
@@ -1193,6 +1193,123 @@
       "license": "Apache-2.0 for the project-authored parameters. No rights in the source demonstrations are conveyed.",
       "processing": "Solve a shared wrist pose and five thumb/index configurations around opposing hex faces under the public joint limits. Fit radial pad displacements and calibrate independent MT preload feedback with Isaac Sim 5.1. Adjust ring and little finger clearance for the 40-tooth gear. Keep the gear and plug carry residuals.",
       "restore": "Restore the v2 parameter file from the v32 source selection or matching wheel and verify with python tools/asset_sources.py check. The original v1 file remains available for previous controllers."
+    },
+    {
+      "id": "putt_golf_ball_v36",
+      "acquisition": "Project-authored standing indoor putting green, 68-prism recessed cup, milled mallet putter with flat-front paddle grip, and dimpled golf ball.",
+      "upstream": "RevoBench project-authored tabletop asset built by tools/build_putt_golf_ball.py.",
+      "revision": {
+        "version": 36,
+        "files": {
+          "models/putt_golf_ball.usdc": "306b18023fa334db66aa7f335d1aa8df15ef7a4418369f61fb530364c79e0bcf",
+          "models/putt_golf_ball_physics.usdc": "f8f51a8dd3efbd1bdb08c55e1b9b3c19c060fbfa7094b5a3be981e0406094ebb",
+          "scenes/putt_golf_ball.usda": "51fef74b2f326022fb6299a84ff9c98b674a5cfcd33eecc90ecbcde4043928e6",
+          "textures/putt_golf_ball_milled.png": "6f9380d0ef210c9773aa4e5fe93d67dc8aa878ef0611677ff9dc62a6f69a8bcc",
+          "textures/putt_golf_ball_rubber.png": "fe70a4b8eb6f2e61c7de19df0b38328dac7e1e3eeafcd235180262f8f729a696",
+          "textures/putt_golf_ball_turf.png": "5962a9a9d5c47ce3b2e9e728c4d57dd5bc4f0d76a3028bfd33bc6b88c38d6836"
+        }
+      },
+      "license": "Apache-2.0",
+      "processing": "Constructed with matching visual and PhysX collision geometry for 480 Hz CPU TGS simulation.",
+      "restore": "Restore from the v36 source tree or matching wheel and verify with python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "unroll_bamboo_mat_v36",
+      "acquisition": "Project-authored 42-slat articulated bamboo roll with passive inter-slat revolute hinges and woven bamboo texture.",
+      "upstream": "RevoBench project-authored tabletop asset built by tools/build_unroll_bamboo_mat.py.",
+      "revision": {
+        "version": 36,
+        "files": {
+          "models/unroll_bamboo_mat.usdc": "db43df2c6d08a22b39f63415e9e80a2ec225d71dc985e135c52cdd8ba829d2e2",
+          "models/unroll_bamboo_mat_physics.usdc": "51bb200b8d0dfb16b2106e2edf77e291ffd16adfd27375c02d00c39fb63f7303",
+          "scenes/unroll_bamboo_mat.usda": "141990ef47882be69391332d1677903499064cc2826717bec4bc6913f81c5e79",
+          "textures/unroll_bamboo_mat_bamboo.png": "413419e295e5c2053fc02bc8ef590c35c08168445ddf8db0907002b881bd1d38"
+        }
+      },
+      "license": "Apache-2.0",
+      "processing": "Constructed with matching visual and PhysX collision geometry for 480 Hz CPU TGS simulation.",
+      "restore": "Restore from the v36 source tree or matching wheel and verify with python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "tie_cow_hitch_v36",
+      "acquisition": "Project-authored 10 mm 60-link braided navy-and-flax rope with passive D6 joints, timber hitch rail with brass collars, and double-precision motion table.",
+      "upstream": "RevoBench project-authored tabletop asset built by src/revobench/tabletop/tie_cow_hitch_geometry.py.",
+      "revision": {
+        "version": 36,
+        "files": {
+          "models/tie_cow_hitch.usdc": "bbec1ac5d89ca594f5b5475d1afbd924734248d476faafcd77ded909d3246237",
+          "models/tie_cow_hitch_motion.usdc": "edd55b138f8b37726c8126cd3146bb45d8486da27afce54edf3f985f5cf458df",
+          "models/tie_cow_hitch_physics.usdc": "d212242d76e065fa3960a645709bc8a56103be1dd68446579c6037e238900176",
+          "scenes/tie_cow_hitch.usda": "d30cd7eec31beca3dd7f2eeb6278394e00419dd69a6de0858096fbcf8bcc4731",
+          "textures/tie_cow_hitch_Antique.png": "6ecd6cb37065c6e48ba6ba12b7254b654d2dbc9219672c5688ec114650d3682f",
+          "textures/tie_cow_hitch_BraidNormal.png": "7e28cfe13a69633a1c4dc365d87caa93e5b2ecd85278f5c4e4d1f94378b05f57",
+          "textures/tie_cow_hitch_Flax.png": "2308891de87bc4495907205b2864728ec0dd5471bc77abab8a27997573c3c3da",
+          "textures/tie_cow_hitch_FlaxEnd.png": "3d4a9b204c226a2fd177712f7582b1d89ff0681c4351f2b933742b554bd66f4c",
+          "textures/tie_cow_hitch_FlaxThread.png": "1d3d45902e65520e3e0804279215e4ba071f5eceae155cc5ccb65d227b5deee8",
+          "textures/tie_cow_hitch_Gold.png": "d21598fe2945f112d9b23bb77312ddcb7979fe356a201d4d7ff08911f0ca52bd",
+          "textures/tie_cow_hitch_Grain.png": "4c371f04b88e8f9b90566d1063cc26bd213824fb5a14b4cf4b778ec3a4c4c6cd",
+          "textures/tie_cow_hitch_Navy.png": "485693c096d0d4853e44af86bd20d72f5fb81e77f5931aad0a461562f50acdc6",
+          "textures/tie_cow_hitch_NavyEnd.png": "dc04337e25c5dcc59459b3ec286bb315f523b041bad65b08625414d62bb5da9d",
+          "textures/tie_cow_hitch_NavyThread.png": "80790e6cb69d157a88d5acb5febd294a3454f64fd51b3670061df25d8b016721",
+          "textures/tie_cow_hitch_Teak.png": "53e1a24d29ff56d7d6731c2fe8ad3a9be15c6c613c0bf5138a70c7a9bb9e0139",
+          "textures/tie_cow_hitch_Walnut.png": "cc005aefd962187060acb8d62a1ac2bc0a64e8bdc3955cc9db89c056475676dc"
+        }
+      },
+      "license": "Apache-2.0",
+      "processing": "Constructed with matching visual and PhysX collision geometry for 480 Hz CPU TGS simulation.",
+      "restore": "Restore from the v36 source tree or matching wheel and verify with python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "drumkit_v36",
+      "acquisition": "Project-authored free 5A drumsticks and four-piece passive PhysX drumkit (snare, floor tom, crash, and ride cymbals).",
+      "upstream": "RevoBench project-authored tabletop asset built by tools/build_drumkit.py.",
+      "revision": {
+        "version": 36,
+        "files": {
+          "models/drumkit.usdc": "fa1ef4374a0ef16608db23f093b4a65cabd7a3169fc9596f60ebae9d20fb7943",
+          "models/drumkit_physics.usdc": "bebb9e97c4eeb4260302e4787dda95fbfe5121838caa5cd6acd37899b7449ee0",
+          "scenes/drumkit.usda": "8bee69abbac0bd01544b713b9df658c9fec3ba68b89e6733a302d17c92d88e4b",
+          "textures/drumkit.png": "115e2291d27fcf821a786d41482422ff5fd65f2c5566804c1bc53a94077d69e8"
+        }
+      },
+      "license": "Apache-2.0",
+      "processing": "Constructed with matching visual and PhysX collision geometry for 480 Hz CPU TGS simulation.",
+      "restore": "Restore from the v36 source tree or matching wheel and verify with python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "concert_harp_v36",
+      "acquisition": "Project-authored 32-string passive dynamic concert harp (64 rigid string spans and 96 passive joints) with maple and walnut grain textures.",
+      "upstream": "RevoBench project-authored tabletop asset built by tools/build_concert_harp.py.",
+      "revision": {
+        "version": 36,
+        "files": {
+          "models/concert_harp.usdc": "2c373c18fd2b8249f31a14d490457c550f19f1d77e8bec5a6d7eb336a2f790a1",
+          "models/concert_harp_physics.usdc": "b79366e4a9ca37635d2865b7639fb745ceb129af6e7981a5b2b25752766fbda3",
+          "scenes/concert_harp.usda": "dd97c92e48370203fd94adb3911daf8dda200a7f93b9f550ac306275dab8a738",
+          "textures/concert_harp_Maple.png": "aea09f195a652fe2af06664547d012ae0250d512afb1fcf56c2df716b5ce71e0",
+          "textures/concert_harp_Walnut.png": "d53d82fee4eeb351c9979c4d2badb0135279d18e5e4674bd4d01c68630467a57"
+        }
+      },
+      "license": "Apache-2.0",
+      "processing": "Constructed with matching visual and PhysX collision geometry for 480 Hz CPU TGS simulation.",
+      "restore": "Restore from the v36 source tree or matching wheel and verify with python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "concert_cello_v36",
+      "acquisition": "Project-authored 4/4 concert cello on a passive 2-DoF endpin socket, free 6-DoF bow, and spruce top texture.",
+      "upstream": "RevoBench project-authored tabletop asset built by tools/build_concert_cello.py.",
+      "revision": {
+        "version": 36,
+        "files": {
+          "models/concert_cello.usdc": "7acd0a71fb0c1419c9ec71613ac97674803b6f13e74f7ffb70f5ec491c9a2da2",
+          "models/concert_cello_physics.usdc": "fac2020807b2bfbf679527faea5e9e7665919d9a911079b1eb626acb8c377495",
+          "scenes/concert_cello.usda": "b8c9c147275e83d9cbb9e1ad933022a627a7d617f26fc15b2d32513c9d2d34a4",
+          "textures/concert_cello_spruce.png": "4e26d5013afc0ba72fa91e7efee99d4d473d276e110adebe8c5c167971285fc0"
+        }
+      },
+      "license": "Apache-2.0",
+      "processing": "Constructed with matching visual and PhysX collision geometry for 480 Hz CPU TGS simulation.",
+      "restore": "Restore from the v36 source tree or matching wheel and verify with python tools/asset_sources.py check --usd."
     }
   ]
 }

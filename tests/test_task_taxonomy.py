@@ -155,7 +155,7 @@ class RepositoryTaxonomy(unittest.TestCase):
         cls.rubric = (taxonomy.ROOT / taxonomy.RUBRIC).read_text(encoding="utf-8")
 
     def test_complete_repository(self):
-        self.assertEqual(len(self.tasks), 70)
+        self.assertEqual(len(self.tasks), 76)
         self.assertNotIn("real2sim_desk_tidy", self.tasks)
         self.assertNotIn("fold_glasses", self.tasks)
         self.assertNotIn("cup_hang", self.tasks)

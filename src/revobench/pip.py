@@ -529,6 +529,47 @@ PIP_SPECS = {
         CameraView((-0.294, 0.843, 0.992), (0.01, 0.48, 0.91), 38),
         pullback=0.6,
     ),
+    "putt_golf_ball": PipSpec(
+        "Grip & ball",
+        CameraView((0.28, 1.38, 0.92), (-0.06, 0.42, 0.56), 24),
+        stage_views={
+            "Putt": CameraView((0.35, 1.00, 0.44), (-0.04, 0.42, 0.16), 28),
+            "Watch ball": CameraView((-0.30, 0.96, 0.62), (-0.77, 0.42, 0.12), 28),
+        },
+        active_stages=(
+            "Surround grip",
+            "Close hands",
+            "Lift",
+            "Address",
+            "Backswing",
+            "Putt",
+            "Follow through",
+            "Lift clear",
+            "Watch ball",
+        ),
+    ),
+    "unroll_bamboo_mat": PipSpec(
+        "Mat roll",
+        CameraView((-0.46, 0.94, 1.18), (0.0, 0.56, 0.86), 28),
+        pullback=1.25,
+    ),
+    "tie_cow_hitch": PipSpec(
+        "Knot wrap",
+        CameraView((0.34, 0.88, 1.18), (0.0, 0.41, 1.07), 28),
+        pullback=1.45,
+    ),
+    "drumkit": PipSpec(
+        "Sticks & kit",
+        CameraView((0.08, 1.24, 1.82), (0.0, 0.64, 0.86), 22),
+    ),
+    "concert_harp": PipSpec(
+        "String plucks",
+        CameraView((-0.78, 1.02, 1.24), (0.0, 0.54, 1.06), 28),
+    ),
+    "concert_cello": PipSpec(
+        "Bow & strings",
+        CameraView((-0.62, 1.16, 1.04), (-0.12, 0.44, 0.84), 28),
+    ),
 }
 
 

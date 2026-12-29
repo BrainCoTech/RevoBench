@@ -2,13 +2,13 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-70%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-76%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
 [![Website](https://img.shields.io/badge/Project-Website-2EA44F?style=for-the-badge)](https://braincotech.github.io/revobench-web/)
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[**70 built-in scenes · 70 native viewer recordings (1× with adaptive PiP)**](docs/TASK_VIDEOS.md)<br>
-[All 70 viewer recordings](docs/TASK_VIDEOS.md#viewer-skills) · [Blender archive (24 listed clips at 1.5×)](docs/TASK_VIDEOS.md#blender-25)
+[**76 built-in scenes · native viewer recordings (1× with adaptive PiP)**](docs/TASK_VIDEOS.md)<br>
+[Published viewer recordings](docs/TASK_VIDEOS.md#viewer-skills) · [Blender archive (24 listed clips at 1.5×)](docs/TASK_VIDEOS.md#blender-25)
 
 [Tasks & Skills Catalog](docs/TASKS.md) · [Task Taxonomy & DTCH Rubric](docs/TASK_TAXONOMY.md) · [Contributing](CONTRIBUTING.md) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 
@@ -16,7 +16,7 @@
 
 This repository contains an interactive viewer built on Isaac Sim. Run `revobench visualize` on Ubuntu to control RevoTron’s arms and fingers with your mouse or run a built-in skill. Watch the motion from the head and wrist cameras, then switch to the tactile panel to see where the fingertips make contact and how pressure shifts across the fingers and palms.
 
-Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 70 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
+Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 76 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
 
 [![RevoTron holding a cube in its right hand, with fingertip and palm readings on the right and motion controls below](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
@@ -38,7 +38,7 @@ revobench visualize
 
 The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **70 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 70 task IDs & screenshots](docs/TASKS.md)):
+The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **76 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 76 task IDs & screenshots](docs/TASKS.md)):
 
 ```bash
 revobench visualize --list
@@ -67,16 +67,16 @@ Every bundled scene is annotated with a four-axis **DTCH** capability profile (`
 
 | Axis | Capability rated (`1` → `4`) | L1 | L2 | L3 | L4 | Total |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **D · Dexterity** | Fixed grip / push → multi-finger stability → distinct finger roles → active in-hand motion | 19 | 40 | 7 | 4 | 70 |
-| **T · Tactile demand** | Visual geometry suffices → discrete contact/stop → continuous load/slip control → hidden-property probing | 4 | 37 | 29 | 0 | 70 |
-| **C · Coordination** | Single-hand → independent dual-hand → bracing / shared carry / handover → real-time bidirectional coupling | 23 | 14 | 27 | 6 | 70 |
-| **H · Horizon & state** | Single goal → short linked sequence → ≥3 stages with preserved state/buffer → constrained planning/recovery | 17 | 45 | 7 | 1 | 70 |
+| **D · Dexterity** | Fixed grip / push → multi-finger stability → distinct finger roles → active in-hand motion | 19 | 44 | 9 | 4 | 76 |
+| **T · Tactile demand** | Visual geometry suffices → discrete contact/stop → continuous load/slip control → hidden-property probing | 4 | 37 | 35 | 0 | 76 |
+| **C · Coordination** | Single-hand → independent dual-hand → bracing / shared carry / handover → real-time bidirectional coupling | 23 | 16 | 29 | 8 | 76 |
+| **H · Horizon & state** | Single goal → short linked sequence → ≥3 stages with preserved state/buffer → constrained planning/recovery | 17 | 50 | 8 | 1 | 76 |
 
 See the [**Task Taxonomy & DTCH Rubric**](docs/TASK_TAXONOMY.md) for level definitions, calibration veto rules, and public anchors; [**configs/tasks/dtch_scores.json**](configs/tasks/dtch_scores.json) for machine-readable scores, stages, and rationales; and [**docs/TASKS.md**](docs/TASKS.md) to browse every task with its DTCH code.
 
 ## Skills
 
-[![Browse all 70 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2070%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![Browse all 76 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2076%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
 
 Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. Scenes with **Run All** / **Finish All** can chain all remaining steps continuously while preserving physical state between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
 
@@ -91,6 +91,8 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Carry Dutch Oven](docs/TASKS.md#carry_dutch_oven) | `carry_dutch_oven` | Carry Pot |
 | [Coffee Handle Turn](docs/TASKS.md#coffee_handle_turn) | `coffee_handle_turn` | Unlock & Relock |
 | [Coin Roll](docs/TASKS.md#coin_roll) | `coin_roll` | Left Hand / Right Hand + Roll Left, Roll Right, Toss to L, Toss to R |
+| [Concert Cello](docs/TASKS.md#concert_cello) | `concert_cello` | Bach · BWV 1007 |
+| [Concert Harp](docs/TASKS.md#concert_harp) | `concert_harp` | Play Canon in D |
 | [Cube · Single Hand](docs/TASKS.md#cube_reorient) | `cube_reorient` | Examples / Random 3 / Random 6 → Scramble → Solve |
 | [Scrub Cup Interior](docs/TASKS.md#daily_tabletop_scrub_cup_interior) | `daily_tabletop_scrub_cup_interior` | Scrub cup interior |
 | [Sweep Waste Into Dustpan](docs/TASKS.md#daily_tabletop_sweep_waste_into_dustpan) | `daily_tabletop_sweep_waste_into_dustpan` | Sweep into Pan |
@@ -103,6 +105,7 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Desk Pens](docs/TASKS.md#desk_pens) | `desk_pens` | Run All / Finish All or Cap & Store → Blue Pen → Amber Pen → Green Pen |
 | [DJ Turntable](docs/TASKS.md#dj_turntable) | `dj_turntable` | DJ Set |
 | [Double Dice Reorient](docs/TASKS.md#double_dice_reorient) | `double_dice_reorient` | Left (1–6), Right (1–6) → Turn |
+| [Drumkit](docs/TASKS.md#drumkit) | `drumkit` | Rock Groove |
 | [Fasten Screw](docs/TASKS.md#fasten_screw) | `fasten_screw` | Pick Up → Fasten → Dock |
 | [Folder Store Pen](docs/TASKS.md#folder_store_pen) | `folder_store_pen` | Lift Pen → Open → Store Pen → Close |
 | [Fridge Drinks](docs/TASKS.md#fridge_drinks) | `fridge_drinks` | Open Door → Take Orange → Take Lime → Close Door |
@@ -146,13 +149,16 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Utensil Safe Handover](docs/TASKS.md#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | Hand over knife safely |
 | [Loaded Skillet Support](docs/TASKS.md#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | Move loaded skillet |
 | [Pull Jenga Block](docs/TASKS.md#pull_jenga_block) | `pull_jenga_block` | Probe → Extract → Stack |
+| [Putt Golf Ball](docs/TASKS.md#putt_golf_ball) | `putt_golf_ball` | Bimanual golf putt |
 | [Rotate Knob](docs/TASKS.md#rotate_knob) | `rotate_knob` | Turn Knob |
 | [Slide Utility Knife](docs/TASKS.md#slide_utility_knife) | `slide_utility_knife` | Extend and Retract |
 | [Solve Burr Puzzle](docs/TASKS.md#solve_burr_puzzle) | `solve_burr_puzzle` | Brace → Pull Key → Park Key → Lift Post |
 | [SOP Lab Pipetting](docs/TASKS.md#sop_lab_pipetting) | `sop_lab_pipetting` | Pick Up → Press → Dock |
 | [Stack Blocks](docs/TASKS.md#stack_blocks) | `stack_blocks` | Stack Cylinder → Stack Cube |
 | [Swap DSLR Lens](docs/TASKS.md#swap_dslr_lens) | `swap_dslr_lens` | Remove 50mm → Mount 85mm |
+| [Tie Cow Hitch](docs/TASKS.md#tie_cow_hitch) | `tie_cow_hitch` | Tie cow hitch |
 | [Type Text](docs/TASKS.md#type_text) | `type_text` | Text field → Type |
+| [Unroll Bamboo Mat](docs/TASKS.md#unroll_bamboo_mat) | `unroll_bamboo_mat` | Unroll bamboo mat |
 | [Wooden Labyrinth](docs/TASKS.md#wooden_labyrinth) | `wooden_labyrinth` | Lift Board → Guide Marble → Set Down |
 
 ## Cameras and touch

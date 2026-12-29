@@ -2,13 +2,13 @@
 
 [English](README.md) | **简体中文**
 
-[![RevoBench 70 个任务与技能总览](https://img.shields.io/badge/RevoBench-70%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
+[![RevoBench 76 个任务与技能总览](https://img.shields.io/badge/RevoBench-76%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
 [![RevoBench 官网](https://img.shields.io/badge/RevoBench-%E5%AE%98%E7%BD%91-2EA44F?style=for-the-badge)](https://braincotech.github.io/revobench-web/)
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[**70 个内置场景 · 全部 70 项原生查看器录像（1× 自适应 PiP）**](docs/TASK_VIDEOS.md)<br>
-[全部 70 项查看器录像](docs/TASK_VIDEOS.md#viewer-skills) · [Blender 历史存档（列出 24 条，1.5 倍速）](docs/TASK_VIDEOS.md#blender-25)
+[**76 个内置场景 · 原生查看器录像（1× 自适应 PiP）**](docs/TASK_VIDEOS.md)<br>
+[已发布查看器录像](docs/TASK_VIDEOS.md#viewer-skills) · [Blender 历史存档（列出 24 条，1.5 倍速）](docs/TASK_VIDEOS.md#blender-25)
 
 [任务与技能总览](docs/TASKS.zh-CN.md) · [任务能力分类与 DTCH 评分规范](docs/TASK_TAXONOMY.md) · [贡献指南](CONTRIBUTING.md) · [RevoBench 官网](https://braincotech.github.io/revobench-web/) · [跨场景操作演示](https://braincotech.github.io/revobench-web/#scenes) · [发布路线图](#release-roadmap)
 
@@ -16,7 +16,7 @@
 
 本仓库提供基于 Isaac Sim 的交互式查看器。在 Ubuntu 上运行 `revobench visualize`，就可以用鼠标控制 RevoTron 的双臂和手指，也可以让机器人执行内置技能。你可以从头部和腕部相机观察双手的动作，再切到触觉面板，查看指尖的接触位置，以及手指和掌面的压力分布如何随动作变化。
 
-查看完整的[**任务与技能总览**](docs/TASKS.zh-CN.md)，了解全部 70 个内置场景的截图、技能按钮与使用说明；也可以在官网的[任务库](https://braincotech.github.io/revobench-web/#tasks)查看最新进展。
+查看完整的[**任务与技能总览**](docs/TASKS.zh-CN.md)，了解全部 76 个内置场景的截图、技能按钮与使用说明；也可以在官网的[任务库](https://braincotech.github.io/revobench-web/#tasks)查看最新进展。
 
 [![机器人右手握住魔方，右侧显示十指标记位移、接触深度和双手压阻点阵，下方是手动控制与技能按钮](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
@@ -36,7 +36,7 @@ python -m pip install -e .
 revobench visualize
 ```
 
-查看器默认打开 `install_dimm_power_on`，仅用于交互式可视化。你可以在 GitHub Releases 下载[预渲染的任务视频](docs/TASK_VIDEOS.md)；数据录制、轨迹数据集和评测工具均不在查看器的功能范围内。全部 **70 个内置场景**均支持技能。右侧 **Scene** 下拉菜单按字母排序，也可以从命令行列出场景或指定初始场景（全部 70 个任务 ID 与截图见[任务与技能总览](docs/TASKS.zh-CN.md)）：
+查看器默认打开 `install_dimm_power_on`，仅用于交互式可视化。你可以在 GitHub Releases 下载[预渲染的任务视频](docs/TASK_VIDEOS.md)；数据录制、轨迹数据集和评测工具均不在查看器的功能范围内。全部 **76 个内置场景**均支持技能。右侧 **Scene** 下拉菜单按字母排序，也可以从命令行列出场景或指定初始场景（全部 76 个任务 ID 与截图见[任务与技能总览](docs/TASKS.zh-CN.md)）：
 
 ```bash
 revobench visualize --list
@@ -59,20 +59,20 @@ revobench visualize --task make_burger
 
 ## 任务能力分类（DTCH）
 
-全部 70 个内置场景均按 **DTCH** 四维先验能力体系标注（每维 `1`–`4` 级），衡量稳健完成任务所需的能力门槛，不代表模型实测通过率，且**四个维度独立使用、禁止相加作为总难度分**。含多个独立物理子目标的任务同时提供分阶段明细（`Peak + Stage Profile`）。当前所有 `T` 分级均标为 `estimated`，待有/无触觉可比消融验证后方改为 `verified`。
+全部 76 个内置场景均按 **DTCH** 四维先验能力体系标注（每维 `1`–`4` 级），衡量稳健完成任务所需的能力门槛，不代表模型实测通过率，且**四个维度独立使用、禁止相加作为总难度分**。含多个独立物理子目标的任务同时提供分阶段明细（`Peak + Stage Profile`）。当前所有 `T` 分级均标为 `estimated`，待有/无触觉可比消融验证后方改为 `verified`。
 
 | 维度 | 评估内容（`1` → `4` 级） | 1 级 | 2 级 | 3 级 | 4 级 | 合计 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **D · 手部灵巧性** | 固定抓型/单指按推 → 多指定姿/抗扭矩 → 同手分指异步/多物控制 → 主动换指/掌内操控 | 19 | 40 | 7 | 4 | 70 |
-| **T · 触觉需求** | 视觉几何足够 → 离散确认接触/到位/限位 → 接触中连续调力/防滑/纠偏 → 主动触探隐藏属性 | 4 | 37 | 29 | 0 | 70 |
-| **C · 双手协作** | 单手核心操作 → 双手独立分工 → 扶稳/共持/串行交接 → 载荷/倾角/抛接实时双向耦合 | 23 | 14 | 27 | 6 | 70 |
-| **H · 时序与状态** | 单一目标 → 短程顺序流程 → ≥3 个不同目标且维护中间态/暂存约束 → 强约束规划与恢复 | 17 | 45 | 7 | 1 | 70 |
+| **D · 手部灵巧性** | 固定抓型/单指按推 → 多指定姿/抗扭矩 → 同手分指异步/多物控制 → 主动换指/掌内操控 | 19 | 44 | 9 | 4 | 76 |
+| **T · 触觉需求** | 视觉几何足够 → 离散确认接触/到位/限位 → 接触中连续调力/防滑/纠偏 → 主动触探隐藏属性 | 4 | 37 | 35 | 0 | 76 |
+| **C · 双手协作** | 单手核心操作 → 双手独立分工 → 扶稳/共持/串行交接 → 载荷/倾角/抛接实时双向耦合 | 23 | 16 | 29 | 8 | 76 |
+| **H · 时序与状态** | 单一目标 → 短程顺序流程 → ≥3 个不同目标且维护中间态/暂存约束 → 强约束规划与恢复 | 17 | 50 | 8 | 1 | 76 |
 
-完整等级定义、四条一票否决校准规则与内置对照标尺见[**任务能力分类与 DTCH 评分规范**](docs/TASK_TAXONOMY.md)；全部 70 项的机器可读评分、阶段明细与依据见 [**configs/tasks/dtch_scores.json**](configs/tasks/dtch_scores.json)；逐项任务编码与技能说明见[**任务与技能总览**](docs/TASKS.zh-CN.md)。
+完整等级定义、四条一票否决校准规则与内置对照标尺见[**任务能力分类与 DTCH 评分规范**](docs/TASK_TAXONOMY.md)；全部 76 项的机器可读评分、阶段明细与依据见 [**configs/tasks/dtch_scores.json**](configs/tasks/dtch_scores.json)；逐项任务编码与技能说明见[**任务与技能总览**](docs/TASKS.zh-CN.md)。
 
 ## 让机器人操作物体
 
-[![浏览全部 70 个任务的截图与技能说明](https://img.shields.io/badge/RevoBench-%E6%B5%8F%E8%A7%88%E5%85%A8%E9%83%A8%2070%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
+[![浏览全部 76 个任务的截图与技能说明](https://img.shields.io/badge/RevoBench-%E6%B5%8F%E8%A7%88%E5%85%A8%E9%83%A8%2076%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8A%80%E8%83%BD%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.zh-CN.md)
 
 在 **Viewport** 下方的 **Skills** 点击动作。需要前置操作的按钮会在上一步成功后启用，等待时保持当前姿态；支持 **Run All** / **Finish All** 的场景可一键连续完成并在步间保留物理状态。手动控制可以随时接管，**Reset** 恢复整个场景。任务失败时按提示重置后重试。
 
@@ -87,6 +87,8 @@ revobench visualize --task make_burger
 | [双手端铸铁锅 · Carry Dutch Oven](docs/TASKS.zh-CN.md#carry_dutch_oven) | `carry_dutch_oven` | Carry Pot |
 | [拧咖啡机手柄 · Coffee Handle Turn](docs/TASKS.zh-CN.md#coffee_handle_turn) | `coffee_handle_turn` | Unlock & Relock |
 | [指背翻币与双手抛接 · Coin Roll](docs/TASKS.zh-CN.md#coin_roll) | `coin_roll` | Left Hand / Right Hand + Roll Left、Roll Right、Toss to L、Toss to R |
+| [大提琴前奏曲 · Concert Cello](docs/TASKS.zh-CN.md#concert_cello) | `concert_cello` | Bach · BWV 1007 |
+| [音乐会竖琴卡农 · Concert Harp](docs/TASKS.zh-CN.md#concert_harp) | `concert_harp` | Play Canon in D |
 | [单手魔方还原 · Cube · Single Hand](docs/TASKS.zh-CN.md#cube_reorient) | `cube_reorient` | Examples / Random 3 / Random 6 → Scramble → Solve |
 | [刷杯子内侧 · Scrub Cup Interior](docs/TASKS.zh-CN.md#daily_tabletop_scrub_cup_interior) | `daily_tabletop_scrub_cup_interior` | Scrub cup interior |
 | [桌面扫垃圾入簸箕 · Sweep Waste Into Dustpan](docs/TASKS.zh-CN.md#daily_tabletop_sweep_waste_into_dustpan) | `daily_tabletop_sweep_waste_into_dustpan` | Sweep into Pan |
@@ -99,6 +101,7 @@ revobench visualize --task make_burger
 | [盖笔帽并分类插笔 · Desk Pens](docs/TASKS.zh-CN.md#desk_pens) | `desk_pens` | Run All / Finish All 或 Cap & Store → Blue Pen → Amber Pen → Green Pen |
 | [DJ 打碟 · DJ Turntable](docs/TASKS.zh-CN.md#dj_turntable) | `dj_turntable` | DJ Set |
 | [双手骰子翻面 · Double Dice Reorient](docs/TASKS.zh-CN.md#double_dice_reorient) | `double_dice_reorient` | Left（1–6）、Right（1–6）→ Turn |
+| [架子鼓摇滚律动 · Drumkit](docs/TASKS.zh-CN.md#drumkit) | `drumkit` | Rock Groove |
 | [电动螺丝刀拧螺丝 · Fasten Screw](docs/TASKS.zh-CN.md#fasten_screw) | `fasten_screw` | Pick Up → Fasten → Dock |
 | [文件夹收笔 · Folder Store Pen](docs/TASKS.zh-CN.md#folder_store_pen) | `folder_store_pen` | Lift Pen → Open → Store Pen → Close |
 | [桌面冰箱取饮料 · Fridge Drinks](docs/TASKS.zh-CN.md#fridge_drinks) | `fridge_drinks` | Open Door → Take Orange → Take Lime → Close Door |
@@ -142,13 +145,16 @@ revobench visualize --task make_burger
 | [餐刀手柄安全交接 · Utensil Safe Handover](docs/TASKS.zh-CN.md#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | Hand over knife safely |
 | [双手稳托装柠檬平底锅 · Loaded Skillet Support](docs/TASKS.zh-CN.md#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | Move loaded skillet |
 | [抽积木叠高 · Pull Jenga Block](docs/TASKS.zh-CN.md#pull_jenga_block) | `pull_jenga_block` | Probe → Extract → Stack |
+| [室内高尔夫推杆 · Putt Golf Ball](docs/TASKS.zh-CN.md#putt_golf_ball) | `putt_golf_ball` | Bimanual golf putt |
 | [旋转弹簧旋钮 · Rotate Knob](docs/TASKS.zh-CN.md#rotate_knob) | `rotate_knob` | Turn Knob |
 | [推拉美工刀 · Slide Utility Knife](docs/TASKS.zh-CN.md#slide_utility_knife) | `slide_utility_knife` | Extend and Retract |
 | [拆解鲁班锁 · Solve Burr Puzzle](docs/TASKS.zh-CN.md#solve_burr_puzzle) | `solve_burr_puzzle` | Brace → Pull Key → Park Key → Lift Post |
 | [实验室移液器按压 · SOP Lab Pipetting](docs/TASKS.zh-CN.md#sop_lab_pipetting) | `sop_lab_pipetting` | Pick Up → Press → Dock |
 | [积木叠放 · Stack Blocks](docs/TASKS.zh-CN.md#stack_blocks) | `stack_blocks` | Stack Cylinder → Stack Cube |
 | [单反相机换镜头 · Swap DSLR Lens](docs/TASKS.zh-CN.md#swap_dslr_lens) | `swap_dslr_lens` | Remove 50mm → Mount 85mm |
+| [细绳系牛结 · Tie Cow Hitch](docs/TASKS.zh-CN.md#tie_cow_hitch) | `tie_cow_hitch` | Tie cow hitch |
 | [键盘打字 · Type Text](docs/TASKS.zh-CN.md#type_text) | `type_text` | 文本框 → Type |
+| [双手展长竹帘 · Unroll Bamboo Mat](docs/TASKS.zh-CN.md#unroll_bamboo_mat) | `unroll_bamboo_mat` | Unroll bamboo mat |
 | [木制迷宫运钢珠 · Wooden Labyrinth](docs/TASKS.zh-CN.md#wooden_labyrinth) | `wooden_labyrinth` | Lift Board → Guide Marble → Set Down |
 
 ## 查看相机和触觉
