@@ -2,7 +2,9 @@
 
 **English** | [简体中文](TASKS.zh-CN.md) · [← Back to README](../README.md)
 
-RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with built-in **Skills** and live camera & RevoSim MT tactile feedback. See the [Task Taxonomy & DTCH Rubric](TASK_TAXONOMY.md) to interpret each code.
+RevoBench currently bundles **70 interactive Isaac Sim scenes**, every one with built-in **Skills** and live camera & RevoSim MT tactile feedback. See the [Task Taxonomy & DTCH Rubric](TASK_TAXONOMY.md) to interpret each code.
+
+The links below include 55 viewer recordings and 15 [archived Blender clips](TASK_VIDEOS.md#blender-25). Videos show their release versions. Use the controls and steps on this page for the current scenes.
 
 > **How to use**: Run `revobench visualize --task <task_id>` or pick any scene from the alphabetical **Scene** dropdown. Multi-step skills unlock the next button once the previous step succeeds; scenes with **Run All** / **Finish All** can chain all steps continuously. You can take over with mouse **Direct Control** at any time, or press **Reset** to restore the initial layout. All scenes run locally in Isaac Sim 5.1.0 PhysX (except `beanbag_toss`, which resolves contacts in MuJoCo at 480 Hz and renders in Isaac Sim).
 
@@ -15,75 +17,71 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 | 3 | [Beanbag Toss](#beanbag_toss) | `beanbag_toss` | `D2-T3-C4-H2` | `Continuous Toss`, `Left → Right`, `Right → Left`, `Pick Up L`, `Pick Up R` |
 | 4 | [Bun Weighing](#bun_weighing) | `bun_weighing` | `D3-T2-C1-H2` | `Target (g)` (`12`, `24`, `36`, `50`) → `Execute`, `Add One`, `Remove One` |
 | 5 | [Carry Dutch Oven](#carry_dutch_oven) | `carry_dutch_oven` | `D2-T2-C3-H1` | `Carry Pot` |
-| 6 | [Coffee Handle Turn](#coffee_handle_turn) | `coffee_handle_turn` | `D1-T2-C1-H1` | `Turn Handle` → `Return Handle` |
+| 6 | [Coffee Handle Turn](#coffee_handle_turn) | `coffee_handle_turn` | `D2-T2-C3-H2` | `Unlock & Relock` |
 | 7 | [Coin Roll](#coin_roll) | `coin_roll` | `D4-T3-C4-H2` | `Left Hand` / `Right Hand` + `Roll Left`, `Roll Right`, `Toss to L`, `Toss to R` |
 | 8 | [Cube · Single Hand](#cube_reorient) | `cube_reorient` | `D4-T3-C1-H4` | `Examples` / `Random 3` / `Random 6` → `Scramble` → `Solve` |
-| 9 | [Cup Hang](#cup_hang) | `cup_hang` | `D2-T2-C1-H1` | `Hang Cup` |
-| 10 | [Scrub Cup Interior](#daily_tabletop_scrub_cup_interior) | `daily_tabletop_scrub_cup_interior` | `D2-T3-C3-H2` | `Scrub cup interior` |
-| 11 | [Sweep Waste Into Dustpan](#daily_tabletop_sweep_waste_into_dustpan) | `daily_tabletop_sweep_waste_into_dustpan` | `D2-T3-C3-H2` | `Sweep into Pan` |
-| 12 | [Unscrew Bottle Cap](#daily_tabletop_unscrew_bottle_cap) | `daily_tabletop_unscrew_bottle_cap` | `D2-T3-C3-H2` | `Unscrew bottle cap` |
-| 13 | [Desk Books](#desk_books) | `desk_books` | `D1-T2-C3-H2` | `Run All` / `Finish All` or `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine` |
-| 14 | [Desk Cup](#desk_cup) | `desk_cup` | `D2-T2-C1-H2` | `Run All` / `Finish All` or `Store Scoop` → `Remove Lid` → `Hang Cup` |
-| 15 | [Desk Drawer](#desk_drawer) | `desk_drawer` | `D1-T2-C2-H2` | `Run All` / `Finish All` or `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer` |
-| 16 | [Desk Glasses](#desk_glasses) | `desk_glasses` | `D1-T2-C3-H2` | `Run All` / `Finish All` or `Fold Temples` → `Store Glasses` |
-| 17 | [Desk Organization](#desk_organization) | `desk_organization` | `D1-T2-C2-H2` | `Run All` / `Finish All` or `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off` |
-| 18 | [Desk Pens](#desk_pens) | `desk_pens` | `D1-T2-C3-H2` | `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen` |
-| 19 | [DJ Turntable](#dj_turntable) | `dj_turntable` | `D1-T2-C2-H2` | `DJ Set` |
-| 20 | [Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `D4-T3-C2-H1` | `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn` |
-| 21 | [Fasten Screw](#fasten_screw) | `fasten_screw` | `D3-T3-C1-H2` | `Pick Up` → `Fasten` → `Dock` |
-| 22 | [Fold Glasses](#fold_glasses) | `fold_glasses` | `D1-T2-C3-H2` | `Fold Temples` → `Lift & Place` |
-| 23 | [Folder Store Pen](#folder_store_pen) | `folder_store_pen` | `D1-T2-C2-H3` | `Lift Pen` → `Open` → `Store Pen` → `Close` |
-| 24 | [Fridge Drinks](#fridge_drinks) | `fridge_drinks` | `D2-T2-C2-H2` | `Open Door` → `Take Orange` → `Take Lime` → `Close Door` |
-| 25 | [Fruit Basket](#fruit_basket) | `fruit_basket` | `D1-T1-C2-H1` | `Fill Basket` |
-| 26 | [Hammer](#hammer) | `hammer` | `D2-T2-C1-H1` | `Pick Up Hammer` → `Drive Nail` |
-| 27 | [Insert Peg](#insert_peg) | `insert_peg` | `D1-T2-C1-H1` | `Insert Peg` |
-| 28 | [Insert Pen](#insert_pen) | `insert_pen` | `D1-T1-C1-H1` | `Insert Pen` |
-| 29 | [Insert Pipette](#insert_pipette) | `insert_pipette` | `D2-T2-C1-H1` | `Insert Pipette` |
-| 30 | [Install DIMM Power On](#install_dimm_power_on) | `install_dimm_power_on` | `D1-T2-C3-H2` | `Install DIMM` → `Power On` |
-| 31 | [Kitchen](#kitchen) | `kitchen` | `D1-T1-C1-H1` | `Move Potato` → `Move Meat 1` → `Move Meat 2` |
-| 32 | [Lift Bucket](#lift_bucket) | `lift_bucket` | `D1-T2-C1-H2` | `Carry Bucket` |
-| 33 | [Lift Carton](#lift_carton) | `lift_carton` | `D1-T3-C3-H1` | `Refresh Target`, `Move Carton` |
-| 34 | [Lift Kettle Lid](#lift_kettle_lid) | `lift_kettle_lid` | `D1-T2-C1-H1` | `Lift Lid` → `Lower Lid` |
-| 35 | [Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `D2-T2-C1-H2` | `Lift Lid` → `Lower Lid` |
-| 36 | [Make Burger](#make_burger) | `make_burger` | `D1-T1-C2-H2` | `Run All` / `Finish All` or `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top` |
-| 37 | [Marker Capping](#marker_capping) | `marker_capping` | `D1-T2-C3-H2` | `Cap & Store` |
-| 38 | [Open Book](#open_book) | `open_book` | `D1-T2-C3-H2` | `Take Book` → `Set Down` → `Open` |
-| 39 | [Open Fridge](#open_fridge) | `open_fridge` | `D2-T2-C1-H1` | `Open Fridge` |
-| 40 | [Open Stapler](#open_stapler) | `open_stapler` | `D1-T2-C1-H1` | `Open` → `Close` |
-| 41 | [Pen Spin](#pen_spin) | `pen_spin` | `D4-T3-C1-H1` | `Grasp & Start`, `Forward`, `Reverse`, `Stop` |
-| 42 | [Plug Charger](#plug_charger) | `plug_charger` | `D1-T2-C1-H1` | `Plug In` |
-| 43 | [Power Drill](#power_drill) | `power_drill` | `D2-T2-C1-H2` | `Pick Up Drill` → `Align` → `Put Back` |
-| 44 | [Precision Weighing](#precision_weighing) | `precision_weighing` | `D1-T2-C2-H2` | `Target (g)` (`1`–`100`, default `50`) → `Execute` |
-| 45 | [Erase Board](#proposal_05_erase_board) | `proposal_05_erase_board` | `D2-T3-C3-H2` | `Erase board` |
-| 46 | [Turn Bread](#proposal_07_turn_bread) | `proposal_07_turn_bread` | `D2-T3-C4-H2` | `Turn bread` |
-| 47 | [Extract Brushpen](#proposal_16_extract_brushpen) | `proposal_16_extract_brushpen` | `D2-T3-C3-H2` | `Extract brushpen` |
-| 48 | [Pack Tetris](#proposal_24_pack_tetris) | `proposal_24_pack_tetris` | `D2-T2-C2-H2` | `Pack pieces` |
-| 49 | [Reindex Tubes](#proposal_27_reindex_tubes) | `proposal_27_reindex_tubes` | `D1-T2-C1-H3` | `Swap tubes` |
-| 50 | [Extract L Piece](#proposal_28_extract_l_piece) | `proposal_28_extract_l_piece` | `D2-T1-C1-H1` | `Turn through gap` |
-| 51 | [Extract Bottom Book](#proposal_31_bottom_book) | `proposal_31_bottom_book` | `D2-T3-C3-H3` | `Unload and pull` |
-| 52 | [Two Bottles One Grasp](#proposal_38_two_bottles_one_grasp) | `proposal_38_two_bottles_one_grasp` | `D3-T2-C1-H1` | `Move both bottles` |
-| 53 | [Hat Brim Handover](#proposal_40_hat_brim) | `proposal_40_hat_brim` | `D2-T3-C3-H2` | `Regrip and turn` |
-| 54 | [Roll and Catch](#proposal_43_roll_and_catch) | `proposal_43_roll_and_catch` | `D2-T2-C3-H2` | `Roll and catch` |
-| 55 | [Stamp Notebook](#proposal_50_stamp_notebook) | `proposal_50_stamp_notebook` | `D2-T2-C1-H2` | `Stamp notebook` |
-| 56 | [Two Tools Apple](#proposal_52_two_tools_apple) | `proposal_52_two_tools_apple` | `D2-T3-C4-H2` | `Transfer apple` |
-| 57 | [Roller Sponge](#proposal_55_roller_sponge) | `proposal_55_roller_sponge` | `D2-T3-C3-H2` | `Roll over sponge` |
-| 58 | [Wipe Plate Faces](#proposal_58_wipe_plate_faces) | `proposal_58_wipe_plate_faces` | `D2-T3-C3-H3` | `Wipe both faces` |
-| 59 | [Ball Plate Level](#proposal_63_ball_plate_level) | `proposal_63_ball_plate_level` | `D2-T3-C4-H1` | `Carry the plate` |
-| 60 | [Book Ramp Ball](#proposal_65_book_ramp_ball) | `proposal_65_book_ramp_ball` | `D2-T2-C2-H2` | `Build ramp and roll` |
-| 61 | [Meter Dice Cup](#proposal_71_meter_dice_cup) | `proposal_71_meter_dice_cup` | `D2-T3-C2-H2` | `Pour one at a time` |
-| 62 | [Cup to Cup Ball](#proposal_72_cup_to_cup_ball) | `proposal_72_cup_to_cup_ball` | `D2-T2-C3-H2` | `Pour golf ball` |
-| 63 | [Can Pyramid](#proposal_75_can_pyramid) | `proposal_75_can_pyramid` | `D1-T2-C2-H2` | `Stack cans` |
-| 64 | [Utensil Safe Handover](#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | `D2-T3-C3-H2` | `Hand over knife safely` |
-| 65 | [Loaded Skillet Support](#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | `D2-T3-C3-H1` | `Move loaded skillet` |
-| 66 | [Pull Jenga Block](#pull_jenga_block) | `pull_jenga_block` | `D1-T3-C3-H3` | `Probe` → `Extract` → `Stack` |
-| 67 | [Rotate Knob](#rotate_knob) | `rotate_knob` | `D2-T3-C1-H1` | `Turn Knob` |
-| 68 | [Slide Utility Knife](#slide_utility_knife) | `slide_utility_knife` | `D3-T2-C3-H1` | `Extend and Retract` |
-| 69 | [Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `D2-T3-C3-H3` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
-| 70 | [SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `D3-T2-C1-H2` | `Pick Up` → `Press` → `Dock` |
-| 71 | [Stack Blocks](#stack_blocks) | `stack_blocks` | `D1-T2-C1-H2` | `Stack Cube` → `Add Cylinder` |
-| 72 | [Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `D2-T3-C3-H3` | `Remove 50mm` → `Mount 85mm` |
-| 73 | [Type Text](#type_text) | `type_text` | `D1-T2-C2-H2` | `Text field` → `Type` |
-| 74 | [Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `D2-T3-C4-H2` | `Lift Board` → `Guide Marble` → `Set Down` |
+| 9 | [Scrub Cup Interior](#daily_tabletop_scrub_cup_interior) | `daily_tabletop_scrub_cup_interior` | `D2-T3-C3-H2` | `Scrub cup interior` |
+| 10 | [Sweep Waste Into Dustpan](#daily_tabletop_sweep_waste_into_dustpan) | `daily_tabletop_sweep_waste_into_dustpan` | `D2-T3-C3-H2` | `Sweep into Pan` |
+| 11 | [Unscrew Bottle Cap](#daily_tabletop_unscrew_bottle_cap) | `daily_tabletop_unscrew_bottle_cap` | `D2-T3-C3-H2` | `Unscrew bottle cap` |
+| 12 | [Desk Books](#desk_books) | `desk_books` | `D1-T2-C3-H2` | `Run All` / `Finish All` or `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine` |
+| 13 | [Desk Cup](#desk_cup) | `desk_cup` | `D2-T2-C1-H2` | `Run All` / `Finish All` or `Store Scoop` → `Remove Lid` → `Hang Cup` |
+| 14 | [Desk Drawer](#desk_drawer) | `desk_drawer` | `D1-T2-C2-H2` | `Run All` / `Finish All` or `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer` |
+| 15 | [Desk Glasses](#desk_glasses) | `desk_glasses` | `D2-T2-C3-H2` | `Run All` / `Finish All` or `Fold Temples` → `Store Glasses` |
+| 16 | [Desk Organization](#desk_organization) | `desk_organization` | `D1-T2-C2-H2` | `Run All` / `Finish All` or `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off` |
+| 17 | [Desk Pens](#desk_pens) | `desk_pens` | `D1-T2-C3-H2` | `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen` |
+| 18 | [DJ Turntable](#dj_turntable) | `dj_turntable` | `D1-T2-C2-H2` | `DJ Set` |
+| 19 | [Double Dice Reorient](#double_dice_reorient) | `double_dice_reorient` | `D4-T3-C2-H1` | `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn` |
+| 20 | [Fasten Screw](#fasten_screw) | `fasten_screw` | `D3-T3-C1-H2` | `Pick Up` → `Fasten` → `Dock` |
+| 21 | [Folder Store Pen](#folder_store_pen) | `folder_store_pen` | `D1-T2-C2-H3` | `Lift Pen` → `Open` → `Store Pen` → `Close` |
+| 22 | [Fridge Drinks](#fridge_drinks) | `fridge_drinks` | `D2-T2-C2-H2` | `Open Door` → `Take Orange` → `Take Lime` → `Close Door` |
+| 23 | [Fruit Basket](#fruit_basket) | `fruit_basket` | `D1-T1-C2-H1` | `Fill Basket` |
+| 24 | [Hammer](#hammer) | `hammer` | `D2-T2-C1-H1` | `Pick Up Hammer` → `Drive Nail` |
+| 25 | [Insert Peg](#insert_peg) | `insert_peg` | `D1-T2-C1-H1` | `Insert Peg` |
+| 26 | [Insert Pen](#insert_pen) | `insert_pen` | `D1-T1-C1-H1` | `Insert Pen` |
+| 27 | [Insert Pipette](#insert_pipette) | `insert_pipette` | `D2-T2-C1-H1` | `Insert Pipette` |
+| 28 | [Install DIMM Power On](#install_dimm_power_on) | `install_dimm_power_on` | `D1-T2-C3-H2` | `Install DIMM` → `Power On` |
+| 29 | [Kitchen](#kitchen) | `kitchen` | `D2-T3-C3-H2` | `Serve from Wok` |
+| 30 | [Lift Bucket](#lift_bucket) | `lift_bucket` | `D1-T2-C1-H2` | `Carry Bucket` |
+| 31 | [Lift Carton](#lift_carton) | `lift_carton` | `D1-T3-C3-H1` | `Refresh Target`, `Move Carton` |
+| 32 | [Lift Kettle Lid](#lift_kettle_lid) | `lift_kettle_lid` | `D2-T2-C1-H2` | `Lift Lid` → `Lower Lid` |
+| 33 | [Lift Pot Lid](#lift_pot_lid) | `lift_pot_lid` | `D2-T2-C1-H2` | `Lift Lid` → `Lower Lid` |
+| 34 | [Make Burger](#make_burger) | `make_burger` | `D1-T1-C2-H2` | `Run All` / `Finish All` or `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top` |
+| 35 | [Open Book](#open_book) | `open_book` | `D1-T2-C3-H2` | `Take Book` → `Set Down` → `Open` |
+| 36 | [Open Fridge](#open_fridge) | `open_fridge` | `D2-T2-C1-H1` | `Open Fridge` |
+| 37 | [Open Stapler](#open_stapler) | `open_stapler` | `D2-T2-C3-H2` | `Open` → `Load Strip` → `Close` |
+| 38 | [Pen Spin](#pen_spin) | `pen_spin` | `D4-T3-C1-H1` | `Grasp & Start`, `Forward`, `Reverse`, `Stop` |
+| 39 | [Plug Charger](#plug_charger) | `plug_charger` | `D1-T2-C1-H1` | `Plug In` |
+| 40 | [Power Drill](#power_drill) | `power_drill` | `D2-T2-C1-H2` | `Pick Up Drill` → `Align` → `Put Back` |
+| 41 | [Erase Board](#proposal_05_erase_board) | `proposal_05_erase_board` | `D2-T3-C3-H2` | `Erase board` |
+| 42 | [Turn Bread](#proposal_07_turn_bread) | `proposal_07_turn_bread` | `D2-T3-C4-H2` | `Turn bread` |
+| 43 | [Extract Brushpen](#proposal_16_extract_brushpen) | `proposal_16_extract_brushpen` | `D2-T3-C3-H2` | `Extract brushpen` |
+| 44 | [Pack Tetris](#proposal_24_pack_tetris) | `proposal_24_pack_tetris` | `D2-T2-C2-H2` | `Pack pieces` |
+| 45 | [Reindex Tubes](#proposal_27_reindex_tubes) | `proposal_27_reindex_tubes` | `D1-T2-C1-H3` | `Swap tubes` |
+| 46 | [Extract L Piece](#proposal_28_extract_l_piece) | `proposal_28_extract_l_piece` | `D2-T1-C1-H1` | `Turn through gap` |
+| 47 | [Extract Bottom Book](#proposal_31_bottom_book) | `proposal_31_bottom_book` | `D2-T3-C3-H3` | `Unload and pull` |
+| 48 | [Two Bottles One Grasp](#proposal_38_two_bottles_one_grasp) | `proposal_38_two_bottles_one_grasp` | `D3-T2-C1-H1` | `Move both bottles` |
+| 49 | [Hat Brim Handover](#proposal_40_hat_brim) | `proposal_40_hat_brim` | `D2-T3-C3-H2` | `Regrip and turn` |
+| 50 | [Roll and Catch](#proposal_43_roll_and_catch) | `proposal_43_roll_and_catch` | `D2-T2-C3-H2` | `Roll and catch` |
+| 51 | [Stamp Notebook](#proposal_50_stamp_notebook) | `proposal_50_stamp_notebook` | `D2-T2-C1-H2` | `Stamp notebook` |
+| 52 | [Two Tools Apple](#proposal_52_two_tools_apple) | `proposal_52_two_tools_apple` | `D2-T3-C4-H2` | `Transfer apple` |
+| 53 | [Roller Sponge](#proposal_55_roller_sponge) | `proposal_55_roller_sponge` | `D2-T3-C3-H2` | `Roll over sponge` |
+| 54 | [Wipe Plate Faces](#proposal_58_wipe_plate_faces) | `proposal_58_wipe_plate_faces` | `D2-T3-C3-H3` | `Wipe both faces` |
+| 55 | [Ball Plate Level](#proposal_63_ball_plate_level) | `proposal_63_ball_plate_level` | `D2-T3-C4-H1` | `Carry the plate` |
+| 56 | [Book Ramp Ball](#proposal_65_book_ramp_ball) | `proposal_65_book_ramp_ball` | `D2-T2-C2-H2` | `Build ramp and roll` |
+| 57 | [Meter Dice Cup](#proposal_71_meter_dice_cup) | `proposal_71_meter_dice_cup` | `D2-T3-C2-H2` | `Pour one at a time` |
+| 58 | [Cup to Cup Ball](#proposal_72_cup_to_cup_ball) | `proposal_72_cup_to_cup_ball` | `D2-T2-C3-H2` | `Pour golf ball` |
+| 59 | [Can Pyramid](#proposal_75_can_pyramid) | `proposal_75_can_pyramid` | `D1-T2-C2-H2` | `Stack cans` |
+| 60 | [Utensil Safe Handover](#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | `D2-T3-C3-H2` | `Hand over knife safely` |
+| 61 | [Loaded Skillet Support](#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | `D2-T3-C3-H1` | `Move loaded skillet` |
+| 62 | [Pull Jenga Block](#pull_jenga_block) | `pull_jenga_block` | `D2-T3-C3-H3` | `Probe` → `Extract` → `Stack` |
+| 63 | [Rotate Knob](#rotate_knob) | `rotate_knob` | `D2-T3-C1-H1` | `Turn Knob` |
+| 64 | [Slide Utility Knife](#slide_utility_knife) | `slide_utility_knife` | `D3-T2-C3-H1` | `Extend and Retract` |
+| 65 | [Solve Burr Puzzle](#solve_burr_puzzle) | `solve_burr_puzzle` | `D2-T3-C3-H3` | `Brace` → `Pull Key` → `Park Key` → `Lift Post` |
+| 66 | [SOP Lab Pipetting](#sop_lab_pipetting) | `sop_lab_pipetting` | `D3-T2-C1-H2` | `Pick Up` → `Press` → `Dock` |
+| 67 | [Stack Blocks](#stack_blocks) | `stack_blocks` | `D1-T2-C1-H2` | `Stack Cylinder` → `Stack Cube` |
+| 68 | [Swap DSLR Lens](#swap_dslr_lens) | `swap_dslr_lens` | `D2-T3-C3-H3` | `Remove 50mm` → `Mount 85mm` |
+| 69 | [Type Text](#type_text) | `type_text` | `D1-T2-C2-H2` | `Text field` → `Type` |
+| 70 | [Wooden Labyrinth](#wooden_labyrinth) | `wooden_labyrinth` | `D2-T3-C4-H2` | `Lift Board` → `Guide Marble` → `Set Down` |
 
 ## All Tasks
 
@@ -97,10 +95,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task assembly_bench`
 - **DTCH**: `D3-T3-C2-H2`
-- [Download full task recording · 0:50.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/assembly_bench.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:50.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/assembly_bench.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Thread Nut`, `Mesh Gear`, `Insert Plug` (any order)
-- **What it does**: Three composable manipulation stations on one workbench: **Thread Nut** rolls a nut onto a threaded bolt using two bursts of left thumb-and-index strokes (constant arm target per burst), while **Mesh Gear** and **Insert Plug** seat the 40-tooth center gear and keyed plug with an opposing right thumb.
-- **Good to know**: Runs in Isaac Sim 5.1.0 PhysX at 480 Hz with 60 Hz closed-loop joint targets; completed parts remain in the same scene while remaining station buttons re-enable, and both hands track the active workpiece via RevoSim MT (`nut`, `gear40`, `plug`). Verified across all 3 singles, 6 pairs, and 6 full three-step permutations (~49.3 s simulation time; nut turns ~5.36 revolutions / 21.5 mm advance). **Reset** restores all three stations.
+- **What it does**: Choose any station first. The left thumb and index roll the nut down a threaded post. The right hand meshes the 40-tooth center gear between two neighbors and seats the keyed plug.
+- **Good to know**: The nut advances 4 mm per turn over 32 loaded strokes in two bursts. Each completed part stays in place. Both RevoSim MT targets follow the selected part.
 
 ---
 
@@ -112,10 +110,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task bakery_tongs`
 - **DTCH**: `D3-T2-C1-H2`
-- [Download full task recording · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bakery_tongs.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bakery_tongs.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pick Up Tongs` → `First Loaf` → `Second Loaf` → `Return Tongs`
-- **What it does**: Picks up spring-hinged bakery tongs from a stand with the right hand, squeezes both arms directly with thumb and fingers to transfer a plain loaf and then a sesame loaf onto the serving tray, and returns the tongs.
-- **Good to know**: Contact-driven PhysX skill in a fixed layout with two independent 38 g rigid loaves and a rear hinge spring that reopens the jaws as fingers relax. Each transfer verifies simultaneous two-jaw contact while lifted clear of the board and stable tray support after release.
+- **What it does**: The right hand picks up the spring tongs, serves the split loaf and then the sesame loaf, and puts the tongs back.
+- **Good to know**: Squeeze both arms until the jaws contact the crust, keep them closed during each lift and open them over the serving tray.
 
 ---
 
@@ -127,7 +125,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task beanbag_toss`
 - **DTCH**: `D2-T3-C4-H2`
-- [Download full task recording · 0:17.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/beanbag_toss.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:17.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/beanbag_toss.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Continuous Toss`, `Left → Right`, `Right → Left`, `Pick Up L`, `Pick Up R`
 - **What it does**: Throws a beanbag between the robot's left and right palms, picks it up from fixed left or right tabletop spots with palm-up recovery, or chains six alternating catches with **Continuous Toss**.
 - **Good to know**: All five buttons share a vision-and-touch DAgger student policy (60 Hz) taking 256×192 head RGB, six normal loads per hand (five fingers + palm, in N), and its own command history—no privileged object state, measured joint angles, button IDs, or demo videos. Contacts are resolved in MuJoCo at 480 Hz and rendered in Isaac Sim; physical state and policy memory persist across chained buttons. Use **Reset** after a drop.
@@ -142,10 +140,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task bun_weighing`
 - **DTCH**: `D3-T2-C1-H2`
-- [Download full task recording · 1:09.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bun_weighing.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 1:09.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/bun_weighing.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Target (g)` (`12`, `24`, `36`, `50`) → `Execute`, `Add One`, `Remove One`
-- **What it does**: Uses handheld lever-actuated spring tongs in the right hand to move buns (three 12 g buns and one 14 g bun) between a plate and a live scale—either automatically to a target weight with **Execute** or one bun at a time with **Add One** / **Remove One**.
-- **Good to know**: Four fingers grip the handle while the thumb presses the lever to close the jaws; springs reopen them on release. Every transfer checks two-jaw suspension and waits for a 0.5 s settled scale reading within 0.25 g of expected net weight. Between single-bun steps the robot holds the tongs ready above the workspace and docks them when done.
+- **What it does**: Select 12, 24, 36 or 50 g. The right hand uses spring tongs to transfer buns to the scale, then returns the tongs.
+- **Good to know**: **Execute** starts a new weighing run. **Add One** and **Remove One** adjust the current load by one bun and preserve the other placements.
 
 ---
 
@@ -157,10 +155,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task carry_dutch_oven`
 - **DTCH**: `D2-T2-C3-H1`
-- [Download Blender video · 1.5× · 16.56 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/02_carry_dutch_oven__bakery.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 16.56 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/02_carry_dutch_oven__bakery.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Carry Pot`
-- **What it does**: Grasps both side handles of the Dutch oven bimanually, lifts it clear of the table, carries it forward and to the right, and sets it down.
-- **Good to know**: Contact-driven bimanual PhysX skill verifying balanced two-handle lifting and stable placement without hidden attachments.
+- **What it does**: Both hands take the side handles, lift the pot at least 60 mm and carry it to the target before setting it down.
+- **Good to know**: Each thumb presses from above while the index and middle fingers support the handle from below. Keep the pot level until the table takes the load.
 
 ---
 
@@ -171,11 +169,11 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 [![Coffee Handle Turn](images/tasks/coffee_handle_turn.jpg)](images/tasks/coffee_handle_turn.jpg)
 
 - **Launch**: `revobench visualize --task coffee_handle_turn`
-- **DTCH**: `D1-T2-C1-H1`
-- [Download Blender video · 1.5× · 11.67 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/14_coffee_handle_turn__coast_terrace.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
-- **Skills**: `Turn Handle` → `Return Handle`
-- **What it does**: Grips the espresso portafilter handle with the right hand, rotates it roughly 30° into the lock position, then turns it back and releases.
-- **Good to know**: Two-step contact-driven PhysX skill on an articulated portafilter hinge; **Return Handle** unlocks after **Turn Handle** completes.
+- **DTCH**: `D2-T2-C3-H2`
+- [Download archived Blender video · 1.5× · 11.67 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/14_coffee_handle_turn__coast_terrace.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- **Skills**: `Unlock & Relock`
+- **What it does**: The right hand turns the portafilter about 50° to unlock it while the left supports the twin spouts. The hands lower it clear of the group head, lift it through the slots and turn it back to lock.
+- **Good to know**: The portafilter is free once its three lugs clear the head. After both hands withdraw, the head must support it for at least 1.5 seconds.
 
 ---
 
@@ -187,7 +185,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task coin_roll`
 - **DTCH**: `D4-T3-C4-H2`
-- [Download full task recording · 0:11.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/coin_roll.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:11.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/coin_roll.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Left Hand` / `Right Hand` + `Roll Left`, `Roll Right`, `Toss to L`, `Toss to R`
 - **What it does**: Rolls a free coin across four finger backs (three flips per roll) and tosses it directly to the opposite hand for a catch and optional return toss. **Toss to L** / **Toss to R** runs a direct roll-and-throw to the named receiving hand.
 - **Good to know**: Runs locally in Isaac Sim 5.1.0 PhysX at 480 Hz with 60 Hz offline open-loop joint trajectories (no RL; does not adapt to arbitrary mid-air disturbances). The viewer checks support order, flips, free flight, and stable catch, and carries over the same free rigid coin across chained actions. Index launches allow a return toss; little-finger launches end on catch. Click **Reset** after a drop.
@@ -202,25 +200,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task cube_reorient`
 - **DTCH**: `D4-T3-C1-H4`
-- [Download full task recording · 0:07.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/cube_reorient.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:07.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/cube_reorient.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Examples` / `Random 3` / `Random 6` → `Scramble` → `Solve`
 - **What it does**: Scrambles the Rubik's cube (preset tested starts or 3/6 random quarter turns), then reorients the cube in the right palm and twists individual faces to solve it while both arms move naturally.
-- **Good to know**: Combines a Kociemba solver with a bundled PyTorch reorientation policy (`teacher.pt`) and live fingertip/palm tactile rendering.
-
----
-
-<a id="cup_hang"></a>
-
-### Cup Hang (`cup_hang`)
-
-[![Cup Hang](images/tasks/cup_hang.jpg)](images/tasks/cup_hang.jpg)
-
-- **Launch**: `revobench visualize --task cup_hang`
-- **DTCH**: `D2-T2-C1-H1`
-- [Download Blender video · 1.5× · 22.28 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/16_cup_hang__pottery.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
-- **Skills**: `Hang Cup`
-- **What it does**: Grasps the mug on the table, lifts and tilts its opening onto the wooden rack peg, and releases once the rack supports the cup.
-- **Good to know**: Contact-driven PhysX skill checking rack support before finger release so the mug remains stably hung.
+- **Good to know**: Combines a Kociemba solver with a bundled PyTorch reorientation policy (`teacher.pt`) and live fingertip/palm tactile rendering. The built-in policy solves all seven presets with cubelet-to-cubelet penetration within 0.5 mm, while rigid hand-to-cube penetration and hand self-contact still fail the full contact check (`tests/run_cube_contacts.py`). This skill is provided as an interactive RL demonstration baseline rather than a contact-validated baseline, and preset results do not establish a success rate for random scrambles.
 
 ---
 
@@ -234,8 +217,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T3-C3-H2`
 - [Download full task recording · 0:24.6](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_scrub_cup_interior.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Scrub cup interior`
-- **What it does**: The left hand steadies a ceramic mug on the table. The right hand picks up a round brush, scrubs the inner wall, then returns the brush to the table.
-- **Good to know**: The brush must contact at least three inner-wall quadrants. Both the brush tip and the contact point must sweep at least 270° net around the mug and cover at least 270° under load. Isaac Sim 5.1.0 runs PhysX at 480 Hz. The RevoSim MT target is `Mug + brush`.
+- **What it does**: The left hand steadies the mug while the right inserts the brush, scrubs the inside wall and withdraws it.
+- **Good to know**: The brush must stay loaded against the inner wall as it sweeps at least 270° across three or more quadrants.
 
 ---
 
@@ -249,8 +232,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T3-C3-H2`
 - [Download full task recording · 0:11.8](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_sweep_waste_into_dustpan.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Sweep into Pan`
-- **What it does**: Both hands take overhand grips on a desktop brush and dustpan, seat the beveled dustpan lip flat against the table, sweep three crumpled paper balls directly over the lip with the bristles in one clean stroke, and withdraw the brush while retaining all three balls inside.
-- **Good to know**: Native PhysX (480 Hz) bimanual tabletop skill verifying dorsal-up handle grasps, continuous bristle-on-table pressure, direct bristle-only driving across the lip with zero hand-paper contact or rollback, >5 s settled retention in the pan, and 10-finger RevoSim MT feedback (`Dustpan + brush`).
+- **What it does**: The left hand holds the dustpan at the table while the right sweeps three paper balls over the lip in one stroke.
+- **Good to know**: The bristles must drive each ball into the pan. All three must stay inside after the brush withdraws.
 
 ---
 
@@ -264,8 +247,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T3-C3-H2`
 - [Download full task recording · 0:18.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/daily_tabletop_unscrew_bottle_cap.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Unscrew bottle cap`
-- **What it does**: The left hand braces a standing cylindrical bottle directly on the desk while the right hand grasps its ribbed blue cap, twists it counterclockwise along real three-start helical threads past mechanical release, lifts the cap clear of the neck, and sets it down separately on the tabletop.
-- **Good to know**: Native PhysX (480 Hz) free-body thread unscrewing skill with zero joints or auxiliary blocks; verifies physical thread-pitch coupling and helical ramp loading (with a straight-pull control proving mechanical locking without rotation), continuous bottle desk support (drift ≤20 mm), final separation ≥10 mm, 2 s hands-free rest, and dual-hand RevoSim MT feedback (`Bottle + cap`).
+- **What it does**: The left hand braces an upright 450 mL PET bottle. The right hand turns the ribbed cap until its three lugs clear the helical ramps, then lifts it off and sets it aside.
+- **Good to know**: The ramp contacts lift the cap as it turns. Keep the bottle within 20 mm of its starting position. The tactile target is `Bottle + cap`.
 
 ---
 
@@ -279,8 +262,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D1-T2-C3-H2`
 - [Download full task recording · 0:59.1](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_books.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Close Book` → `Shelve Orbit` → `Shelve Atlas` → `Shelve Alpine`
-- **What it does**: Closes an open hardback resting across two other books, then bimanually lifts and stacks all three books flat onto the low desk shelf.
-- **Good to know**: Part of the six composable **Desk** cleanup scenes; supports one-click **Run All**, step-by-step execution, or **Finish All** mid-way, carrying over physical state between steps. Tactile target switches across `cover`, `book`, `atlas`, and `alpine`.
+- **What it does**: The left fingers hook the open cover and close it as the right hand braces the book. Both hands then shelve Orbit, Atlas and Alpine in that order.
+- **Good to know**: Clamp the edges of each book with flat hands. Check support after every release, including the books already stacked on the shelf.
 
 ---
 
@@ -294,8 +277,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T2-C1-H2`
 - [Download full task recording · 1:25.7](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_cup.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Store Scoop` → `Remove Lid` → `Hang Cup`
-- **What it does**: Places the tea scoop and loose cup lid into separate tray compartments, then lifts, turns, and hangs the mug on the tabletop cup rack.
-- **Good to know**: Composable **Desk** scene with step-by-step and **Run All** / **Finish All** modes; each step inherits the previous physical state and tracks `scoop`, `lid`, and the cup in the tactile panel.
+- **What it does**: The right hand puts the scoop in the tray, moves the lid from the mug to a separate compartment, then lifts and turns the mug onto a branch of the stand.
+- **Good to know**: Guide the branch under the rim as the mug turns upward. Transfer the load before release and leave the scoop and lid seated in the tray.
 
 ---
 
@@ -309,8 +292,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D1-T2-C2-H2`
 - [Download full task recording · 0:45.2](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_drawer.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Clear Paper` → `Open Drawer` → `Store Eraser` → `Store Stapler` → `Close Drawer`
-- **What it does**: Clears a paper ball blocking the desk drawer, pulls the drawer open, stores the eraser (left hand) and pocket stapler (right hand) inside, then pushes the drawer shut.
-- **Good to know**: Five-step composable **Desk** scene with passive sliding drawer physics, **Run All** / **Finish All** chaining, and automatic tactile target switching across all objects.
+- **What it does**: The right hand clears a paper ball into the bin and pulls the drawer open with its index finger. The left hand stores the eraser and the right stores the pocket stapler, then pushes the drawer shut.
+- **Good to know**: The drawer slides passively along a 180 mm rail. After closure, both items must still rest in their own felt-lined recesses.
 
 ---
 
@@ -321,11 +304,11 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 [![Desk Glasses](images/tasks/desk_glasses.jpg)](images/tasks/desk_glasses.jpg)
 
 - **Launch**: `revobench visualize --task desk_glasses`
-- **DTCH**: `D1-T2-C3-H2`
+- **DTCH**: `D2-T2-C3-H2`
 - [Download full task recording · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_glasses.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Fold Temples` → `Store Glasses`
-- **What it does**: Folds both articulated eyeglass temples inward, grips the frame at both ends bimanually, and lowers the folded glasses into an open shallow case.
-- **Good to know**: Composable **Desk** scene with passive temple hinges and contact-verified placement inside the case; supports **Run All** and **Finish All**.
+- **What it does**: The left hand folds the inner temple first, then the right folds the outer one. The opposite thumb braces the frame during each fold. The right hand lifts the folded glasses into the case.
+- **Good to know**: Keep the thumb on the frame and the index, middle and ring fingers on the folded stack until the lining supports the glasses.
 
 ---
 
@@ -337,7 +320,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task desk_organization`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download full task recording · 1:04.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/desk_organization.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 1:04.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/desk_organization.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Paper 1` → `Paper 2` → `Phone` → `Headphones` → `Light Off`
 - **What it does**: Drops two paper balls into the desk bin one by one, docks the smartphone on its charging stand, hangs the over-ear headphones on their stand, and presses the spring lamp switch with the left index finger to turn off the light.
 - **Good to know**: Five-step composable **Desk** scene with physical switch actuation, **Run All** / **Finish All**, and per-step tactile target switching (`paper_ball_2`, `paper_ball_1`, `smartphone`, `over_ear_headphones`, `switch_key`).
@@ -354,8 +337,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D1-T2-C3-H2`
 - [Download full task recording · 1:22.5](https://github.com/BrainCoTech/RevoBench/releases/download/desk-skills-20261224/desk_pens.mp4) · [All five desk tasks](TASK_VIDEOS.md#desk-skills)
 - **Skills**: `Run All` / `Finish All` or `Cap & Store` → `Blue Pen` → `Amber Pen` → `Green Pen`
-- **What it does**: Bimanually caps a loose marker and stores it in the cup, then picks up three scattered pens and inserts each into its color-matched organizer well.
-- **Good to know**: Four-step composable **Desk** scene combining bimanual capping with color-sorted insertion; supports **Run All** / **Finish All** and tracks each pen in the tactile panel.
+- **What it does**: The left hand holds the marker while the right presses the cap to its shoulder. Store the capped marker in the cup, then use the right hand to sort the blue, amber and green pens into matching wells.
+- **Good to know**: A two-pad grip about 30 mm off center lets each loose pen pivot under gravity. Check all earlier placements after each release.
 
 ---
 
@@ -367,10 +350,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task dj_turntable`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download Blender video · 1.5× · 14.41 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/07_dj_turntable__jazz.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 14.41 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/07_dj_turntable__jazz.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `DJ Set`
-- **What it does**: Scratches the turntable platter back and forth with the left hand while tapping four rhythm drum pads in sequence with the right hand.
-- **Good to know**: Bimanual coordinated contact-driven PhysX skill exercising simultaneous continuous rubbing (left) and discrete tapping (right).
+- **What it does**: The left index finger scratches the free platter forward and back on each beat. The right index plays the four spring pads in the order 1, 2, 3, 4, 3, 1, 4, 2.
+- **Good to know**: Each beat needs friction-driven motion in both directions and more than 2 mm of travel on the correct pad. Let the pad spring back between hits.
 
 ---
 
@@ -382,7 +365,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task double_dice_reorient`
 - **DTCH**: `D4-T3-C2-H1`
-- [Download full task recording · 0:02.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/double_dice_reorient.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:02.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/double_dice_reorient.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Left` (`1`–`6`), `Right` (`1`–`6`) → `Turn`
 - **What it does**: Each `Turn` starts independently with both dice showing 1 in upturned palms. The fingers roll each die in hand and correct its tilt using orientation feedback.
 - **Good to know**: Choose any of 36 left/right face pairs. The final check requires both target faces to point up while at least two fingertips on each hand remain in contact with its die.
@@ -397,25 +380,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task fasten_screw`
 - **DTCH**: `D3-T3-C1-H2`
-- [Download Blender video · 1.5× · 16.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/23_fasten_screw__wind_saltflats.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 16.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/23_fasten_screw__wind_saltflats.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Pick Up` → `Fasten` → `Dock`
-- **What it does**: Lifts the electric screwdriver from its stand, aligns it over the screw and presses the trigger switch to drive the screw in, then returns the tool to its stand.
-- **Good to know**: Three-step contact-driven PhysX tool-use skill with sequential button unlocking and automatic stand redocking.
-
----
-
-<a id="fold_glasses"></a>
-
-### Fold Glasses (`fold_glasses`)
-
-[![Fold Glasses](images/tasks/fold_glasses.jpg)](images/tasks/fold_glasses.jpg)
-
-- **Launch**: `revobench visualize --task fold_glasses`
-- **DTCH**: `D1-T2-C3-H2`
-- [Download Blender video · 1.5× · 33.74 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/10_fold_glasses__cinema.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
-- **Skills**: `Fold Temples` → `Lift & Place`
-- **What it does**: Uses both index fingers to fold the left and right temples inward, then grasps the folded frame bimanually, lifts it clear of the table, and sets it back down.
-- **Good to know**: Two-step PhysX skill with dual-hand per-target tactile tracking (`Both temples` during folding, then `frame` during lifting).
+- **What it does**: The right hand lifts a cordless driver from its stand and fits the hex socket over the screw head. The index finger squeezes the trigger while the thumb and three lower fingers hold the handle.
+- **Good to know**: Keep the socket loaded as the screw advances 6 mm per turn. After at least 3.85 turns and 23–24.1 mm of travel, release the trigger and dock the driver.
 
 ---
 
@@ -427,10 +395,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task folder_store_pen`
 - **DTCH**: `D1-T2-C2-H3`
-- [Download full task recording · 0:40.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/folder_store_pen.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:40.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/folder_store_pen.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Lift Pen` → `Open` → `Store Pen` → `Close`
-- **What it does**: Picks up the pen with the right hand, opens the hinged folder cover with the left hand, places the pen inside, and closes the cover.
-- **Good to know**: Four-step bimanual PhysX coordination skill with dynamic tactile switching across the pen and folder cover.
+- **What it does**: The right hand holds the pen in the air while the left index opens the folder. The right places the pen inside and withdraws, then the left closes the cover.
+- **Good to know**: Open the cover past 100° to clear the insertion path. At the end the cover must be within 5° of closed with the pen still inside.
 
 ---
 
@@ -442,7 +410,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task fridge_drinks`
 - **DTCH**: `D2-T2-C2-H2`
-- [Download full task recording · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fridge_drinks.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:30.3](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fridge_drinks.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Open Door` → `Take Orange` → `Take Lime` → `Close Door`
 - **What it does**: Pulls open the tabletop mini-fridge door (~80°) by its vertical handle with the right hand, retrieves the orange and lime bottles sequentially with the left hand and sets both upright on the table, then pushes the handle shut with the right hand.
 - **Good to know**: Uses quintic B-spline arm blending to smooth transitions between waypoints (including flowing directly from placing the orange bottle to reaching the lime bottle) while keeping contact-verified grasps, upright settling checks, and passive door hinge physics. Tactile target switches across `door`, `orange`, `lime`, and `door`.
@@ -457,7 +425,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task fruit_basket`
 - **DTCH**: `D1-T1-C2-H1`
-- [Download full task recording · 0:10.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fruit_basket.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:10.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/fruit_basket.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Fill Basket`
 - **What it does**: Alternates hands continuously to pick five fruits (apple, lemon, lime, tangerine, pear) and release each into the wicker basket—while one hand carries a fruit over the basket, the other reaches for the next.
 - **Good to know**: Contact-driven PhysX skill in a fixed layout with five free rigid fruits and a free rigid basket. Checks opposing thumb-and-fingertip contact over the rim and verifies that all five fruits settle inside the upright basket below its rim. The tactile panel tracks each fruit in turn.
@@ -472,10 +440,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task hammer`
 - **DTCH**: `D2-T2-C1-H1`
-- [Download Blender video · 1.5× · 13.53 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/22_hammer__tram_depot.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 13.53 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/22_hammer__tram_depot.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Pick Up Hammer` → `Drive Nail`
-- **What it does**: Grips the hammer handle, lifts and aligns the hammer head above the nail, and drives the nail down into the wooden block.
-- **Good to know**: Two-step contact-driven PhysX tool manipulation verifying tool pickup before unlocking the striking action.
+- **What it does**: The right hand picks up the hammer, turns the striking face toward the nail and drives it with two to four separate blows.
+- **Good to know**: Lift the head between strikes. The nail must travel at least 50 mm, with each advance caused by an impact and no drift between blows.
 
 ---
 
@@ -487,10 +455,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task insert_peg`
 - **DTCH**: `D1-T2-C1-H1`
-- [Download Blender video · 1.5× · 38.81 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/09_insert_peg__aurora_station.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 38.81 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/09_insert_peg__aurora_station.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Insert Peg`
-- **What it does**: Picks up the square peg from the table, rotates the wrist by 90° to align with the square hole, and slides it smoothly into the socket.
-- **Good to know**: Tight-clearance contact-driven PhysX insertion skill requiring rotational alignment before mating.
+- **What it does**: The left hand picks up an upright square peg, turns it 90° and feeds it horizontally through the square bore.
+- **Good to know**: Push until the amber band clears the face of the fixture. The peg must remain seated after the fingers release and withdraw.
 
 ---
 
@@ -502,10 +470,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task insert_pen`
 - **DTCH**: `D1-T1-C1-H1`
-- [Download Blender video · 1.5× · 19.51 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/19_insert_pen__textile_mill.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 19.51 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/19_insert_pen__textile_mill.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Insert Pen`
-- **What it does**: Grasps a pen lying on the desk, reorients it upright, and drops it cleanly into the pen holder.
-- **Good to know**: Single-step contact-driven PhysX pick-reorient-insert skill with real cup support after release.
+- **What it does**: The left thumb, index and middle finger pick up the horizontal pen. The wrist turns it upright and guides the capped end into the vacant compartment of the desk organizer.
+- **Good to know**: Leave the three neighboring tools undisturbed. The pen must stand in its well for five seconds after release.
 
 ---
 
@@ -517,10 +485,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task insert_pipette`
 - **DTCH**: `D2-T2-C1-H1`
-- [Download full task recording · 0:17.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/insert_pipette.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:17.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/insert_pipette.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Insert Pipette`
-- **What it does**: Lifts the laboratory pipette from its cradle, rotates it upright, and inserts its tip into the glass vessel while maintaining a steady grip.
-- **Good to know**: Precision PhysX contact skill verifying vertical alignment and clear entry into the vessel neck.
+- **What it does**: The left hand lifts the pipette from its tray supports with a three-finger grip, turns it upright and lowers the tip through the flask opening.
+- **Good to know**: Hold the tip 40–60 mm below the rim for two seconds. All three pads must stay loaded and the pipette must clear the glass.
 
 ---
 
@@ -532,7 +500,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task install_dimm_power_on`
 - **DTCH**: `D1-T2-C3-H2`
-- [Download full task recording · 0:21.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/install_dimm_power_on.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:21.5](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/install_dimm_power_on.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Install DIMM` → `Power On`
 - **What it does**: Default startup scene: seats a memory module into the motherboard DIMM slot with both hands, then presses the chassis power button with the right index finger to turn on the LEDs and fans.
 - **Good to know**: Two-step PhysX skill checking secure DIMM seating before enabling **Power On**; tactile target switches from `dimm` to `power_cap`.
@@ -546,11 +514,11 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 [![Kitchen](images/tasks/kitchen.jpg)](images/tasks/kitchen.jpg)
 
 - **Launch**: `revobench visualize --task kitchen`
-- **DTCH**: `D1-T1-C1-H1`
-- [Download full task recording · 0:48.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/kitchen.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
-- **Skills**: `Move Potato` → `Move Meat 1` → `Move Meat 2`
-- **What it does**: Transfers one potato chunk and two meat chunks sequentially from the skillet into the serving bowl.
-- **Good to know**: Three-step contact-driven PhysX transfer skill with automatic tactile tracking across `potato_chunk_0`, `meat_chunk_1`, and `meat_chunk_0`.
+- **DTCH**: `D2-T3-C3-H2`
+- [Download full task recording · 0:48.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/kitchen.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- **Skills**: `Serve from Wok`
+- **What it does**: The left hand steadies the wok while the right serves five pieces with a spatula in three passes. Scoop the potato and carrot together, then the mushroom, then the beef and pork.
+- **Good to know**: Each piece must cross the gap on the blade and settle inside the bowl. Keep wok drift below 5 mm, return the spatula to the table and release both handles.
 
 ---
 
@@ -562,10 +530,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task lift_bucket`
 - **DTCH**: `D1-T2-C1-H2`
-- [Download full task recording · 0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_bucket.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_bucket.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Carry Bucket`
-- **What it does**: Raises the hinged wire handle of the bucket, lifts and carries the bucket across the table, and sets it down upright before releasing.
-- **Good to know**: Contact-driven PhysX skill on an articulated bail handle requiring stable upright placement after release.
+- **What it does**: The right hand approaches palm up and hooks the swinging bail from below. The grip rolls over the index finger as the handle swings upright, then the hand lifts and carries the bucket.
+- **Good to know**: Raise the handle before lifting the bucket at least 60 mm. Set the bucket down upright at the goal before releasing the bail.
 
 ---
 
@@ -577,7 +545,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task lift_carton`
 - **DTCH**: `D1-T3-C3-H1`
-- [Download Blender video · 1.5× · 7.40 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/01_lift_carton__warehouse.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 7.40 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/01_lift_carton__warehouse.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Refresh Target`, `Move Carton`
 - **What it does**: Hugs and lifts the cardboard carton bimanually and places it at the highlighted target pose; click **Refresh Target** anytime before moving to randomize the target position and yaw.
 - **Good to know**: Supports randomized target pose generation inside the reachable workspace and verifies stable bimanual transport and placement.
@@ -591,11 +559,11 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 [![Lift Kettle Lid](images/tasks/lift_kettle_lid.jpg)](images/tasks/lift_kettle_lid.jpg)
 
 - **Launch**: `revobench visualize --task lift_kettle_lid`
-- **DTCH**: `D1-T2-C1-H1`
-- [Download Blender video · 1.5× · 14.27 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/08_lift_kettle_lid__bamboo_garden.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- **DTCH**: `D2-T2-C1-H2`
+- [Download archived Blender video · 1.5× · 14.27 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/08_lift_kettle_lid__bamboo_garden.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Lift Lid` → `Lower Lid`
-- **What it does**: Pinches the kettle lid knob with the right thumb and index finger, lifts the lid cleanly off the kettle, then lowers it back and releases.
-- **Good to know**: Two-step PhysX pinch skill verifying continuous two-finger contact force during lift and clean seating on return.
+- **What it does**: **Lift Lid** uses the right thumb, index and middle finger to lift the loose lid by its knob and leave it upright on the table. **Lower Lid** picks it up again and returns it to the kettle.
+- **Good to know**: Let go completely between transfers. Align the lid tab with the notch so the lid sits flush after release.
 
 ---
 
@@ -607,7 +575,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task lift_pot_lid`
 - **DTCH**: `D2-T2-C1-H2`
-- [Download full task recording · 0:27.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_pot_lid.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:27.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_pot_lid.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Lift Lid` → `Lower Lid`
 - **What it does**: `Lift Lid` uses three fingers of the right hand to lift the free lid off the pot and set it on the table. `Lower Lid` regrasps the handle from the table and seats the lid level on the rim.
 - **Good to know**: Each step ends only when the lid rests level on the intended surface with the hand clear. The pot must stay in place throughout.
@@ -622,25 +590,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task make_burger`
 - **DTCH**: `D1-T1-C2-H2`
-- [Download full task recording · 0:20.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/make_burger.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:20.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/make_burger.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Run All` / `Finish All` or `Base` → `Patty` → `Cheese` → `Tomato` → `Lettuce` → `Top`
-- **What it does**: Assembles a six-layer burger from individual ingredient plates onto the center plate: bottom bun, patty, cheese slice, tomato, lettuce, and sesame top bun. Choose **Run All** for overlapped bimanual assembly (one hand reaches for the next dish while the other stacks) or step layer by layer with **Finish All** to resume.
-- **Good to know**: Uses quintic B-spline arm trajectories and overlapped bimanual scheduling (~19.0 s full six-layer build in simulation, zero self-collisions). Every layer is an independent PhysX rigid body with verified inter-layer support and automatic tactile target switching across all six ingredients.
-
----
-
-<a id="marker_capping"></a>
-
-### Marker Capping (`marker_capping`)
-
-[![Marker Capping](images/tasks/marker_capping.jpg)](images/tasks/marker_capping.jpg)
-
-- **Launch**: `revobench visualize --task marker_capping`
-- **DTCH**: `D1-T2-C3-H2`
-- [Download full task recording · 0:27.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/marker_capping.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
-- **Skills**: `Cap & Store`
-- **What it does**: Pinches the uncapped marker with the left hand and the red cap with the right hand, turns both upright to align tip and cap, seats the cap, releases the right hand, and places the capped marker tail-first into the pen cup.
-- **Good to know**: Contact-driven PhysX skill in a fixed layout with three independent rigid bodies (marker, hollow cap, cup). Verifies cap seating against the barrel shoulder, retention during transfer, and stable cup support after withdrawal; tactile panel tracks the marker.
+- **What it does**: Build the burger from the bottom bun up, adding the patty, cheese, tomato, lettuce and top bun in order.
+- **Good to know**: Use **Run All** for the entire stack or choose one layer at a time. **Finish All** continues from the layers already placed.
 
 ---
 
@@ -652,10 +605,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task open_book`
 - **DTCH**: `D1-T2-C3-H2`
-- [Download full task recording · 0:22.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:22.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Take Book` → `Set Down` → `Open`
-- **What it does**: Pulls a hardback book out of an 8°-angled desk shelf with both hands, sets it flat in front of the robot, then braces the spine with the left hand while the right hand opens the cover flat to 180°.
-- **Good to know**: Three-step PhysX skill with a passive spine hinge (no individual page turning). Verifies shelf extraction, tabletop support on both halves after opening, and automatic tactile switching (`book` → `cover`).
+- **What it does**: Both hands slide the closed book out of the shelf and set it on the desk. The left hand steadies the book while the right fingers hook and open the cover.
+- **Good to know**: Keep the book closed during the transfer. At the reading position, open it until both halves rest on the desk.
 
 ---
 
@@ -667,7 +620,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task open_fridge`
 - **DTCH**: `D2-T2-C1-H1`
-- [Download full task recording · 0:07.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:07.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Open Fridge`
 - **What it does**: RevoTron faces a freestanding fridge-freezer; the right fingertips hook behind the vertical handle and sweep along an arc to open the upper refrigerator door roughly 60° while the lower freezer stays shut.
 - **Good to know**: Contact-driven PhysX skill on a passively damped door hinge. Checks multi-finger contact on the handle during the pull and verifies that the door remains settled at ≥ 50° open after withdrawal. **Reset** closes the door.
@@ -681,11 +634,11 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 [![Open Stapler](images/tasks/open_stapler.jpg)](images/tasks/open_stapler.jpg)
 
 - **Launch**: `revobench visualize --task open_stapler`
-- **DTCH**: `D1-T2-C1-H1`
-- [Download Blender video · 1.5× · 15.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/21_open_stapler__station.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
-- **Skills**: `Open` → `Close`
-- **What it does**: Pinches and lifts the hinged top arm of the desk stapler open with the right hand, then lowers it back closed and releases.
-- **Good to know**: Two-step PhysX hinged-mechanism skill checking sustained pinch contact during opening and full closure on return.
+- **DTCH**: `D2-T2-C3-H2`
+- [Download archived Blender video · 1.5× · 15.47 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/21_open_stapler__station.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- **Skills**: `Open` → `Load Strip` → `Close`
+- **What it does**: The left hand braces the base while the right opens the lid. With the lid standing open, the right hand places a strip of staples in the magazine. The left hand closes the lid.
+- **Good to know**: The lid must stay open at least 95° without support. After closure it must be within 1° of shut, with both hands clear and the strip resting level on the magazine floor.
 
 ---
 
@@ -697,7 +650,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task pen_spin`
 - **DTCH**: `D4-T3-C1-H1`
-- [Download Blender video · 1.5× · 10.00 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/06_pen_spin__classroom.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 10.00 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/06_pen_spin__classroom.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Grasp & Start`, `Forward`, `Reverse`, `Stop`
 - **What it does**: Grasps the pen in the right hand and starts continuous in-hand pen spinning; switch between **Forward**, **Reverse**, and **Stop** interactively to change spin direction or brake and hold.
 - **Good to know**: Driven by a bundled ONNX RL policy (`policy_v40.onnx`) running in real time with full fingertip and palm tactile visualization.
@@ -712,10 +665,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task plug_charger`
 - **DTCH**: `D1-T2-C1-H1`
-- [Download full task recording · 0:23.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:23.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Plug In`
-- **What it does**: Grasps the charger plug with the left hand, aligns the prongs with the wall/block socket, inserts it fully, and releases.
-- **Good to know**: Single-step contact-driven PhysX insertion skill requiring fine alignment and axial insertion force.
+- **What it does**: The left hand picks up the charger, aligns both flat blades with the socket slots, pushes it straight in and lets go.
+- **Good to know**: Both blades must fit inside their slots. After release the shallower tip must remain 15.5–17 mm inside the socket.
 
 ---
 
@@ -727,25 +680,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task power_drill`
 - **DTCH**: `D2-T2-C1-H2`
-- [Download Blender video · 1.5× · 31.04 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/03_power_drill__letterpress.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 31.04 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/03_power_drill__letterpress.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Pick Up Drill` → `Align` → `Put Back`
-- **What it does**: Picks up the cordless power drill from the table, aligns the drill bit downward above the target board, then returns the drill upright to the table and releases it.
-- **Good to know**: Three-step PhysX tool-handling skill checking stable grip transfer and upright return.
-
----
-
-<a id="precision_weighing"></a>
-
-### Precision Weighing (`precision_weighing`)
-
-[![Precision Weighing](images/tasks/precision_weighing.jpg)](images/tasks/precision_weighing.jpg)
-
-- **Launch**: `revobench visualize --task precision_weighing`
-- **DTCH**: `D1-T2-C2-H2`
-- [Download full task recording · 0:15.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/precision_weighing.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
-- **Skills**: `Target (g)` (`1`–`100`, default `50`) → `Execute`
-- **What it does**: Tares the scale and uses the left index finger to push an 8-bead (8 g) gold coarse scoop and the right index finger to operate a 1-bead (1 g) turquoise fine scoop until reaching the requested target weight.
-- **Good to know**: Closed-loop PhysX weighing: after each scoop the controller waits for the scale reading to settle before selecting coarse vs. fine dispensing. Display filters impact spikes; final verification requires 0.5 s raw load stability within 0.25 g of target and exact bead count in the pan (stalls, spills, or overload trigger an error).
+- **What it does**: The left hand picks up the drill and points the bit down at the crosshair on the board. It then sets the drill upright on its battery and releases it.
+- **Good to know**: Hold the tip at the 55 mm gauge height above the board. Complete the alignment without touching or drilling the board.
 
 ---
 
@@ -759,8 +697,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T3-C3-H2`
 - [Download full task recording · 0:28.9](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_05_erase_board.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Erase board`
-- **What it does**: The left hand braces the top frame of a tabletop mini chalkboard while the right hand picks up the felt eraser, wipes across the slate with the black felt face pressed flat against the board, and sets the eraser down.
-- **Good to know**: The felt must stay within 15° of the slate, and its contact footprint must cover at least 90% of the target area. The 480 Hz PhysX checks also track contact loads and the left-hand brace. The RevoSim MT target is `Chalkboard + eraser`.
+- **What it does**: The left hand braces the chalkboard frame while the right picks up the eraser and wipes away the chalk below the header. Return the eraser to the table.
+- **Good to know**: Only the moving, loaded felt footprint erases chalk. Cover at least 90% of the target, keep the felt within 15° of flat and leave the header intact.
 
 ---
 
@@ -774,8 +712,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T3-C4-H2`
 - [Download full task recording · 0:34.0](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_07_turn_bread.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Turn bread`
-- **What it does**: Both hands pick up a four-tine fork and a flat spatula in overhand grips, slide the spatula under a slice of toast while bracing the crust with the fork, flip the toast 180° onto its other side, cushion its landing with the fork, center it on the plate, and return both utensils to the table.
-- **Good to know**: Native PhysX (480 Hz) bimanual tool-coordination skill with free rigid bodies and differentiated handle/steel friction; verifies full 180° turn inside the plate rim, continuous upward support, natural dorsal-up grips, zero hand-toast contact, and 10-finger RevoSim MT feedback (`Fork + spatula`).
+- **What it does**: The left fork braces the crust as the right spatula slides under the toast. Turn the slice 180°, guide it back to the center of the plate and put both utensils down.
+- **Good to know**: Coordinate the fork and spatula throughout the turn. The plate can share the load, but the hands must never touch the toast.
 
 ---
 
@@ -805,7 +743,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - [Download full task recording · 0:34.7](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_24_pack_tetris.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Pack pieces`
 - **What it does**: Both hands take turns lifting four wooden polyomino blocks (Z, T, L, I) by their chamfered sidewalls, rotating each piece in midair to match its marked outline in the walnut tray, and releasing them cleanly without mutual collisions.
-- **Good to know**: Native PhysX (480 Hz) bimanual packing skill with zero top handles; verifies real midair lift and rotation for every piece, sub-millimeter final placement (≤3 mm, ≤5°), full 2 s released tray stability, natural overhand posture, and 5-finger RevoSim MT feedback (`T + I  /  Z + L`).
+- **Good to know**: Native PhysX (480 Hz) bimanual packing skill with zero top handles; verifies real midair lift and rotation for every piece, final placement within 3 mm and 5°, full 2 s released tray stability, natural overhand posture, and 5-finger RevoSim MT feedback (`T + I  /  Z + L`).
 
 ---
 
@@ -879,8 +817,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T3-C3-H2`
 - [Download full task recording · 0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_40_hat_brim.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Regrip and turn`
-- **What it does**: The left hand pinches both faces of a side-lying baseball cap's visor brim and lifts it clear of the desk, hands it off in midair to the right hand gripping the exterior crown, and the right hand alone rotates the cap upright with the visor facing forward and sets it down beside the untouched notebook.
-- **Good to know**: Native PhysX (480 Hz) airborne bimanual handover using scanned baseball cap and notebook meshes; verifies visor-first pickup, ≥0.2 s midair bimanual overlap, right-hand-only reorientation to within 15° of upright and forward heading, zero notebook contact, and synchronized dual-hand RevoSim MT feedback (`Baseball cap`).
+- **What it does**: The left hand lifts the cap by the visor. The right wraps around the crown, takes the load in midair and turns the cap upright beside the notebook.
+- **Good to know**: Both hands must support the cap together for at least 0.2 seconds. The right hand finishes the turn alone, keeping the cap clear of the notebook.
 
 ---
 
@@ -909,8 +847,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T2-C1-H2`
 - [Download full task recording · 0:19.1](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_50_stamp_notebook.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Stamp notebook`
-- **What it does**: The right hand grasps the wooden handle of a scanned stamp, aligns the die vertically over two target frames printed on a hardcover notebook cover, presses and holds each impression cleanly with full mid-air separation between targets, and sets the stamp upright back on the desk.
-- **Good to know**: Native PhysX (480 Hz) precision vertical stamping skill using scanned seal and notebook assets; verifies two distinct contact events (0.3–0.8 s dwell, ≤5 mm center error, ≤10° yaw error, ≤2 mm sole slip bound), notebook drift ≤10 mm, 2 s free rest, and 3-finger RevoSim MT feedback (`Stamp handle`).
+- **What it does**: The right hand aligns the stamp with each of two frames on an open notebook page. Press the die flat, lift it clear between the frames and return the stamp upright to the desk.
+- **Good to know**: Loaded die contact leaves a directional ink mark. Hold each impression for 0.3–0.8 seconds and limit slip to 2 mm.
 
 ---
 
@@ -939,8 +877,8 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 - **DTCH**: `D2-T3-C3-H2`
 - [Download full task recording · 0:20.2](https://github.com/BrainCoTech/RevoBench/releases/download/tabletop-skills-20261226/proposal_55_roller_sponge.mp4) · [All 25 tabletop tasks](TASK_VIDEOS.md#tabletop-skills)
 - **Skills**: `Roll over sponge`
-- **What it does**: Both hands grasp opposite ends of a solid hardwood rolling pin, position its cylindrical barrel onto a scanned kitchen sponge, roll it smoothly forward and back across ≥80% of the sponge length while rotating about its own long axis, and return it to the tabletop.
-- **Good to know**: Native PhysX (480 Hz) bimanual pure-rolling skill with a single free rigid-body rolling pin (no hidden axle); verifies ≥80% forward and return contact coverage, true axial rolling-to-travel ratio ≈1.0 (forbidding pure sliding), sponge shift ≤20 mm, rigid penetration ≤0.5 mm, and 10-finger RevoSim MT feedback (`Rolling pin`).
+- **What it does**: Both hands grasp the ends of a rigid rolling pin and roll it across the sponge and back. Lift the pin clear and set it on the desk.
+- **Good to know**: The sponge surface follows 23 independently sprung strips as they compress and rebound. Roll under load over at least 80% of the span in each direction.
 
 ---
 
@@ -1071,11 +1009,11 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 [![Pull Jenga Block](images/tasks/pull_jenga_block.jpg)](images/tasks/pull_jenga_block.jpg)
 
 - **Launch**: `revobench visualize --task pull_jenga_block`
-- **DTCH**: `D1-T3-C3-H3`
-- [Download Blender video · 1.5× · 17.88 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/05_pull_jenga_block__home.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- **DTCH**: `D2-T3-C3-H3`
+- [Download archived Blender video · 1.5× · 17.88 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/05_pull_jenga_block__home.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Probe` → `Extract` → `Stack`
-- **What it does**: Probes blocks in the Jenga tower with the right index finger to push out a loose block, extracts it with the left hand, and stands it on top of the tower.
-- **Good to know**: Three-step bimanual contact-driven PhysX skill exercising delicate probing without toppling the tower.
+- **What it does**: The right index tests the fourth row for a sliding block. The left hand draws it out in two grips and stands it on the table, then regrasps it and balances it upright on the tower.
+- **Good to know**: The probe uses resistance and displacement. The default scene uses `b_3_1`. Programmatic sessions can select `b_3_0` or use a seed. Keep the tower stable through both regrips.
 
 ---
 
@@ -1087,10 +1025,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task rotate_knob`
 - **DTCH**: `D2-T3-C1-H1`
-- [Download full task recording · 0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Turn Knob`
-- **What it does**: Grips the rotary control knob, twists it to the target angle, and releases so the internal spring returns it to zero.
-- **Good to know**: Single-step PhysX contact skill on a spring-loaded rotary joint checking both twist angle and spring return.
+- **What it does**: The left hand grips the spring-loaded knob with all five pads, turns it to 35° and lets go.
+- **Good to know**: Keep the grip loaded through the turn. Once the fingers clear the knob, its spring must return it to zero.
 
 ---
 
@@ -1117,7 +1055,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task solve_burr_puzzle`
 - **DTCH**: `D2-T3-C3-H3`
-- [Download full task recording · 0:51.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:51.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Brace` → `Pull Key` → `Park Key` → `Lift Post`
 - **What it does**: Removes the two interlocking pieces from a six-piece burr puzzle. The robot slides the horizontal key bar into the long tray slot, then lifts the vertical locking post into the square tray socket.
 - **Good to know**: The task ends with both locking pieces in their own tray slots. The other four bars must stay assembled as a stable core throughout the extraction.
@@ -1132,10 +1070,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task sop_lab_pipetting`
 - **DTCH**: `D3-T2-C1-H2`
-- [Download full task recording · 0:31.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:31.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Pick Up` → `Press` → `Dock`
-- **What it does**: After pickup, `Press` cycles the plunger twice, first at the reagent vial mouth and then about 6 mm above the capped sample tube. `Dock` returns the micropipette upright to its stand and releases it.
-- **Good to know**: Both dry cycles require a thumb press and full spring return without touching the labware. No liquid is simulated. The tool must remain still in the stand with the hand clear.
+- **What it does**: The right hand lifts the micropipette from its stand. **Press** runs two dry strokes, first at the reagent vial mouth and then about 6 mm above the capped sample tube. **Dock** returns the tool upright.
+- **Good to know**: Four fingers hold the body while the thumb depresses the plunger. Check full spring return after each stroke and avoid contact with the labware. No liquid is simulated.
 
 ---
 
@@ -1147,10 +1085,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task stack_blocks`
 - **DTCH**: `D1-T2-C1-H2`
-- [Download Blender video · 1.5× · 19.62 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/18_stack_blocks__coast.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
-- **Skills**: `Stack Cube` → `Add Cylinder`
-- **What it does**: Picks and places the cube onto the base block, then stacks the cylinder cleanly on top of the cube.
-- **Good to know**: Two-step PhysX stacking skill with sequential unlocking and tactile target switching (`object_1_primitive_cube` → `object_2_primitive_cylinder`).
+- [Download archived Blender video · 1.5× · 19.62 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/18_stack_blocks__coast.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
+- **Skills**: `Stack Cylinder` → `Stack Cube`
+- **What it does**: The right hand lifts a horizontal walnut cylinder, turns it upright without regrasping and stands it on the maple base. It then places the beech cube on top.
+- **Good to know**: Use the painted marks to align the stack. After release, check centering within 2 mm and yaw within 3°. The tactile target switches from `object_2_primitive_cylinder` to `object_1_primitive_cube`.
 
 ---
 
@@ -1162,7 +1100,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task swap_dslr_lens`
 - **DTCH**: `D2-T3-C3-H3`
-- [Download full task recording · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Remove 50mm` → `Mount 85mm`
 - **What it does**: Braces the DSLR body with the left hand while the right hand twists off the 50 mm lens and parks it in its cradle, then picks up, aligns, and locks the 85 mm lens onto the bayonet mount.
 - **Good to know**: Two-step bimanual PhysX bayonet-mount skill with dual-target tactile tracking (`Camera + 50mm` → `Camera + 85mm`).
@@ -1177,10 +1115,10 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task type_text`
 - **DTCH**: `D1-T2-C2-H2`
-- [Download full task recording · 0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4) · [27 viewer tasks](TASK_VIDEOS.md#viewer-skills)
+- [Download full task recording · 0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4) · [25 viewer tasks](TASK_VIDEOS.md#viewer-skills)
 - **Skills**: `Text field` → `Type`
-- **What it does**: Types any custom text entered in the input box using both hands on the physical desk keyboard; each physical keystroke appears live on the simulated monitor.
-- **Good to know**: Interactive parameterized PhysX keyboard skill with real per-key actuation and live on-screen rendering.
+- **What it does**: Enter text and select **Type**. Both index fingers operate the 61 spring-loaded keys, and the monitor displays the characters produced by the physical presses.
+- **Good to know**: Shift combinations produce capitals and symbols. For other Unicode characters the robot presses Fn, enters the hexadecimal code and confirms with Enter.
 
 ---
 
@@ -1192,7 +1130,7 @@ RevoBench currently bundles **74 interactive Isaac Sim scenes**, every one with 
 
 - **Launch**: `revobench visualize --task wooden_labyrinth`
 - **DTCH**: `D2-T3-C4-H2`
-- [Download Blender video · 1.5× · 23.29 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/04_wooden_labyrinth__fossil_hall.mp4) · [24 Blender videos](TASK_VIDEOS.md#blender-25)
+- [Download archived Blender video · 1.5× · 23.29 s](https://github.com/BrainCoTech/RevoBench/releases/download/blender-25-1.5x-20261223/04_wooden_labyrinth__fossil_hall.mp4) · [Blender archive](TASK_VIDEOS.md#blender-25)
 - **Skills**: `Lift Board` → `Guide Marble` → `Set Down`
 - **What it does**: Lifts the wooden labyrinth board with both hands, tilts it smoothly along roll and pitch to guide the steel marble through the maze to the goal, and lowers the board back onto the table.
 - **Good to know**: Three-step bimanual PhysX continuous balancing skill driven by real marble-and-wall contact dynamics.

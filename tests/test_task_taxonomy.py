@@ -1,6 +1,7 @@
 """Regression and rejection tests for the public DTCH data contract."""
 
 import json
+import re
 import unittest
 
 from tools import check_task_taxonomy as taxonomy
@@ -154,9 +155,26 @@ class RepositoryTaxonomy(unittest.TestCase):
         cls.rubric = (taxonomy.ROOT / taxonomy.RUBRIC).read_text(encoding="utf-8")
 
     def test_complete_repository(self):
-        self.assertEqual(len(self.tasks), 74)
+        self.assertEqual(len(self.tasks), 70)
         self.assertNotIn("real2sim_desk_tidy", self.tasks)
+        self.assertNotIn("fold_glasses", self.tasks)
+        self.assertNotIn("cup_hang", self.tasks)
+        self.assertNotIn("marker_capping", self.tasks)
         self.assertEqual(taxonomy.check_repository(), len(self.tasks))
+
+    def test_task_thumbnails_and_video_links(self):
+        docs = taxonomy.ROOT / "docs"
+        thumbnails = {path.stem for path in (docs / "images/tasks").glob("*.jpg")}
+        self.assertEqual(thumbnails, set(self.tasks))
+        videos = (docs / "TASK_VIDEOS.md").read_text(encoding="utf-8")
+        image = re.compile(r"images/tasks/(\w+)\.jpg")
+        self.assertLessEqual(set(image.findall(videos)), thumbnails)
+        for catalog in taxonomy.CATALOGS:
+            with self.subTest(catalog=catalog):
+                path = taxonomy.ROOT / catalog
+                self.assertEqual(set(image.findall(path.read_text(encoding="utf-8"))), thumbnails)
+                links = re.findall(rf"\]\({re.escape(path.name)}#(\w+)\)", videos)
+                self.assertLessEqual(set(links), self.tasks.keys())
 
     def test_single_button_milestones(self):
         for task_id in (

@@ -1,16 +1,20 @@
 # RevoTron task videos · RevoTron 任务视频
 
-[27 viewer tasks · 27 项查看器任务](#viewer-skills) · [25 tabletop skills · 25 项桌面操作](#tabletop-skills) · [Desk skills · 桌面收纳](#desk-skills) · [24 Blender videos · 24 条 Blender 视频](#blender-25)
+[25 viewer tasks · 25 项查看器任务](#viewer-skills) · [25 tabletop skills · 25 项桌面操作](#tabletop-skills) · [Desk skills · 桌面收纳](#desk-skills) · [Blender archive · Blender 历史存档](#blender-25)
+
+The [70 current tasks](TASKS.md) link to **55 native viewer recordings** (25 viewer, 25 tabletop and 5 desk tasks) and **15 archived Blender clips**. The first three tables’ thumbnails and the task catalog reflect the current scenes. Recorded controls, objects and actions may differ by release.
+
+[当前 70 项任务](TASKS.zh-CN.md)中，**55 项有原生查看器录像**（25 项查看器任务、25 项桌面操作、5 项桌面收纳），另 **15 项链接到 Blender 历史视频**。前三组缩略图与任务目录对应当前场景，录像中的按钮、物体和动作可能随发布版本有所不同。
 
 <a id="viewer-skills"></a>
 
-## 27 viewer tasks · 27 项查看器任务
+## 25 viewer tasks · 25 项查看器任务
 
-**[GitHub Release](https://github.com/BrainCoTech/RevoBench/releases/tag/viewer-skills-20261227)** · [SHA-256 · 校验值](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/SHA256SUMS.txt)（Total / 总计 `12:30.5`）
+**[GitHub Release](https://github.com/BrainCoTech/RevoBench/releases/tag/viewer-skills-20261227)** · [SHA-256 · 校验值](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/SHA256SUMS.txt)（Total / 总计 `11:47.3`）
 
 Real-time **1×** Isaac Sim 5.1.0 native viewer recordings (30 fps) with live Skills controls and the RevoSim MT tactile panel. Select a thumbnail or duration to download each task's full MP4.
 
-以下 27 条视频均为实时 **1×** Isaac Sim 5.1.0 原生查看器录像（30 fps），全程保留技能控件与 RevoSim MT 实时触觉面板。点击缩略图或时长下载单条完整录像。
+以下 25 条视频均为实时 **1×** Isaac Sim 5.1.0 原生查看器录像（30 fps），全程保留技能控件与 RevoSim MT 实时触觉面板。点击缩略图或时长下载单条完整录像。
 
 | # | Preview / 预览 | Task / 任务 | MP4 |
 |--:|:--|:--|--:|
@@ -31,16 +35,14 @@ Real-time **1×** Isaac Sim 5.1.0 native viewer recordings (30 fps) with live Sk
 | 15 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_bucket.mp4"><img src="images/tasks/lift_bucket.jpg" width="150" alt="Lift Bucket"></a> | [Lift Bucket](TASKS.md#lift_bucket) · [提水桶](TASKS.zh-CN.md#lift_bucket)<br>`lift_bucket` | [0:24.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_bucket.mp4) |
 | 16 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_pot_lid.mp4"><img src="images/tasks/lift_pot_lid.jpg" width="150" alt="Lift Pot Lid"></a> | [Lift Pot Lid](TASKS.md#lift_pot_lid) · [提锅盖](TASKS.zh-CN.md#lift_pot_lid)<br>`lift_pot_lid` | [0:27.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/lift_pot_lid.mp4) |
 | 17 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/make_burger.mp4"><img src="images/tasks/make_burger.jpg" width="150" alt="Make Burger"></a> | [Make Burger](TASKS.md#make_burger) · [制作汉堡](TASKS.zh-CN.md#make_burger)<br>`make_burger` | [0:20.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/make_burger.mp4) |
-| 18 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/marker_capping.mp4"><img src="images/tasks/marker_capping.jpg" width="150" alt="Marker Capping"></a> | [Marker Capping](TASKS.md#marker_capping) · [盖笔帽并收纳](TASKS.zh-CN.md#marker_capping)<br>`marker_capping` | [0:27.4](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/marker_capping.mp4) |
-| 19 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4"><img src="images/tasks/open_book.jpg" width="150" alt="Open Book"></a> | [Open Book](TASKS.md#open_book) · [书架取书并摊开](TASKS.zh-CN.md#open_book)<br>`open_book` | [0:22.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4) |
-| 20 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4"><img src="images/tasks/open_fridge.jpg" width="150" alt="Open Fridge"></a> | [Open Fridge](TASKS.md#open_fridge) · [落地冰箱开门](TASKS.zh-CN.md#open_fridge)<br>`open_fridge` | [0:07.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4) |
-| 21 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4"><img src="images/tasks/plug_charger.jpg" width="150" alt="Plug Charger"></a> | [Plug Charger](TASKS.md#plug_charger) · [插充电插头](TASKS.zh-CN.md#plug_charger)<br>`plug_charger` | [0:23.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4) |
-| 22 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/precision_weighing.mp4"><img src="images/tasks/precision_weighing.jpg" width="150" alt="Precision Weighing"></a> | [Precision Weighing](TASKS.md#precision_weighing) · [精准称重](TASKS.zh-CN.md#precision_weighing)<br>`precision_weighing` | [0:15.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/precision_weighing.mp4) |
-| 23 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4"><img src="images/tasks/rotate_knob.jpg" width="150" alt="Rotate Knob"></a> | [Rotate Knob](TASKS.md#rotate_knob) · [旋转弹簧旋钮](TASKS.zh-CN.md#rotate_knob)<br>`rotate_knob` | [0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4) |
-| 24 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4"><img src="images/tasks/solve_burr_puzzle.jpg" width="150" alt="Solve Burr Puzzle"></a> | [Solve Burr Puzzle](TASKS.md#solve_burr_puzzle) · [拆解鲁班锁](TASKS.zh-CN.md#solve_burr_puzzle)<br>`solve_burr_puzzle` | [0:51.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4) |
-| 25 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4"><img src="images/tasks/sop_lab_pipetting.jpg" width="150" alt="SOP Lab Pipetting"></a> | [SOP Lab Pipetting](TASKS.md#sop_lab_pipetting) · [实验室移液器按压](TASKS.zh-CN.md#sop_lab_pipetting)<br>`sop_lab_pipetting` | [0:31.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4) |
-| 26 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4"><img src="images/tasks/swap_dslr_lens.jpg" width="150" alt="Swap DSLR Lens"></a> | [Swap DSLR Lens](TASKS.md#swap_dslr_lens) · [单反相机换镜头](TASKS.zh-CN.md#swap_dslr_lens)<br>`swap_dslr_lens` | [0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4) |
-| 27 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4"><img src="images/tasks/type_text.jpg" width="150" alt="Type Text"></a> | [Type Text](TASKS.md#type_text) · [键盘打字](TASKS.zh-CN.md#type_text)<br>`type_text` | [0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4) |
+| 18 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4"><img src="images/tasks/open_book.jpg" width="150" alt="Open Book"></a> | [Open Book](TASKS.md#open_book) · [书架取书并摊开](TASKS.zh-CN.md#open_book)<br>`open_book` | [0:22.8](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_book.mp4) |
+| 19 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4"><img src="images/tasks/open_fridge.jpg" width="150" alt="Open Fridge"></a> | [Open Fridge](TASKS.md#open_fridge) · [落地冰箱开门](TASKS.zh-CN.md#open_fridge)<br>`open_fridge` | [0:07.9](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/open_fridge.mp4) |
+| 20 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4"><img src="images/tasks/plug_charger.jpg" width="150" alt="Plug Charger"></a> | [Plug Charger](TASKS.md#plug_charger) · [插充电插头](TASKS.zh-CN.md#plug_charger)<br>`plug_charger` | [0:23.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/plug_charger.mp4) |
+| 21 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4"><img src="images/tasks/rotate_knob.jpg" width="150" alt="Rotate Knob"></a> | [Rotate Knob](TASKS.md#rotate_knob) · [旋转弹簧旋钮](TASKS.zh-CN.md#rotate_knob)<br>`rotate_knob` | [0:13.7](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/rotate_knob.mp4) |
+| 22 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4"><img src="images/tasks/solve_burr_puzzle.jpg" width="150" alt="Solve Burr Puzzle"></a> | [Solve Burr Puzzle](TASKS.md#solve_burr_puzzle) · [拆解鲁班锁](TASKS.zh-CN.md#solve_burr_puzzle)<br>`solve_burr_puzzle` | [0:51.1](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/solve_burr_puzzle.mp4) |
+| 23 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4"><img src="images/tasks/sop_lab_pipetting.jpg" width="150" alt="SOP Lab Pipetting"></a> | [SOP Lab Pipetting](TASKS.md#sop_lab_pipetting) · [实验室移液器按压](TASKS.zh-CN.md#sop_lab_pipetting)<br>`sop_lab_pipetting` | [0:31.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/sop_lab_pipetting.mp4) |
+| 24 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4"><img src="images/tasks/swap_dslr_lens.jpg" width="150" alt="Swap DSLR Lens"></a> | [Swap DSLR Lens](TASKS.md#swap_dslr_lens) · [单反相机换镜头](TASKS.zh-CN.md#swap_dslr_lens)<br>`swap_dslr_lens` | [0:38.6](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/swap_dslr_lens.mp4) |
+| 25 | <a href="https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4"><img src="images/tasks/type_text.jpg" width="150" alt="Type Text"></a> | [Type Text](TASKS.md#type_text) · [键盘打字](TASKS.zh-CN.md#type_text)<br>`type_text` | [0:15.0](https://github.com/BrainCoTech/RevoBench/releases/download/viewer-skills-20261227/type_text.mp4) |
 
 <a id="tabletop-skills"></a>
 
@@ -99,7 +101,11 @@ The Isaac Sim viewer shows all 18 steps with the Skills controls and tactile pan
 
 <a id="blender-25"></a>
 
-## RevoTron in 24 scenes · 24 个任务视频
+## Blender-25 archive · Blender-25 历史存档
+
+This table lists 24 clips from the original 25-clip release. It preserves the original names, previews and retired task IDs. Some tasks also have viewer recordings above. Use the [current catalog](TASKS.md) for active task IDs.
+
+下表列出原始 25 条视频中的 24 条，保留当时的名称、预览图和已停用的任务 ID。部分任务在上方也有查看器录像。现行任务 ID 见[当前目录](TASKS.zh-CN.md)。
 
 Each video plays at **1.5×** with the player set to **1×**. Blender rendered the videos at 960 × 720. Playback shows 90 frames per second, preserving the order of the original 60 Hz motion samples.
 

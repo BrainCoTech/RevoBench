@@ -25,8 +25,8 @@ Reject a rating if it violates any rule below. 任一项违反以下规则，必
 
 1. **D — Check the grasp.** Use D1 when a parallel jaw or one fingertip suffices, even with tight tolerances. Ignore three-pad checks that only guard against shortcuts on light vertical picks (`insert_peg`, `proposal_27_reindex_tubes`), and count the fixed flat-hand clamp in `desk_books` as D1. D2 requires sustained multi-finger stabilization or torque resistance. D3 requires distinct finger roles on one hand or simultaneous control of separate free bodies with that hand (`proposal_38_two_bottles_one_grasp`). Reserve D4 for active finger reconfiguration or controlled object motion relative to the palm. A passive gravity pivot in a fixed two-pad pinch (`desk_pens`) stays D1.<br>
    **D 看抓型。** 平行夹爪或单指能完成就评 D1，精度要求不加级。轻物竖直起抓时，仅用于防止取巧的三指接触检查不加级（`insert_peg`、`proposal_27_reindex_tubes`），`desk_books` 的双手固定平夹也评 D1。D2 需要多指持续定姿或抗扭矩，D3 要求同手分指承担不同操作，或同手同时控制多个独立自由刚体（`proposal_38_two_bottles_one_grasp`）。D4 仅限主动换指或主动控制物体相对手掌的运动。固定两指捏持时靠重力摆正的 `desk_pens` 仍为 D1。
-2. **T — Identify the feedback loop.** Rate the physical contact feedback a robust policy needs, regardless of whether the reference script runs open-loop. Discrete contact, seating, stop or release checks and constant-grip carries are T2 (`proposal_38_two_bottles_one_grasp`). Use T3 when sliding, pivoting, scrubbing or pouring requires continuous regulation of contact load, friction, slip, tilt or alignment ([Rotate Knob](../src/revobench/knob.py), `fasten_screw`, `proposal_07_turn_bread`, `proposal_58_wipe_plate_faces`). T4 requires probing a hidden property to make a decision. [Jenga](../src/revobench/jenga.py) stays T3 because its [scene](../src/revobench/scenes/pull_jenga_block.usda) fixes the loose block at `b_3_1`.<br>
-   **T 看反馈。** 按稳健策略所需的物理接触反馈闭环评分，参考脚本是否开环不影响分级。离散确认接触、到位、限位或释放，以及恒定握力搬运（`proposal_38_two_bottles_one_grasp`）评 T2。滑动、翻转、刷洗或倾倒时，若须在接触中连续调节载荷、摩擦、滑移、倾角或对准状态，评 T3（`rotate_knob`、`fasten_screw`、`proposal_07_turn_bread`、`proposal_58_wipe_plate_faces`）。T4 要求主动探明隐藏属性后才能决策。抽积木的松块固定在 `b_3_1`，仍评 T3。
+2. **T — Identify the feedback loop.** Rate the physical contact feedback a robust policy needs, regardless of whether the reference script runs open-loop. Discrete contact, seating, stop or release checks and constant-grip carries are T2 (`proposal_38_two_bottles_one_grasp`). Use T3 when sliding, pivoting, scrubbing or pouring requires continuous regulation of contact load, friction, slip, tilt or alignment ([Rotate Knob](../src/revobench/knob.py), `fasten_screw`, `proposal_07_turn_bread`, `proposal_58_wipe_plate_faces`). T4 requires probing a hidden property to make a decision. [Jenga](../src/revobench/jenga.py) stays T3 because its default [scene](../src/revobench/scenes/pull_jenga_block.usda) fixes the loose block at `b_3_1`. Optional slot and seed overrides are outside this rating.<br>
+   **T 看反馈。** 按稳健策略所需的物理接触反馈闭环评分，参考脚本是否开环不影响分级。离散确认接触、到位、限位或释放，以及恒定握力搬运（`proposal_38_two_bottles_one_grasp`）评 T2。滑动、翻转、刷洗或倾倒时，若须在接触中连续调节载荷、摩擦、滑移、倾角或对准状态，评 T3（`rotate_knob`、`fasten_screw`、`proposal_07_turn_bread`、`proposal_58_wipe_plate_faces`）。T4 要求主动探明隐藏属性后才能决策。抽积木默认场景的松块固定在 `b_3_1`，仍评 T3。通过接口另选槽位或指定随机种子的配置不在本次评分范围内。
 3. **C — Trace both roles.** Ignore incidental help. Independent jobs are C2, including sequential work on a stably supported object without a direct handoff or shared load (`proposal_71_meter_dice_cup`, `desk_drawer`). Quasi-static bracing, shared rigid carries and sequential handovers are C3. Reserve C4 for real-time coupling of opposing forces or tilts on a free object, even with partial support from a plate or table (`proposal_07_turn_bread`), or coupled launch and catch timing (`beanbag_toss`).<br>
    **C 看双手关系。** 顺手协助不提升 C1。独立分工评 C2，包括两手先后操作稳定承托的物体、既无直接交接也不共同承重的情形（`proposal_71_meter_dice_cup`、`desk_drawer`）。准静态扶稳、共搬刚体或串行交接评 C3。只有双手实时耦合地施加对向力、共同调节自由物体的倾角或配合抛接时机（`beanbag_toss`），才评 C4。`proposal_07_turn_bread` 翻面时即使盘面分担部分载荷，叉铲仍须实时配合。
 4. **H — Trace dependencies.** Repetition alone never raises H. The routine of closing a book and shelving three volumes uses two distinct subgoals. Linear acquire → use → return routines and independent tidying or sorting sequences stay H2. H3 requires at least three distinct stages plus either a temporary placement to undo later (retrieve the buffered tube in `proposal_27_reindex_tubes`) or an uninterrupted airborne hold or active mechanical constraint across different operations. In `swap_dslr_lens`, keep the camera braced while parking the old lens and mounting its replacement. In `proposal_58_wipe_plate_faces`, keep the dish airborne through wiping, inversion and wiping the other face. Reserve H4 for constrained planning or recovery.<br>
@@ -36,8 +36,8 @@ Reject a rating if it violates any rule below. 任一项违反以下规则，必
 
 | Level / 等级 | D | T | C | H |
 | ---: | --- | --- | --- | --- |
-| 1 | `insert_peg`<br>`stack_blocks`<br>`type_text` | `make_burger`<br>`insert_pen`<br>`fruit_basket` | `cup_hang`<br>`pen_spin`<br>`lift_bucket` | `insert_peg`<br>`hammer`<br>`pen_spin` |
-| 2 | `cup_hang`<br>`hammer`<br>`proposal_40_hat_brim` | `desk_drawer`<br>`stack_blocks`<br>`slide_utility_knife` | `assembly_bench`<br>`desk_drawer`<br>`dj_turntable` | `desk_drawer`<br>`make_burger`<br>`open_book` |
+| 1 | `insert_peg`<br>`stack_blocks`<br>`type_text` | `make_burger`<br>`insert_pen`<br>`fruit_basket` | `desk_cup`<br>`pen_spin`<br>`lift_bucket` | `insert_peg`<br>`hammer`<br>`pen_spin` |
+| 2 | `desk_cup`<br>`hammer`<br>`proposal_40_hat_brim` | `desk_drawer`<br>`stack_blocks`<br>`slide_utility_knife` | `assembly_bench`<br>`desk_drawer`<br>`dj_turntable` | `desk_drawer`<br>`make_burger`<br>`open_book` |
 | 3 | `bakery_tongs`<br>`slide_utility_knife`<br>`sop_lab_pipetting` | `pen_spin`<br>`rotate_knob`<br>`wooden_labyrinth` | `proposal_31_bottom_book`<br>`swap_dslr_lens`<br>`daily_tabletop_unscrew_bottle_cap` | `pull_jenga_block`<br>`swap_dslr_lens`<br>`solve_burr_puzzle` |
 | 4 | `pen_spin`<br>`cube_reorient`<br>`coin_roll` | None / 暂无 | `beanbag_toss`<br>`wooden_labyrinth`<br>`proposal_52_two_tools_apple` | `cube_reorient` |
 
@@ -82,7 +82,7 @@ Use only the following strings in `rua_tags`. Omit the array or use `[]` for dir
 | Tag / 标签 | Evidence / 使用依据 |
 | --- | --- |
 | `active_probing` | Deliberately test a property, such as block resistance. / 主动试探属性，例如积木阻力。 |
-| `conditional_branch` | An observation selects the next action, such as the next scoop size. / 根据观测选择动作，例如按秤重选量勺。 |
+| `conditional_branch` | An observation selects the next action, such as whether to probe another block based on resistance and displacement. / 根据观测选择动作，例如依据阻力和位移判断是否试探下一块积木。 |
 | `continuous_regulation` | Maintain a quantity during motion, such as load or tilt. / 运动中持续调节载荷、倾角等。 |
 | `error_recovery` | Detect failure and use a corrective path to resume. A manual reset alone is insufficient. / 识别失败并采取恢复动作，仅手动重置不计。 |
 | `multi_step_planning` | Order distinct subgoals around constraints on intermediate states. / 按中间态约束安排不同子目标的顺序。 |
@@ -93,10 +93,10 @@ Each row counts tasks once, including those without stages. 每行按任务计�
 
 | DTCH | 1 | 2 | 3 | 4 | Total / 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| D | 28 | 35 | 7 | 4 | 74 |
-| T | 5 | 41 | 28 | 0 | 74 |
-| C | 27 | 15 | 26 | 6 | 74 |
-| H | 22 | 44 | 7 | 1 | 74 |
+| D | 19 | 40 | 7 | 4 | 70 |
+| T | 4 | 37 | 29 | 0 | 70 |
+| C | 23 | 14 | 27 | 6 | 70 |
+| H | 17 | 45 | 7 | 1 | 70 |
 
 ## Required scoring workflow · 贡献者与 Coding Agent 强制评分流程
 

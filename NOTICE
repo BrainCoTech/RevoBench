@@ -7,7 +7,7 @@ models, textures, calibrations, policies, software or other supplied assets.
 
 The following references identify the content bundled with the viewer.
 Versions and file hashes are in configs/assets/source_catalog.json and
-configs/assets/v34.json in the source distribution. License texts and upstream
+configs/assets/v35.json in the source distribution. License texts and upstream
 notices are installed under revobench/notices/.
 
 * Desk Organization, Desk Books, Desk Pens, Desk Drawer, Desk Glasses
@@ -29,19 +29,17 @@ notices are installed under revobench/notices/.
   CC0 1.0. Mirrored and converted to USD with a passive upper door,
   interior dressing and colliders. https://creativecommons.org/publicdomain/zero/1.0/
   https://3dassets.dev/assets/home-appliances-and-utility-fridge-freezer-open-door-28760d2f
-* Marker Capping, RevoBench. Original marker, hollow cap and pen cup.
+* Marker Capping (now part of Desk Pens), RevoBench. Original marker, hollow cap and pen cup.
   Uses the bundled robot and workbench.
 * Bakery Tongs, RevoBench. Original hinged tongs, bread, stand, board and
   serving tray. Uses the bundled workbench.
 * Bun Weighing, RevoBench. Original spring-loaded tongs, stand, serving
   plate, steamed buns and flat kitchen scale. Uses the bundled workbench.
 * Beanbag Toss, RevoBench. Original beanbag, scene and G0V0T1 student.
-  The student uses RevoSim MT pressure and a simulated head camera.
+  The student uses contact loads and a simulated head camera.
   The runtime model includes RevoTron and Revo3 MT collision meshes from
   BrainCoTech/brainco-description, d93f418. See brainco-description.LICENSE.
   Original CAD and calibration terms continue to apply.
-* Precision Weighing, RevoBench. Original sliding scoops, bead magazines,
-  load cell and digital scale. No third-party geometry or video was imported.
 * Coin Roll and Toss, RevoBench. Original two-tone coin, PhysX layer and
   optimized joint targets. The Revo 3 MT collision meshes retain the original
   CAD terms. No reference video is distributed.
@@ -65,12 +63,13 @@ notices are installed under revobench/notices/.
   converted to USD with separate visual and collision layers.
   https://huggingface.co/datasets/dexverse/DexVerse_release
   https://creativecommons.org/licenses/by/4.0/
-  Original object terms also apply. PartNet-Mobility 100015, 100431, 100866 and
-  101305 are subject to https://sapien.ucsd.edu/about (non-commercial
+  Original object terms also apply. PartNet-Mobility 100015 and 100431, and
+  historical assets 100866 and 101305, are subject to the terms at
+  https://sapien.ucsd.edu/about (non-commercial
   research and education, access subject to agreement to the terms).
   YCB 035 and 048 come from https://www.ycbbenchmarks.com/object-models/.
 * ManiTwin contributors, ManiTwin-100K 525bc93, cereal_bowl/000.
-  Converted from USDZ for the kitchen scene, including a collision model.
+  Historical kitchen asset through v34. The v35 bowl is project-authored.
   https://huggingface.co/datasets/ManiTwin/ManiTwin-100K
   https://creativecommons.org/licenses/by-nc/4.0/
 * Double Dice Reorient, RevoBench. Original ONNX finger policy and
