@@ -138,7 +138,7 @@ class TactileTargets(unittest.TestCase):
     def test_all_scene_menus(self):
         paths = sorted(SCENES.glob("*.usda"))
         self.assertEqual(len(LEGACY), 45)
-        self.assertEqual(len(paths), 76)
+        self.assertEqual(len(paths), 76 + 25)
         self.assertEqual({p.stem for p in paths}, LEGACY.keys() | TASKS.keys())
         touch, omni = self.make_touch()
         stage = Usd.Stage.CreateInMemory()

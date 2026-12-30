@@ -15,9 +15,9 @@
 | 3 | Fingers on one hand have distinct roles or control separate objects.<br>同手分指异步操作，或分区控制多个物体。 | Continuously regulate load, resistance, slip or alignment in contact.<br>接触中根据受力、阻力或滑移连续调力、纠偏。 | Share a load, brace and operate, or pass control between hands.<br>共持、一稳一动或串行交接。 | At least three distinct required stages plus a state or temporary placement to preserve.<br>至少三个具有不同操作目标的必经阶段，且须维护中间态或暂存约束。 |
 | 4 | Active finger reconfiguration or controlled in-hand motion relative to the palm.<br>主动换指或控制物体相对掌心运动。 | Actively probe a visually hidden property and use the result to decide what to do.<br>必须主动触探视觉不可辨识的属性，并据此改变决策。 | Real-time, bidirectional coupling of forces, tilt or launch and catch timing.<br>两手在载荷、倾角或抛接时机上实时双向耦合。 | Plan over constrained states, reversible moves or long-range recovery.<br>强状态空间约束、可逆规划或长程诊断恢复。 |
 
-**Evidence for T.** All current entries have `tactile_status: "estimated"`. This is an estimate of what robust execution needs. A contact assertion, a displayed pressure map or even a policy using touch does not prove necessity. Use `"verified"` only with documented, comparable evaluations with and without tactile input.
+**Evidence for T.** The catalog contains 96 entries marked `estimated` and five marked `verified`. For the five Keep25 entries (gear assembly, nested cups, desktop assembly, loaded tray and Hanoi), the supplied verification covers 480 Hz physics, RevoSim contact traces and counterexamples. This checks the recorded interaction. Establishing that tactile input is necessary requires comparable runs with and without that input. The package does not include such an ablation for these entries.
 
-**T 的证据。** 当前全部条目均标记为 `tactile_status: "estimated"`，估计的是稳健执行所需的反馈。判据检查接触力、显示触觉图，甚至策略接入触觉，都不足以证明其必要性。只有记录了可比的有触觉与无触觉消融结果，才可改为 `"verified"`。
+**T 的证据。** 96 项标为 `estimated`，5 项标为 `verified`。后者是齿轮装配、嵌套杯分离、台式机装配、托盘搬运和汉诺塔。五项沿用来源记录中的验收状态，检查范围包括 480 Hz 物理仿真、RevoSim 触觉轨迹和反例。判定触觉输入是否必要，还需要可比的有触觉和无触觉对照。本次发布未附这五项的此类对照结果。
 
 ## Four mandatory calibration rules · 四条一票否决规则
 
@@ -39,11 +39,11 @@ Reject a rating if it violates any rule below. 任一项违反以下规则，必
 | 1 | `insert_peg`<br>`stack_blocks`<br>`type_text` | `make_burger`<br>`insert_pen`<br>`fruit_basket` | `desk_cup`<br>`pen_spin`<br>`lift_bucket` | `insert_peg`<br>`hammer`<br>`pen_spin` |
 | 2 | `desk_cup`<br>`hammer`<br>`proposal_40_hat_brim` | `desk_drawer`<br>`stack_blocks`<br>`slide_utility_knife` | `assembly_bench`<br>`desk_drawer`<br>`dj_turntable` | `desk_drawer`<br>`make_burger`<br>`open_book` |
 | 3 | `bakery_tongs`<br>`slide_utility_knife`<br>`sop_lab_pipetting` | `pen_spin`<br>`rotate_knob`<br>`wooden_labyrinth` | `proposal_31_bottom_book`<br>`swap_dslr_lens`<br>`daily_tabletop_unscrew_bottle_cap` | `pull_jenga_block`<br>`swap_dslr_lens`<br>`solve_burr_puzzle` |
-| 4 | `pen_spin`<br>`cube_reorient`<br>`coin_roll` | None / 暂无 | `beanbag_toss`<br>`wooden_labyrinth`<br>`proposal_52_two_tools_apple` | `cube_reorient` |
+| 4 | `pen_spin`<br>`cube_reorient`<br>`coin_roll` | None / 暂无 | `beanbag_toss`<br>`wooden_labyrinth`<br>`proposal_52_two_tools_apple` | `cube_reorient`<br>`solve_hanoi`<br>`sop_module_repair` |
 
-T4 has no qualifying task yet. H4 has just one. Two comparisons help when reviewing D.
+T4 has no qualifying task yet. H4 covers 3 tasks. Two comparisons help when reviewing D.
 
-目前没有符合 T4 的任务，H4 仅有一题。复核 D 时可参考以下两处区别。
+目前没有符合 T4 的任务，H4 有 3 项。复核 D 时可参考以下两处区别。
 
 - [Peg and pipette insertion](../src/revobench/insertion.py) both start with three pads. A fixed pinch can seat the square peg for release (D1). The long pipette turns about a grip near one end and needs steady three-point support at depth (D2).<br>
   插销和插移液管的示范都用三指起抓。方销可以固定夹持入座后松开（D1），长移液管由一端夹持，转动时须抗扭，插到规定深度后还要保持三点支撑（D2）。
@@ -93,10 +93,10 @@ Each row counts tasks once, including those without stages. 每行按任务计�
 
 | DTCH | 1 | 2 | 3 | 4 | Total / 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| D | 19 | 44 | 9 | 4 | 76 |
-| T | 4 | 37 | 35 | 0 | 76 |
-| C | 23 | 16 | 29 | 8 | 76 |
-| H | 17 | 50 | 8 | 1 | 76 |
+| D | 24 | 57 | 14 | 6 | 101 |
+| T | 4 | 49 | 48 | 0 | 101 |
+| C | 35 | 17 | 38 | 11 | 101 |
+| H | 28 | 59 | 11 | 3 | 101 |
 
 ## Required scoring workflow · 贡献者与 Coding Agent 强制评分流程
 

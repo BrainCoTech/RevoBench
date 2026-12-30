@@ -55,6 +55,22 @@ def make_task(scene):
     tool.get_masses.return_value = np.array([[0.1, 0.01]])
     tool.get_link_transforms.return_value = np.zeros((1, 2, 7))
 
+    if scene == "proposal_21_separate_nested_cups":
+        offsets = np.zeros((1, 1))
+        body.get_rest_offsets.return_value = offsets
+        body.set_rest_offsets.side_effect = lambda value, indices: np.copyto(offsets, value)
+    if scene in {
+        "proposal_03_pliers_nut", "fold_phone", "open_laptop", "sop_qc_packaging", "sop_module_repair",
+    }:
+        joints = [
+            prim.GetName() for prim in stage.Traverse()
+            if prim.GetTypeName() in ("PhysicsRevoluteJoint", "PhysicsPrismaticJoint")
+            and not prim.GetPath().HasPrefix("/revotron_bimanual")
+        ]
+        tool.shared_metatype.dof_names = joints
+        tool.max_dofs = len(joints)
+        tool.get_dof_positions.return_value = np.zeros((1, len(joints)))
+
     if scene == TASK:
         from revobench.tabletop.verify_roller_sponge import (
             BODIES, DAMPING, FOAM, MASSES, STIFFNESS, STRIPS, STROKE,
@@ -85,6 +101,8 @@ def make_task(scene):
     }
     planner = planners.get(scene, sys.modules[controller.__module__])
     plan_result = (np.zeros((2, 28)), []) if scene == "concert_cello" else []
+    if scene in {"hanzi_pen_writing", "open_laptop"}:
+        plan_result = [("start", np.zeros(56))]
     physics = SimpleNamespace(BODY="/revotron_bimanual", STEP=1 / 480)
     cache = UsdUtils.StageCache.Get()
     robot.sid = cache.Insert(stage)
@@ -101,7 +119,7 @@ def make_task(scene):
 
 class TabletopKit(unittest.TestCase):
     def test_all_controller_interfaces(self):
-        self.assertEqual(len(TASKS), 31)
+        self.assertEqual(len(TASKS), 31 + 25)
         for scene in TASKS:
             with self.subTest(scene=scene):
                 task = make_task(scene)

@@ -1,8 +1,14 @@
 # 场景、策略与许可
 
-[v36 清单](../configs/assets/v36.json) 按包内相对路径和 SHA-256 固定 544 个文件，包括 76 个场景、234 个模型及配套文件、206 张独立纹理、20 个策略与指令文件和 8 份上游声明。模型目录含 218 个 USDC 图层、4 个 USD 源图层、扫描素材、来源说明和编译后的沙包模型。[来源清单](../configs/assets/source_catalog.json) 记录上游版本、构建脚本、许可与恢复方法。适用条款见 [NOTICE](../NOTICE) 和 [Apache-2.0](../LICENSE)。
+[v37 清单](../configs/assets/v37.json) 按包内相对路径和 SHA-256 固定 647 个文件，包括 101 个场景、309 个模型及配套文件、209 张独立纹理、20 个策略与指令文件和 8 份上游声明。模型目录含 293 个 USDC 图层、4 个 USD 源图层、扫描素材、来源说明和编译后的沙包模型。[来源清单](../configs/assets/source_catalog.json) 记录版本、文件哈希、已知许可与恢复方法。另见 [NOTICE](../NOTICE) 和 [项目许可证](../LICENSE)。
 
 ## 当前版本与历史清单
+
+相较 [v36](../configs/assets/v36.json)，v37 新增 25 个桌面任务，共 103 个文件。每项各有一个场景和三个 USDC 图层，分别保存显示模型、物理模型和 60 Hz 关节指令。嵌套杯与汉诺塔共新增三张纹理。原有 76 个场景及其配套资产的文件哈希均未改变。
+
+[任务目录](TASKS.zh-CN.md) 中的任务 ID 对应 `scenes/<id>.usda`、`models/<id>.usdc`、`models/<id>_physics.usdc` 和 `models/<id>_motion.usdc`。恢复时请保留这些相对路径和共用纹理。运行 `python tools/asset_sources.py check --usd` 可核对文件与引用。新增任务的上游资产再分发许可尚未核实，逐项状态见来源清单中的 `license` 字段。
+
+### v36 与更早版本
 
 相较 [v35](../configs/assets/v35.json)，v36 新增 6 个原生 480 Hz PhysX 双手灵巧操作与乐器演奏场景（39 个资产文件：6 份场景 `.usda`、13 份模型 `.usdc`、20 张项目自制纹理），所有既有 v35 资产哈希保持不变：
 
@@ -13,13 +19,13 @@
 
 相较 [v34](../configs/assets/v34.json)，v35 新增 80 个路径，更新 128 个同名文件，移除 35 个路径。其中，杯子的原始贴图移至源 USD 指定的 `025_mug/textures/`，显示层也引用同一文件。杯子、美工刀和黑板的构建输入仍随包提供。13 个旧物件模型和仅供它们使用的 9 张纹理已经移除。
 
-挂杯、叠眼镜和盖笔帽分别并入 [茶具](TASKS.zh-CN.md#desk_cup)、[眼镜](TASKS.zh-CN.md#desk_glasses)和[文具](TASKS.zh-CN.md#desk_pens)任务。`precision_weighing` 已下线。请用 v36 的源码或 wheel 恢复当前场景及其控制器。下文提到的[旧清单](../configs/assets/)及其构建环境仅用于复现对应的历史版本。
+挂杯、叠眼镜和盖笔帽分别并入 [茶具](TASKS.zh-CN.md#desk_cup)、[眼镜](TASKS.zh-CN.md#desk_glasses)和[文具](TASKS.zh-CN.md#desk_pens)任务。`precision_weighing` 已下线。请用 v37 的源码或 wheel 恢复当前场景及其控制器。下文提到的[旧清单](../configs/assets/)及其构建环境仅用于复现对应的历史版本。
 
 - [厨房](../tools/build_kitchen.py)使用项目生成的炒锅、锅铲、碗及五块食材。[咖啡机](../tools/build_coffee_handle_turn.py)、[壶盖](../tools/build_lift_kettle_lid.py)和[订书机](../tools/build_open_stapler.py)分别提供可拆卸滤柄、带定位键的自由盖和可装入的钉条。
 - [实验台](../tools/build_pipetting.py)包含玻璃移液管插入和手持移液器按压两套器具。[灵巧操作道具](../tools/build_dexterity_props.py)包含键盘、硬币、沙包和转笔的显示表面。装配参数、硬币续接指令及双骰配置的当前哈希见来源清单中的 `skill_calibrations_v35`。
 - [木积木](../tools/build_stack_blocks.py)、[文件夹](../tools/build_folder_store_pen.py)、[电批](../tools/build_fasten_screw.py)和[插笔架](../tools/build_insert_pen.py)使用任务专属模型。部分对象沿用旧名称以匹配触觉目标。
 
-## 25 项桌面灵巧操作（Tabletop）
+## v33 新增的 25 项桌面灵巧操作（Tabletop）
 
 v33 新增 25 个桌面双手灵巧操作场景（146 个资产文件：25 份场景 `.usda`、75 份模型与溯源依赖、46 张贴图），复用原有 RevoTron、摄影棚与工作台及共享碰撞配置 [tabletop_revotron_physics.usdc](../src/revobench/models/tabletop_revotron_physics.usdc)。每个场景均为独立的显示层与 PhysX 刚体物理层，无隐形辅助件、无物体运动学锁死。
 
@@ -28,7 +34,7 @@ v33 新增 25 个桌面双手灵巧操作场景（146 个资产文件：25 份�
 - **动态引导、倾倒计量与承重协同**：`proposal_43_roll_and_catch`、`proposal_63_ball_plate_level`、`proposal_65_book_ramp_ball`、`proposal_71_meter_dice_cup`、`proposal_72_cup_to_cup_ball`、`proposal_91_loaded_skillet_support`。
 - **溯源说明**：随包提供的来源说明包括 `daily_tabletop_scrub_cup_interior`（Bench2Dex `025_mug`）的 [PROVENANCE.md](../src/revobench/models/scrub_cup_source/PROVENANCE.md) 和 `proposal_05_erase_board`（Bench2Dex `219_mini-chalkboard`、`217_whiteboard-eraser`）的 [PROVENANCE.md](../src/revobench/models/erase_board_source/PROVENANCE.md)。`slide_utility_knife` 的 DexVerse 来源版本和原始文件 SHA-256 见[构建脚本](../tools/build_slide_utility_knife.py)，[来源清单](../configs/assets/source_catalog.json) 记录了原始资产目录及用于校验哈希的 [v33 清单](../configs/assets/v33.json)。
 
-从 v36 源码或 wheel 恢复全部文件，保持 `revobench/` 相对路径不变。各场景的构建脚本位于 `tools/build_*.py`，可使用 `python tools/asset_sources.py check --usd` 校验全部文件与 USD 引用，并在 Ubuntu Isaac Sim 环境中用 `python tests/run_tabletop_kit.py` 运行全量 Kit 回归检查。
+从 v37 源码或 wheel 恢复全部文件，保持 `revobench/` 相对路径不变。各场景的构建脚本位于 `tools/build_*.py`，可使用 `python tools/asset_sources.py check --usd` 校验全部文件与 USD 引用，并在 Ubuntu Isaac Sim 环境中用 `python tests/run_tabletop_kit.py` 运行全量 Kit 回归检查。
 
 ## 桌面整理与收纳
 
@@ -39,7 +45,7 @@ v33 新增 25 个桌面双手灵巧操作场景（146 个资产文件：25 份�
 - [抽屉](../src/revobench/scenes/desk_drawer.usda)复用纸团扫描件，配有木质柜体与收纳桶。抽屉沿被动滑轨移动 180 毫米，橡皮和订书机分别占用一个隔间。订书机作为单个刚体参与收纳。
 - [眼镜](../src/revobench/scenes/desk_glasses.usda)保留原有两侧铰链，浅盒入口有 5° 斜面。[茶具](../src/revobench/scenes/desk_cup.usda)增加茶勺、可取下的杯盖和分格托盘。眼镜、杯子和杯架沿用 DexVerse 的资产与许可，见 [NOTICE](../NOTICE)。
 
-保留相对路径，从 v36 清单对应的源码或 wheel 恢复全部依赖。重建桌面物体时需保留 Open Book 等基础模型。不同版本的 OpenUSD 可能产生不同的二进制编码。
+保留相对路径，从 v37 清单对应的源码或 wheel 恢复全部依赖。重建桌面物体时需保留 Open Book 等基础模型。不同版本的 OpenUSD 可能产生不同的二进制编码。
 
 ```bash
 for task in organization books pens drawer glasses cup; do
@@ -56,7 +62,7 @@ python tools/asset_sources.py check --usd
 
 [制作汉堡](../src/revobench/scenes/make_burger.usda)使用六个独立的食材刚体和七只浅盘。食材的显示网格保留了芝麻、菜叶褶皱和烤痕，碰撞计算使用平底凸包。[取书](../src/revobench/scenes/open_book.usda)使用低书架和一本精装书。书脊是被动铰链，书的上下两半可摊平。封面和内页插图由几何图形绘制。
 
-两个场景都由项目自制，最早随 v29 分发，当前版本随 v36 源码和 wheel 提供，复用已有的机器人、摄影棚和桌面。使用 usd-core 24.5 和 NumPy 1.26.0 分别运行 `python tools/build_make_burger.py` 和 `python tools/build_open_book.py` 可重建显示与物理模型。用 `python tools/asset_sources.py check --usd` 校验文件和引用。
+两个场景都由项目自制，最早随 v29 分发，当前版本随 v37 源码和 wheel 提供，复用已有的机器人、摄影棚和桌面。使用 usd-core 24.5 和 NumPy 1.26.0 分别运行 `python tools/build_make_burger.py` 和 `python tools/build_open_book.py` 可重建显示与物理模型。用 `python tools/asset_sources.py check --usd` 校验文件和引用。
 
 ## 三工位装配
 
@@ -64,7 +70,7 @@ python tools/asset_sources.py check --usd
 
 装配技能使用 [v2 参数](../src/revobench/policies/assembly_bench/parameters_v2.json)。五个搓转控制点共用一个腕姿，按六角螺母相对两面与指腹法向拟合。拇指和食指分别依据 MT 实测值微调闭合量。齿轮抓取时为无名指和小指留出桌面间隙。[原版参数](../src/revobench/policies/assembly_bench/parameters.json) 随旧版本保留。文件只含动作参数，不含示范视频和已保存的物理状态。
 
-从 v36 源码或对应 wheel 恢复 `scenes/assembly_bench.usda`、`models/assembly_bench.usdc` 和 `models/assembly_bench_physics.usdc`，同时保留随包的机器人、摄影棚与桌面。若已准备原始 RevoBench 工件及 `configs/assets/assembly_v1_manifest.json`，可在安装 usd-core 24.5 后执行 `python tools/build_assembly_bench.py REVOBENCH_SOURCE` 重建两份模型，再执行 `python tools/asset_sources.py check --usd`。
+从 v37 源码或对应 wheel 恢复 `scenes/assembly_bench.usda`、`models/assembly_bench.usdc` 和 `models/assembly_bench_physics.usdc`，同时保留随包的机器人、摄影棚与桌面。若已准备原始 RevoBench 工件及 `configs/assets/assembly_v1_manifest.json`，可在安装 usd-core 24.5 后执行 `python tools/build_assembly_bench.py REVOBENCH_SOURCE` 重建两份模型，再执行 `python tools/asset_sources.py check --usd`。
 
 ## 双手装水果与开冰箱门
 
@@ -90,13 +96,13 @@ python tools/asset_sources.py check --usd
 
 [夹面包场景](../src/revobench/scenes/bakery_tongs.usda)复用现有 RevoTron、工作台和移液器的右手起始姿态。项目自制面包夹、夹架、木板、取餐托盘和两条 38 克刚体面包，适用 Apache-2.0。两条夹臂各重 57 克，尾部用一个带扭簧的转动关节连接。手指直接捏合夹臂。面包碰撞体采用凸包，割纹和芝麻仅用于显示。
 
-从 v36 源码或 wheel 恢复 `scenes/bakery_tongs.usda`、`models/bakery_tongs.usdc` 和 `models/bakery_tongs_physics.usdc`，保留配套工作台和相对路径。使用 usd-core 24.5 运行[构建脚本](../tools/build_bakery_tongs.py)可重建两个模型。运行 `python tools/asset_sources.py check --usd` 校验。
+从 v37 源码或 wheel 恢复 `scenes/bakery_tongs.usda`、`models/bakery_tongs.usdc` 和 `models/bakery_tongs_physics.usdc`，保留配套工作台和相对路径。使用 usd-core 24.5 运行[构建脚本](../tools/build_bakery_tongs.py)可重建两个模型。运行 `python tools/asset_sources.py check --usd` 校验。
 
 ## 夹馒头称重
 
 [夹馒头称重场景](../src/revobench/scenes/bun_weighing.usda)复用 RevoTron、工作台和移液器的右手握姿，按秤盘去皮后的弹簧位移计算净重。项目自制平板秤、托盘、四个刚体馒头、支架和带回弹铰链的手持夹，适用 Apache-2.0。夹子的两条夹臂各有一个转动关节，拇指推杆的直线行程为 10 毫米。秤面由刚度 120 N/m 的弹簧支撑。
 
-从 v36 源码或 wheel 配套恢复 `scenes/bun_weighing.usda`、`models/bun_weighing.usdc` 和 `models/bun_weighing_physics.usdc`。使用 usd-core 24.5 运行[构建脚本](../tools/build_bun_weighing.py)可以重新生成两个模型。运行 `python tools/asset_sources.py check --usd` 校验文件和引用。[执行与判定](TASKS.zh-CN.md#bun_weighing)
+从 v37 源码或 wheel 配套恢复 `scenes/bun_weighing.usda`、`models/bun_weighing.usdc` 和 `models/bun_weighing_physics.usdc`。使用 usd-core 24.5 运行[构建脚本](../tools/build_bun_weighing.py)可以重新生成两个模型。运行 `python tools/asset_sources.py check --usd` 校验文件和引用。[执行与判定](TASKS.zh-CN.md#bun_weighing)
 
 ## 双手沙包抛接
 
@@ -104,7 +110,7 @@ python tools/asset_sources.py check --usd
 
 v27 从 0.21.0 的提交 `2985d07` 恢复原始 `student.npz` 和输入编码，权重与 [v20](../configs/assets/v20.json) 的哈希一致。场景与动力学保持不变。前一版使用 MT 压力输入的学生可从 v26 和对应的 0.29.0 运行代码恢复。
 
-从 v36 源码或 wheel 恢复 `scenes/beanbag_toss.usda`、`models/beanbag_toss.usdc`、`models/beanbag_toss.mjb.xz` 和 `policies/beanbag_toss/student.npz`，保留包内路径和对应运行代码。运行 `python tools/asset_sources.py check --usd` 验证文件和引用。
+从 v37 源码或 wheel 恢复 `scenes/beanbag_toss.usda`、`models/beanbag_toss.usdc`、`models/beanbag_toss.mjb.xz` 和 `policies/beanbag_toss/student.npz`，保留包内路径和对应运行代码。运行 `python tools/asset_sources.py check --usd` 验证文件和引用。
 
 ## 物理交互
 
@@ -146,7 +152,7 @@ build/usd-check/bin/python tools/asset_sources.py check --usd
 - `coin_physx_roll_20261219_01` 和 `coin_chain_roll_20261219_01`（G1V1T1）分别提供四种起步和两种接币后的翻币轨迹。参考小米机器人视频中的换指顺序和翻面时机。四指依次或逆序承托，硬币翻面三次，最后一指独立承托至少 0.25 秒。
 - `coin_chain_toss_20261219_01`（G1V0T1）提供四种首次抛接和两种回抛，均未使用示范。硬币从食指或小指背起抛，连续无接触飞行至少 0.20 秒，对侧手指接稳至少 0.25 秒。两组均使用几何先验和仿真法向接触力，后者与 MT 的 451 路压力读数含义不同。
 
-从 v36 源码或 wheel 配套恢复上述场景、机器人、物理层和十二份指令。Isaac Sim 5.1.0 的 PhysX 以 480 Hz 连续求解，换段时只切换关节指令。固定起点指令对引擎和平台敏感。在安装了本版本的 Ubuntu Isaac Sim 环境中运行 `python tests/run_coin_skills.py`，检查四条路线、两个往返、衔接处状态和失去支撑时的自由落体。独立抛接版本可从提交 `6eed79e` 按 v17 清单恢复，旧版固定腕模型及指令可从提交 `08ace0d` 按 v16 清单恢复。
+从 v37 源码或 wheel 配套恢复上述场景、机器人、物理层和十二份指令。Isaac Sim 5.1.0 的 PhysX 以 480 Hz 连续求解，换段时只切换关节指令。固定起点指令对引擎和平台敏感。在安装了本版本的 Ubuntu Isaac Sim 环境中运行 `python tests/run_coin_skills.py`，检查四条路线、两个往返、衔接处状态和失去支撑时的自由落体。独立抛接版本可从提交 `6eed79e` 按 v17 清单恢复，旧版固定腕模型及指令可从提交 `08ace0d` 按 v16 清单恢复。
 
 ## 随包推理权重
 
@@ -158,7 +164,7 @@ build/usd-check/bin/python tools/asset_sources.py check --usd
 | [双骰 policy.onnx](../src/revobench/policies/double_dice_reorient/policy.onnx) | RevoBench v34，左右手共用的手指策略 | `008b31bb77648cd3efc83b6db7b77281e6b454dfa276ea45473115e57bae12f6` |
 | [双骰 config.json](../src/revobench/policies/double_dice_reorient/config.json) | 与 ONNX 配套的关节顺序、控制时序及反馈参数 | `3b2fac97fa56fc8c8ff58920e201fdc9e341fb26e699e739e4ed71565f64a428` |
 
-双骰策略在 Isaac Sim 5.1.0 PhysX 中用交叉熵法搜索手指动作，根据动作扰动拟合倾角纠偏增益，再导出为 ONNX。[控制器](../src/revobench/dice.py)将两手的目标点数、动作阶段和实测朝向误差组成一批，以 30 Hz 输出每手 21 个手指关节的目标角。项目自制的策略和配置适用 Apache-2.0，骰子模型和贴图的授权说明见下表。从 v36 源码或 wheel 配套恢复 `policies/double_dice_reorient/` 下的两个文件。在 Isaac Sim 环境运行 `python tests/run_dice.py` 可检查全部 36 种点数组合。
+双骰策略在 Isaac Sim 5.1.0 PhysX 中用交叉熵法搜索手指动作，根据动作扰动拟合倾角纠偏增益，再导出为 ONNX。[控制器](../src/revobench/dice.py)将两手的目标点数、动作阶段和实测朝向误差组成一批，以 30 Hz 输出每手 21 个手指关节的目标角。项目自制的策略和配置适用 Apache-2.0，骰子模型和贴图的授权说明见下表。从 v37 源码或 wheel 配套恢复 `policies/double_dice_reorient/` 下的两个文件。在 Isaac Sim 环境运行 `python tests/run_dice.py` 可检查全部 36 种点数组合。
 
 魔方和转笔策略的上游链接用于溯源，可能需要权限。魔方版仅保留与原件逐项一致的 16 个 actor 张量、动作定义和迭代号。转笔 ONNX 与上游相同。保留 [Cube Reorient](../src/revobench/notices/cube-reorient.LICENSE) 和 [PenSpin](../src/revobench/notices/revo3-penspin.LICENSE) 仓库的 Apache-2.0 声明。魔方发布说明未单列权重许可，对外分发前仍需确认权重授权。魔方规划器 [kociemba 1.2.1](https://pypi.org/project/kociemba/1.2.1/) 为单独安装的 GPL-2.0 依赖。
 
@@ -180,7 +186,7 @@ build/usd-check/bin/python tools/asset_sources.py check --usd
 
 ## 显示、物理与传感器
 
-`lift_pot_lid` 的锅身和锅盖均为六自由度刚体，锅盖可脱离锅沿，在桌面独立停稳后再被抓起。显示模型保留可见的玻璃弧顶，物理层为盖面、边缘和提手提供碰撞几何。请从 v36 源码或 wheel 配套恢复 `scenes/lift_pot_lid.usda`、`models/partnet_kitchen_pot.usdc`、`models/lift_pot_lid_physics.usdc` 及其相对路径引用的资产。
+`lift_pot_lid` 的锅身和锅盖均为六自由度刚体，锅盖可脱离锅沿，在桌面独立停稳后再被抓起。显示模型保留可见的玻璃弧顶，物理层为盖面、边缘和提手提供碰撞几何。请从 v37 源码或 wheel 配套恢复 `scenes/lift_pot_lid.usda`、`models/partnet_kitchen_pot.usdc`、`models/lift_pot_lid_physics.usdc` 及其相对路径引用的资产。
 
 手动控制使用来源清单中固定版本的 RevoTron USD 关节轴、安装角和限位。查看器从当前场景的连杆变换恢复关节角，用七轴逆运动学调整手掌基座。手指从伸直到各关节的弯曲上限，保持当前的指间张角和拇指对掌姿态。临时姿态只写入内存中的 USD 图层，场景文件保持原样。
 

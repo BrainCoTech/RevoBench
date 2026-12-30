@@ -2,13 +2,13 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-76%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![RevoBench Tasks & Skills](https://img.shields.io/badge/RevoBench-101%20Tasks%20%26%20Skills-0A66C2?style=for-the-badge)](docs/TASKS.md)
 [![Website](https://img.shields.io/badge/Project-Website-2EA44F?style=for-the-badge)](https://braincotech.github.io/revobench-web/)
 [![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-5.1.0-76B900?style=for-the-badge)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-555555?style=for-the-badge)](LICENSE)
 
-[**76 built-in scenes · native viewer recordings (1× with adaptive PiP)**](docs/TASK_VIDEOS.md)<br>
-[6 new tasks and videos](https://github.com/BrainCoTech/RevoBench/releases/tag/viewer-skills-20261229-76) · [All 76 recordings](docs/TASK_VIDEOS.md#viewer-skills) · [Blender archive (24 listed clips at 1.5×)](docs/TASK_VIDEOS.md#blender-25)
+[**101 built-in scenes**](docs/TASKS.md) · [76 native viewer recordings](docs/TASK_VIDEOS.md) · 25 new previews<br>
+[Six recordings from the 76-scene release](https://github.com/BrainCoTech/RevoBench/releases/tag/viewer-skills-20261229-76) · [All 76 recordings](docs/TASK_VIDEOS.md#viewer-skills) · [Blender archive (24 listed clips at 1.5×)](docs/TASK_VIDEOS.md#blender-25)
 
 [Tasks & Skills Catalog](docs/TASKS.md) · [Task Taxonomy & DTCH Rubric](docs/TASK_TAXONOMY.md) · [Contributing](CONTRIBUTING.md) · [Project website](https://braincotech.github.io/revobench-web/) · [Demos](https://braincotech.github.io/revobench-web/#scenes) · [Release roadmap](#release-roadmap)
 
@@ -16,7 +16,7 @@
 
 This repository contains an interactive viewer built on Isaac Sim. Run `revobench visualize` on Ubuntu to control RevoTron’s arms and fingers with your mouse or run a built-in skill. Watch the motion from the head and wrist cameras, then switch to the tactile panel to see where the fingertips make contact and how pressure shifts across the fingers and palms.
 
-Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 76 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
+Browse the full [**Tasks & Skills Catalog**](docs/TASKS.md) for screenshots, skill controls, and usage notes for all 101 bundled scenes, or visit the [project website](https://braincotech.github.io/revobench-web/#tasks) for the latest demos.
 
 [![RevoTron holding a cube in its right hand, with fingertip and palm readings on the right and motion controls below](docs/images/cube-reorient.png)](docs/images/cube-reorient.png)
 
@@ -38,7 +38,7 @@ revobench visualize
 
 The installer fetches a pinned revision of RevoSim from GitHub. The scenes, textures, and policy weights are included in this repository. You don’t need access to the upstream policy repositories.
 
-The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **76 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 76 task IDs & screenshots](docs/TASKS.md)):
+The viewer opens `install_dimm_power_on` by default and supports interactive visualization only. The [rendered task videos](docs/TASK_VIDEOS.md) are available separately on GitHub Releases; data recording, trajectory datasets, and evaluation tools are outside the scope of the viewer. All **101 bundled scenes** include interactive skills. Pick a scene from the alphabetical **Scene** menu or use the command line to list scene IDs and open one directly (see [all 101 task IDs & screenshots](docs/TASKS.md)):
 
 ```bash
 revobench visualize --list
@@ -63,20 +63,20 @@ Scene objects stay fixed during manual control and do not block hand motion. Use
 
 ## Task taxonomy (DTCH)
 
-Every bundled scene is annotated with a four-axis **DTCH** capability profile (`1`–`4` per axis) rating what robust execution requires—not empirical model pass rates, and **never summed into a single difficulty score**. Multi-stage tasks also record per-stage milestones (`Peak + Stage Profile`). All `T` levels are currently marked `estimated` pending comparable tactile vs. non-tactile ablations.
+Every bundled scene is annotated with a four-axis **DTCH** capability profile (`1`–`4` per axis) rating what robust execution requires—not empirical model pass rates, and **never summed into a single difficulty score**. Multi-stage tasks also record per-stage milestones (`Peak + Stage Profile`). Of the 101 entries, 96 are marked `estimated`. Five carry the Keep25 `verified` label for contact-trace checks. See the [evidence requirements](docs/TASK_TAXONOMY.md) for the separate question of tactile necessity.
 
 | Axis | Capability rated (`1` → `4`) | L1 | L2 | L3 | L4 | Total |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **D · Dexterity** | Fixed grip / push → multi-finger stability → distinct finger roles → active in-hand motion | 19 | 44 | 9 | 4 | 76 |
-| **T · Tactile demand** | Visual geometry suffices → discrete contact/stop → continuous load/slip control → hidden-property probing | 4 | 37 | 35 | 0 | 76 |
-| **C · Coordination** | Single-hand → independent dual-hand → bracing / shared carry / handover → real-time bidirectional coupling | 23 | 16 | 29 | 8 | 76 |
-| **H · Horizon & state** | Single goal → short linked sequence → ≥3 stages with preserved state/buffer → constrained planning/recovery | 17 | 50 | 8 | 1 | 76 |
+| **D · Dexterity** | Fixed grip / push → multi-finger stability → distinct finger roles → active in-hand motion | 24 | 57 | 14 | 6 | 101 |
+| **T · Tactile demand** | Visual geometry suffices → discrete contact/stop → continuous load/slip control → hidden-property probing | 4 | 49 | 48 | 0 | 101 |
+| **C · Coordination** | Single-hand → independent dual-hand → bracing / shared carry / handover → real-time bidirectional coupling | 35 | 17 | 38 | 11 | 101 |
+| **H · Horizon & state** | Single goal → short linked sequence → ≥3 stages with preserved state/buffer → constrained planning/recovery | 28 | 59 | 11 | 3 | 101 |
 
 See the [**Task Taxonomy & DTCH Rubric**](docs/TASK_TAXONOMY.md) for level definitions, calibration veto rules, and public anchors; [**configs/tasks/dtch_scores.json**](configs/tasks/dtch_scores.json) for machine-readable scores, stages, and rationales; and [**docs/TASKS.md**](docs/TASKS.md) to browse every task with its DTCH code.
 
 ## Skills
 
-[![Browse all 76 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%2076%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
+[![Browse all 101 tasks with screenshots and skill notes](https://img.shields.io/badge/RevoBench-Browse%20All%20101%20Tasks%20%26%20Skills%20%E2%86%92-0A66C2?style=for-the-badge)](docs/TASKS.md)
 
 Choose an action under **Skills** below the **Viewport**. For multi-step skills, the next button becomes available when the previous step succeeds. Scenes with **Run All** / **Finish All** can chain all remaining steps continuously while preserving physical state between steps. You can take over with the mouse or use **Reset** to restore the scene and retry.
 
@@ -84,16 +84,20 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 
 | Scene | Task ID | Controls |
 | --- | --- | --- |
+| [Install Desktop Memory and GPU](docs/TASKS.md#assemble_desktop_gpu) | `assemble_desktop_gpu` | Desktop GPU |
+| [Assemble a Gear Train](docs/TASKS.md#assemble_gears) | `assemble_gears` | Three gears |
 | [Assembly Bench](docs/TASKS.md#assembly_bench) | `assembly_bench` | Thread Nut, Mesh Gear, Insert Plug |
 | [Bakery Tongs](docs/TASKS.md#bakery_tongs) | `bakery_tongs` | Pick Up Tongs → First Loaf → Second Loaf → Return Tongs |
 | [Beanbag Toss](docs/TASKS.md#beanbag_toss) | `beanbag_toss` | Continuous Toss, Left → Right, Right → Left, Pick Up L, Pick Up R |
 | [Bun Weighing](docs/TASKS.md#bun_weighing) | `bun_weighing` | Target (g) (12, 24, 36, 50) → Execute, Add One, Remove One |
 | [Carry Dutch Oven](docs/TASKS.md#carry_dutch_oven) | `carry_dutch_oven` | Carry Pot |
+| [Chopsticks and Saucer](docs/TASKS.md#chopsticks_transfer) | `chopsticks_transfer` | Chopsticks and raised saucer |
 | [Coffee Handle Turn](docs/TASKS.md#coffee_handle_turn) | `coffee_handle_turn` | Unlock & Relock |
 | [Coin Roll](docs/TASKS.md#coin_roll) | `coin_roll` | Left Hand / Right Hand + Roll Left, Roll Right, Toss to L, Toss to R |
 | [Concert Cello](docs/TASKS.md#concert_cello) | `concert_cello` | Bach · BWV 1007 |
 | [Concert Harp](docs/TASKS.md#concert_harp) | `concert_harp` | Play Canon in D |
 | [Cube · Single Hand](docs/TASKS.md#cube_reorient) | `cube_reorient` | Examples / Random 3 / Random 6 → Scramble → Solve |
+| [Deal 3 playing cards](docs/TASKS.md#daily_tabletop_deal_playing_cards) | `daily_tabletop_deal_playing_cards` | Deal 3 playing cards |
 | [Scrub Cup Interior](docs/TASKS.md#daily_tabletop_scrub_cup_interior) | `daily_tabletop_scrub_cup_interior` | Scrub cup interior |
 | [Sweep Waste Into Dustpan](docs/TASKS.md#daily_tabletop_sweep_waste_into_dustpan) | `daily_tabletop_sweep_waste_into_dustpan` | Sweep into Pan |
 | [Unscrew Bottle Cap](docs/TASKS.md#daily_tabletop_unscrew_bottle_cap) | `daily_tabletop_unscrew_bottle_cap` | Unscrew bottle cap |
@@ -107,15 +111,19 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Double Dice Reorient](docs/TASKS.md#double_dice_reorient) | `double_dice_reorient` | Left (1–6), Right (1–6) → Turn |
 | [Drumkit](docs/TASKS.md#drumkit) | `drumkit` | Rock Groove |
 | [Fasten Screw](docs/TASKS.md#fasten_screw) | `fasten_screw` | Pick Up → Fasten → Dock |
+| [Unfold and Refold a Phone](docs/TASKS.md#fold_phone) | `fold_phone` | Fold phone |
 | [Folder Store Pen](docs/TASKS.md#folder_store_pen) | `folder_store_pen` | Lift Pen → Open → Store Pen → Close |
 | [Fridge Drinks](docs/TASKS.md#fridge_drinks) | `fridge_drinks` | Open Door → Take Orange → Take Lime → Close Door |
 | [Fruit Basket](docs/TASKS.md#fruit_basket) | `fruit_basket` | Fill Basket |
 | [Hammer](docs/TASKS.md#hammer) | `hammer` | Pick Up Hammer → Drive Nail |
+| [Write Four Chinese Characters](docs/TASKS.md#hanzi_pen_writing) | `hanzi_pen_writing` | Writing pen |
 | [Insert Peg](docs/TASKS.md#insert_peg) | `insert_peg` | Insert Peg |
 | [Insert Pen](docs/TASKS.md#insert_pen) | `insert_pen` | Insert Pen |
 | [Insert Pipette](docs/TASKS.md#insert_pipette) | `insert_pipette` | Insert Pipette |
 | [Install DIMM Power On](docs/TASKS.md#install_dimm_power_on) | `install_dimm_power_on` | Install DIMM → Power On |
+| [Pour from a Kettle](docs/TASKS.md#kettle_pour) | `kettle_pour` | Kettle crossbar |
 | [Kitchen](docs/TASKS.md#kitchen) | `kitchen` | Serve from Wok |
+| [Lift a Basket by Its Handles](docs/TASKS.md#lift_basket) | `lift_basket` | Raise the handles and move a basket |
 | [Lift Bucket](docs/TASKS.md#lift_bucket) | `lift_bucket` | Carry Bucket |
 | [Lift Carton](docs/TASKS.md#lift_carton) | `lift_carton` | Refresh Target, Move Carton |
 | [Lift Kettle Lid](docs/TASKS.md#lift_kettle_lid) | `lift_kettle_lid` | Lift Lid → Lower Lid |
@@ -123,18 +131,27 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Make Burger](docs/TASKS.md#make_burger) | `make_burger` | Run All / Finish All or Base → Patty → Cheese → Tomato → Lettuce → Top |
 | [Open Book](docs/TASKS.md#open_book) | `open_book` | Take Book → Set Down → Open |
 | [Open Fridge](docs/TASKS.md#open_fridge) | `open_fridge` | Open Fridge |
+| [Open a Laptop](docs/TASKS.md#open_laptop) | `open_laptop` | Laptop lid and base |
 | [Open Stapler](docs/TASKS.md#open_stapler) | `open_stapler` | Open → Load Strip → Close |
+| [Open and Close Scissors](docs/TASKS.md#operate_scissors) | `operate_scissors` | Scissor handles |
 | [Pen Spin](docs/TASKS.md#pen_spin) | `pen_spin` | Grasp & Start, Forward, Reverse, Stop |
 | [Plug Charger](docs/TASKS.md#plug_charger) | `plug_charger` | Plug In |
 | [Power Drill](docs/TASKS.md#power_drill) | `power_drill` | Pick Up Drill → Align → Put Back |
+| [Scoop a Golf Ball from a Bowl](docs/TASKS.md#proposal_02_spoon_ball) | `proposal_02_spoon_ball` | Spoon, bowl and ball |
+| [Move a Nut with Pliers](docs/TASKS.md#proposal_03_pliers_nut) | `proposal_03_pliers_nut` | Pliers and nut |
 | [Erase Board](docs/TASKS.md#proposal_05_erase_board) | `proposal_05_erase_board` | Erase board |
 | [Turn Bread](docs/TASKS.md#proposal_07_turn_bread) | `proposal_07_turn_bread` | Turn bread |
+| [Exchange Loads on a Tray](docs/TASKS.md#proposal_100_balanced_tray_exchange) | `proposal_100_balanced_tray_exchange` | Tray exchange |
+| [Reorient a Remote in Hand](docs/TASKS.md#proposal_15_remote_regrasp) | `proposal_15_remote_regrasp` | Remote in hand |
 | [Extract Brushpen](docs/TASKS.md#proposal_16_extract_brushpen) | `proposal_16_extract_brushpen` | Extract brushpen |
+| [Separate Nested Cups](docs/TASKS.md#proposal_21_separate_nested_cups) | `proposal_21_separate_nested_cups` | Separate nested cups |
 | [Pack Tetris](docs/TASKS.md#proposal_24_pack_tetris) | `proposal_24_pack_tetris` | Pack pieces |
 | [Reindex Tubes](docs/TASKS.md#proposal_27_reindex_tubes) | `proposal_27_reindex_tubes` | Swap tubes |
 | [Extract L Piece](docs/TASKS.md#proposal_28_extract_l_piece) | `proposal_28_extract_l_piece` | Turn through gap |
 | [Extract Bottom Book](docs/TASKS.md#proposal_31_bottom_book) | `proposal_31_bottom_book` | Unload and pull |
+| [Retrieve a Battery from a Gap](docs/TASKS.md#proposal_33_battery_gap) | `proposal_33_battery_gap` | Battery in the gap |
 | [Two Bottles One Grasp](docs/TASKS.md#proposal_38_two_bottles_one_grasp) | `proposal_38_two_bottles_one_grasp` | Move both bottles |
+| [Dumbbell Handover](docs/TASKS.md#proposal_39_handoff_dumbbell) | `proposal_39_handoff_dumbbell` | Hand over a dumbbell |
 | [Hat Brim Handover](docs/TASKS.md#proposal_40_hat_brim) | `proposal_40_hat_brim` | Regrip and turn |
 | [Roll and Catch](docs/TASKS.md#proposal_43_roll_and_catch) | `proposal_43_roll_and_catch` | Roll and catch |
 | [Stamp Notebook](docs/TASKS.md#proposal_50_stamp_notebook) | `proposal_50_stamp_notebook` | Stamp notebook |
@@ -143,20 +160,28 @@ Click any task below to jump to its screenshot, launch command, skill controls, 
 | [Wipe Plate Faces](docs/TASKS.md#proposal_58_wipe_plate_faces) | `proposal_58_wipe_plate_faces` | Wipe both faces |
 | [Ball Plate Level](docs/TASKS.md#proposal_63_ball_plate_level) | `proposal_63_ball_plate_level` | Carry the plate |
 | [Book Ramp Ball](docs/TASKS.md#proposal_65_book_ramp_ball) | `proposal_65_book_ramp_ball` | Build ramp and roll |
+| [Invert a Covered Bowl](docs/TASKS.md#proposal_68_invert_bowl_plate) | `proposal_68_invert_bowl_plate` | Bowl and cover plate |
 | [Meter Dice Cup](docs/TASKS.md#proposal_71_meter_dice_cup) | `proposal_71_meter_dice_cup` | Pour one at a time |
 | [Cup to Cup Ball](docs/TASKS.md#proposal_72_cup_to_cup_ball) | `proposal_72_cup_to_cup_ball` | Pour golf ball |
 | [Can Pyramid](docs/TASKS.md#proposal_75_can_pyramid) | `proposal_75_can_pyramid` | Stack cans |
 | [Utensil Safe Handover](docs/TASKS.md#proposal_76_utensil_safe_handover) | `proposal_76_utensil_safe_handover` | Hand over knife safely |
+| [Retrieve a Plate at the Table Edge](docs/TASKS.md#proposal_88_edge_plate_retrieve) | `proposal_88_edge_plate_retrieve` | Edge plate rim |
 | [Loaded Skillet Support](docs/TASKS.md#proposal_91_loaded_skillet_support) | `proposal_91_loaded_skillet_support` | Move loaded skillet |
 | [Pull Jenga Block](docs/TASKS.md#pull_jenga_block) | `pull_jenga_block` | Probe → Extract → Stack |
 | [Putt Golf Ball](docs/TASKS.md#putt_golf_ball) | `putt_golf_ball` | Bimanual golf putt |
 | [Rotate Knob](docs/TASKS.md#rotate_knob) | `rotate_knob` | Turn Knob |
+| [Turn and Return a Tube Cap](docs/TASKS.md#rotate_tube_cap) | `rotate_tube_cap` | Rotate and return cap |
+| [Ratchet Screwdriving](docs/TASKS.md#screwdriving) | `screwdriving` | Tighten a screw with a manual ratchet |
 | [Slide Utility Knife](docs/TASKS.md#slide_utility_knife) | `slide_utility_knife` | Extend and Retract |
 | [Solve Burr Puzzle](docs/TASKS.md#solve_burr_puzzle) | `solve_burr_puzzle` | Brace → Pull Key → Park Key → Lift Post |
+| [Tower of Hanoi](docs/TASKS.md#solve_hanoi) | `solve_hanoi` | Solve Hanoi |
 | [SOP Lab Pipetting](docs/TASKS.md#sop_lab_pipetting) | `sop_lab_pipetting` | Pick Up → Press → Dock |
+| [Replace and Retest a Module](docs/TASKS.md#sop_module_repair) | `sop_module_repair` | SOP module repair |
+| [Scan, Stamp and Dispatch a Parcel](docs/TASKS.md#sop_qc_packaging) | `sop_qc_packaging` | Scan, stamp and dispatch a parcel |
 | [Stack Blocks](docs/TASKS.md#stack_blocks) | `stack_blocks` | Stack Cylinder → Stack Cube |
 | [Swap DSLR Lens](docs/TASKS.md#swap_dslr_lens) | `swap_dslr_lens` | Remove 50mm → Mount 85mm |
 | [Tie Cow Hitch](docs/TASKS.md#tie_cow_hitch) | `tie_cow_hitch` | Tie cow hitch |
+| [Carry a Loaded Tray](docs/TASKS.md#tray_carry) | `tray_carry` | Tray and food |
 | [Type Text](docs/TASKS.md#type_text) | `type_text` | Text field → Type |
 | [Unroll Bamboo Mat](docs/TASKS.md#unroll_bamboo_mat) | `unroll_bamboo_mat` | Unroll bamboo mat |
 | [Wooden Labyrinth](docs/TASKS.md#wooden_labyrinth) | `wooden_labyrinth` | Lift Board → Guide Marble → Set Down |

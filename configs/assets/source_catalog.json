@@ -1,7 +1,7 @@
 {
-  "selection": "v36.json",
-  "selection_sha256": "0fc468fdb565eef3ffc90e03441fabc067d2233215bc1d161a159167be226d3d",
-  "restore": "Restore the v36 source tree or matching wheel with all relative paths under revobench/ intact. Run python tools/asset_sources.py check --usd from the source root. The v36 manifest defines the current files and hashes. Earlier source records describe their own revisions, including retired assets.",
+  "selection": "v37.json",
+  "selection_sha256": "5caf1f46a36cd0f248320b327066b6285d05d1d198e1922e9f35e4b0158c8914",
+  "restore": "Restore the v37 source tree or matching wheel with all relative paths under revobench/ intact. Run python tools/asset_sources.py check --usd from the source root. The v37 manifest defines the current files and hashes. Earlier source records describe their own revisions, including retired assets.",
   "sources": [
     {
       "id": "scene_assets_v35",
@@ -1310,6 +1310,484 @@
       "license": "Apache-2.0",
       "processing": "Constructed with matching visual and PhysX collision geometry for 480 Hz CPU TGS simulation.",
       "restore": "Restore from the v36 source tree or matching wheel and verify with python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "assemble_desktop_gpu_v37",
+      "acquisition": "Keep25 tabletop task 16 (assemble_desktop_gpu).",
+      "upstream": "Keep25 scene package for assemble_desktop_gpu on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/assemble_desktop_gpu.usdc": "6d8cc6a1159b811103bddaca36c55539b53e300db9fea288ece81584b46d1508",
+          "models/assemble_desktop_gpu_motion.usdc": "316d452793fea6c08f9f92c37f4468206fd140d0355f61aae0fb111a3c74e14d",
+          "models/assemble_desktop_gpu_physics.usdc": "3515e055b2079d65f6ed9566772ba22125d886a34f6159f4a4e2b2606e38b181",
+          "scenes/assemble_desktop_gpu.usda": "3d4fbedc8055c5c8c106d218686cc1f756793802436bdf88a0b88a6f84b81fc4"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "assemble_gears_v37",
+      "acquisition": "Keep25 tabletop task 08 (assemble_gears).",
+      "upstream": "Keep25 scene package for assemble_gears on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/assemble_gears.usdc": "482d8c4923127fe2ede64056d55c3c5b2f62c11c2d1878f840dd39a8d76c1b14",
+          "models/assemble_gears_motion.usdc": "ffeff7fcb47c238515cd7441856e3a4e3b1aa81b4e738871a5931b27c35d586a",
+          "models/assemble_gears_physics.usdc": "3ca02f4c2bac70a1c6aa3420a84557d31c446bf4e2b1e08ffbe607088f0ea48d",
+          "scenes/assemble_gears.usda": "d64cd17792922939b2c81eed122fe318ebb083174b8304afef28e3f1378b6071"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "chopsticks_transfer_v37",
+      "acquisition": "Keep25 tabletop task 01 (chopsticks_transfer).",
+      "upstream": "Keep25 scene package for chopsticks_transfer on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/chopsticks_transfer.usdc": "183144e85363f2ae57adc3017e6f6536960cbddc0c96743a0d833f35ea958e34",
+          "models/chopsticks_transfer_motion.usdc": "ca0270a13fcfd78464e5156f2d3f7d0c9a16b55e254d82302a5499e7aad45a6e",
+          "models/chopsticks_transfer_physics.usdc": "2f5c79b6cf15989b2b37c834af2d620fbaf248f00845a55806b0b71b98ddd2a6",
+          "scenes/chopsticks_transfer.usda": "fab3de23bfe5de2ce5d91ab08b1170d7974b537c1a94f6bc4e9d3cdd9e3ff4f0"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "daily_tabletop_deal_playing_cards_v37",
+      "acquisition": "Keep25 tabletop task 02 (daily_tabletop_deal_playing_cards).",
+      "upstream": "Keep25 scene package for daily_tabletop_deal_playing_cards on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/daily_tabletop_deal_playing_cards.usdc": "dd986b8629f1a7e10ed177a4808e4ed88ddd7fb1e69561a19ecdeefb54c5291c",
+          "models/daily_tabletop_deal_playing_cards_motion.usdc": "70f9655f8a6a1f11e7dd249a1cedaf5fa00e4d92f5e2fa52629b97310ae7efee",
+          "models/daily_tabletop_deal_playing_cards_physics.usdc": "0fd5662cf106fafad15e6346f2f8ade966a04a773773aa609d5ca003ec2679eb",
+          "scenes/daily_tabletop_deal_playing_cards.usda": "355df02f6c6571eb7ae3f6b13d445bff974ce82289a7c9013084cb589d93ef4d"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "fold_phone_v37",
+      "acquisition": "Keep25 tabletop task 15 (fold_phone).",
+      "upstream": "Keep25 scene package for fold_phone on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/fold_phone.usdc": "0c7f4cc3761ede836792ca5608fa47bf7d4c92bbe67293607815a97407e8877f",
+          "models/fold_phone_motion.usdc": "0285243da47b5e5cac766438b376eb947b90c4ce7d5a41fe1755fcd057af0531",
+          "models/fold_phone_physics.usdc": "68597d99e067c824b6730461ebbafec034d97d5c545aabeff9dcd9b60757beab",
+          "scenes/fold_phone.usda": "c45ebd80bce5d08cf914db2276ae7f4da1556c789d23293bf471bbe6947f2b49"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "hanzi_pen_writing_v37",
+      "acquisition": "Keep25 tabletop task 03 (hanzi_pen_writing).",
+      "upstream": "Keep25 scene package for hanzi_pen_writing on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/hanzi_pen_writing.usdc": "219fee7084663eb9255e21e73f304668c2481c7448de656a942b2817ce56efc8",
+          "models/hanzi_pen_writing_motion.usdc": "1267d77b2a82eea64ec9de5dd18b36532e08d7fe0d823de89a62b32b6c7ceec8",
+          "models/hanzi_pen_writing_physics.usdc": "85bd2e462f2070067d953d73e3d100745b9ec3a00d4151bb19a13391d93dd487",
+          "scenes/hanzi_pen_writing.usda": "e0d70ac1faecf9881d2115ffbe3569c2596283558b64c0511b180a954aea561c"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "kettle_pour_v37",
+      "acquisition": "Keep25 tabletop task 21 (kettle_pour).",
+      "upstream": "Keep25 scene package for kettle_pour on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/kettle_pour.usdc": "8c5b5abd33fd8ed3fec2d496ba3f66ae927c812662cac65014e6542b9a07c6e9",
+          "models/kettle_pour_motion.usdc": "12a2ef10229bb0e699ba976c095857540f5a81b264f67bf61603a8a7e516a5eb",
+          "models/kettle_pour_physics.usdc": "b3e55a1ec141a56fa11ab35e77f57aa17ac065306df760cd75b032e887bf6e11",
+          "scenes/kettle_pour.usda": "8c6c7c21c60b37b65310ef43183dc2262f7589d2ccd9d394a418694e05723092"
+        },
+        "input_display_sha256": "a8a3300bec15b511dcb7cba4d2613993b440b48af5ea68e5ead774c23cdb408c"
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references. The kettle display transform is named Model for the tactile target menu.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "lift_basket_v37",
+      "acquisition": "Keep25 tabletop task 22 (lift_basket).",
+      "upstream": "Keep25 scene package for lift_basket on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/lift_basket.usdc": "ed897b7aec8b095ccebfbae30eb9ba227a9a4777303e57e7bb4e327b95f21b4e",
+          "models/lift_basket_motion.usdc": "122bc547ff83ec9c04e2ea7c0aa468500d8ec75c1b05366be92e2d5b46a5b63f",
+          "models/lift_basket_physics.usdc": "719aede0bee55adb95a28edf89f9ea233a2731a18507353cb9fac45a1c27d234",
+          "scenes/lift_basket.usda": "3206bc3f5c9f7f6dd33ba3eed88dc2e9228654f9f36fd7c0e6593693b0043e45"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "open_laptop_v37",
+      "acquisition": "Keep25 tabletop task 17 (open_laptop).",
+      "upstream": "Keep25 scene package for open_laptop on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/open_laptop.usdc": "1bf350d0ff4b7a4a9833e5f2fdc99a2f8c22c5b44f18d7d4002dafe58b343120",
+          "models/open_laptop_motion.usdc": "0ba2cdd8497f8d2db344f4c60cf5fdb627d440ab6ccaf1a66ee76707524be0ad",
+          "models/open_laptop_physics.usdc": "7810c6933d1c2e976ba387f80ab83851d7a11e27c442cddb6f51b9fdd33d8049",
+          "scenes/open_laptop.usda": "b46487c2812681d27dd1f3b337faf278d600b32f238407efa5fcbd849ed5886c"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "operate_scissors_v37",
+      "acquisition": "Keep25 tabletop task 24 (operate_scissors).",
+      "upstream": "Keep25 scene package for operate_scissors on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/operate_scissors.usdc": "9f7dbeff88b28a8860657d19754f247a551e2e5e1f9280030b50d55079d39110",
+          "models/operate_scissors_motion.usdc": "374ee1bd5dae2a3d213fbefd3a5970c8ca97163edc538a36d862c3fdce4fe4b4",
+          "models/operate_scissors_physics.usdc": "16830d5faa1bac83701c7bb19225ebae3ff6c8e8cc77682a770581e6d8193231",
+          "scenes/operate_scissors.usda": "7e41fed7102302a859b8fa4ac331fe26dbdd4c24011fddc754e80677f8e7b537"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_02_spoon_ball_v37",
+      "acquisition": "Keep25 tabletop task 10 (proposal_02_spoon_ball).",
+      "upstream": "Keep25 scene package for proposal_02_spoon_ball on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_02_spoon_ball.usdc": "44567b886f65ff44b06b1e5640b107b1b0ee19ecf12e0da57ecb76710230d1da",
+          "models/proposal_02_spoon_ball_motion.usdc": "7cea9c1bcea6e4bf62ff447f97b88442d2f0111210c905b5a307da3e318aae03",
+          "models/proposal_02_spoon_ball_physics.usdc": "4c4a2259ac3e2f00ba1a4c479b4b770d3487c22105794cb0c0f8408e6df66f9c",
+          "scenes/proposal_02_spoon_ball.usda": "8ceb1487e4d9217f3213342a0bc706942477bb9c20355068e33edd1bb9e4ab5e"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_03_pliers_nut_v37",
+      "acquisition": "Keep25 tabletop task 14 (proposal_03_pliers_nut).",
+      "upstream": "Keep25 scene package for proposal_03_pliers_nut on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_03_pliers_nut.usdc": "c1c2fa709a497ab80bc3553a49cba6d7d77a217f51912864995731e579a6b6b4",
+          "models/proposal_03_pliers_nut_motion.usdc": "ff964ea849f3542c3e6288ea0cdfaa594ba4a0b6d34b45bbcfebf7242e81b8e2",
+          "models/proposal_03_pliers_nut_physics.usdc": "18b09aaeed2466a68747d49ab2a00a6cf746fd69b5807418ef32c92458eb275d",
+          "scenes/proposal_03_pliers_nut.usda": "63f97d7401eb07b868848a0a3f329f421ba9a6c506c7675343d318654ecbc932"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_100_balanced_tray_exchange_v37",
+      "acquisition": "Keep25 tabletop task 12 (proposal_100_balanced_tray_exchange).",
+      "upstream": "Keep25 scene package for proposal_100_balanced_tray_exchange on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_100_balanced_tray_exchange.usdc": "59a81f0b50f26c1d8d72dbbd197379d7f4a50dea00c1976c9e65b169dcbe793f",
+          "models/proposal_100_balanced_tray_exchange_motion.usdc": "39f3e7adf734f7f120f478ea6572ec532a34e4c1845d90e42736dcd804a802fc",
+          "models/proposal_100_balanced_tray_exchange_physics.usdc": "2d0876659d20f647a2fe680148d86d665a07297958cad358ee663e932523c006",
+          "scenes/proposal_100_balanced_tray_exchange.usda": "305189a24a7de80e5809242f1729775ac38bc5a30eaae6c971a6eb424cd64388"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_15_remote_regrasp_v37",
+      "acquisition": "Keep25 tabletop task 09 (proposal_15_remote_regrasp).",
+      "upstream": "Keep25 scene package for proposal_15_remote_regrasp on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_15_remote_regrasp.usdc": "3c8fcb7f43b9e5367e81af42a639555f71a5fbac162cd9b4e1364f0c67774354",
+          "models/proposal_15_remote_regrasp_motion.usdc": "591c5e8e5a336173006f0adafc6d5fbc1667f4799781da543c453ea9ef7257e8",
+          "models/proposal_15_remote_regrasp_physics.usdc": "72678ca084cb8e2312db8d5e9df8188c0abd544911d167f88d71d929f89dfc25",
+          "scenes/proposal_15_remote_regrasp.usda": "1a5c2af72c86932ae9cc2d6d80e89dcfef11425d33f4dd929e2248aab0510cf3"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_21_separate_nested_cups_v37",
+      "acquisition": "Keep25 tabletop task 13 (proposal_21_separate_nested_cups).",
+      "upstream": [
+        "keep_sdf_13_clear.usda",
+        "keep_sdf_13_clear_physics.usdc"
+      ],
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "trial_sha256": "1b1c305bc7ad15de1def341bde63b814721b7b198b757bdc8779065537dff7d3",
+        "inputs": {
+          "keep_sdf_13_clear.usda": "db4a3b13c07d58ed7eaa29b89a46aeb3c9007518385018a38440c76303cf9ec2",
+          "keep_sdf_13_clear_physics.usdc": "bfcacf6ec03934e9ef2314b8cad4ba1d141b28096ea1294fafc51e7efc5594bd"
+        },
+        "files": {
+          "models/proposal_21_separate_nested_cups.usdc": "ec0dadd8b641dc2e1ea3fe280667bc348df9a9f40d0dbffabb7d8f38c7aabaee",
+          "models/proposal_21_separate_nested_cups_motion.usdc": "e0a09b3fd6b0e4ed0ea9b04a0489a99b07eed4745f3d7c0eedf82354ec9beec6",
+          "models/proposal_21_separate_nested_cups_physics.usdc": "4e35d2f0879f48a0a92365227c6b5803089d9bee3d62dc8cce3007f9bd9f99dc",
+          "scenes/proposal_21_separate_nested_cups.usda": "0f7737a6ecc6dea04b29664297aeb615abe90c8166a8353a764dde6bd5f6eeb0",
+          "textures/w1a_8767e1fe9a6bc0ec.png": "8767e1fe9a6bc0ec01b36125b85f098836be4298c04261fbcf1a3b9162241daa",
+          "textures/w1a_e002b3f14e8f2787.png": "e002b3f14e8f27878dbfba8f0083fed10175b08c8213186c1ab2ecdf9029b392"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_33_battery_gap_v37",
+      "acquisition": "Keep25 tabletop task 23 (proposal_33_battery_gap).",
+      "upstream": "Keep25 scene package for proposal_33_battery_gap on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_33_battery_gap.usdc": "32db01944cebc6972bfe6c1bea0026448ac3931dce5990b760c2c97eaea7bb81",
+          "models/proposal_33_battery_gap_motion.usdc": "a82a9e0fa924162a4be23c80e0479df8ef6ad593ebc18e0faa15b6f21c0f8ff9",
+          "models/proposal_33_battery_gap_physics.usdc": "88fdb3ba51d3ba27d3ef814d67fa72da7d65ca4752909cd0dfe4e5dee412396c",
+          "scenes/proposal_33_battery_gap.usda": "67804fb2df3e6444e524cd2645e1a2d68199ac2a8496b9379a9400b588c0c5c1"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_39_handoff_dumbbell_v37",
+      "acquisition": "Keep25 tabletop task 05 (proposal_39_handoff_dumbbell).",
+      "upstream": "Keep25 scene package for proposal_39_handoff_dumbbell on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_39_handoff_dumbbell.usdc": "65019aa4147796d80efa6947d68ac3b1c671c1e79ecdd3b7127985993b9aae9f",
+          "models/proposal_39_handoff_dumbbell_motion.usdc": "707d1b30f6f1f6d9a0468141f9afe864c055be284ef402c00500be61c22aa2b2",
+          "models/proposal_39_handoff_dumbbell_physics.usdc": "9a7ac0692fbde9fdad90b45cc53b3dace49eb72020c8c01361b33ef56c38ac1a",
+          "scenes/proposal_39_handoff_dumbbell.usda": "998cf055bae8ed79f08292b5106f55732bab3596a54f4cf955516abf06ce89e6"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_68_invert_bowl_plate_v37",
+      "acquisition": "Keep25 tabletop task 11 (proposal_68_invert_bowl_plate).",
+      "upstream": "Keep25 scene package for proposal_68_invert_bowl_plate on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_68_invert_bowl_plate.usdc": "1fad06f4ab8dd3f449e4a0c48d02441b06ad1de592de02d5c1e91127d8e42a20",
+          "models/proposal_68_invert_bowl_plate_motion.usdc": "13046ea38e41250eff822d45a1f86afc8a74eeb42a04c8cfbbc77e841cf0ffd2",
+          "models/proposal_68_invert_bowl_plate_physics.usdc": "3e40f32ae066dbbc5339f464e57c3f2a6da60deb246b5d0ea291e4563363c352",
+          "scenes/proposal_68_invert_bowl_plate.usda": "c8be9c74f36c0323c8d60a923c4881266fabfdb628eec0c23f549e08c3708b0d"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "proposal_88_edge_plate_retrieve_v37",
+      "acquisition": "Keep25 tabletop task 04 (proposal_88_edge_plate_retrieve).",
+      "upstream": "Keep25 scene package for proposal_88_edge_plate_retrieve on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/proposal_88_edge_plate_retrieve.usdc": "3ef63e61f60396b6fa70dd7fe14f11fe8dc094499adfce7a910ff3d8ad4f05f9",
+          "models/proposal_88_edge_plate_retrieve_motion.usdc": "38c4be59166f34070a04050999f9d808e9963c9a909b9eaeb1b3e01027de1142",
+          "models/proposal_88_edge_plate_retrieve_physics.usdc": "1f0226930a5ffa76dc24c109ce3dc2bbcc737fe6fd0472bf95e480426b891a5a",
+          "scenes/proposal_88_edge_plate_retrieve.usda": "662cbfd16b2bff2bff516f749ad909c3a83a1159a772a6668281c730cd2ba069"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "rotate_tube_cap_v37",
+      "acquisition": "Keep25 tabletop task 25 (rotate_tube_cap).",
+      "upstream": [
+        "keep_original_25.usda",
+        "keep_original_25_physics.usdc"
+      ],
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "trial_sha256": "9c56427079f1824ff01d6765805da7e5f44f37ccd27a5a3c37138048025b984d",
+        "inputs": {
+          "keep_original_25.usda": "85b90145e3d97c5bdbdd573228adb50642cd45c8bd9501a58bd25f639df75e2f",
+          "keep_original_25_physics.usdc": "515c99e14a9994de0f54a8b8c41743b9c9f83b60d698234993b622774eb337c8"
+        },
+        "files": {
+          "models/rotate_tube_cap.usdc": "a1bf295b18d2b969ce72f9562c4782b05743bdd443996e3002e56c24eee32f7f",
+          "models/rotate_tube_cap_motion.usdc": "4144eb22990a18de35ab31f32393f696f4c8cecb5d4ea71423156eb7365d4b76",
+          "models/rotate_tube_cap_physics.usdc": "3ff2d44792af4bcac0ef38cebfcba9a38ad5227c0d5673495a416e7f76cc3d4a",
+          "scenes/rotate_tube_cap.usda": "faf63f4b1a21bc805bcb5f5ce6ccdda0cf725710fddcff8693f90a08f71b6f03"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "screwdriving_v37",
+      "acquisition": "Keep25 tabletop task 06 (screwdriving).",
+      "upstream": "Keep25 scene package for screwdriving on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/screwdriving.usdc": "ef9e69b1008f07170ecf182d1ff8d8d9fa6cb9ec11107b981d8c3779343c0f99",
+          "models/screwdriving_motion.usdc": "a7c23e8b76ccad36b0e2b7d277c2a4f18b62eb1b7233caaa0f934a0762aa9e7d",
+          "models/screwdriving_physics.usdc": "546000087db977b9e253f9fdda64de9af8b9185192d4b56a512e744c58f01532",
+          "scenes/screwdriving.usda": "45eeaccd8175e27e7597ff63268e94f9eebdde574b69cd064cc8c25952b41eca"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "solve_hanoi_v37",
+      "acquisition": "Keep25 tabletop task 19 (solve_hanoi).",
+      "upstream": [
+        "keep_rest_19.usda",
+        "keep_rest_19_physics.usdc"
+      ],
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "trial_sha256": "527df800e92f7dbea04261857283d997f05b887e60ddd496ad1a4a18bd79b800",
+        "inputs": {
+          "keep_rest_19.usda": "5ee957f978e219c7b8fea68630be321883e584dcff7f8fb84b21421b1680cc2e",
+          "keep_rest_19_physics.usdc": "b1792aa3c3187ea7b87c99e212e3d2a5fdeb831b1b1f7d7be616056a6e58281c"
+        },
+        "files": {
+          "models/solve_hanoi.usdc": "255314d9025691352ae7dc35ace757cdb65f3035eb2ece82e22140c28e4c5de9",
+          "models/solve_hanoi_motion.usdc": "50e22eb15b1f859784ee1b9e88f4c1392027eeb85f22478f898a8c49a0d643b0",
+          "models/solve_hanoi_physics.usdc": "3a97abcfc834657c0d21f17a92e3736e34dcb79631d9b20e6f6a29192368010a",
+          "scenes/solve_hanoi.usda": "e428d150c172c78c0e7147e17d2de83b75ddd5cc83eddee010535f202cb7940e",
+          "textures/w1a_967be64bdb170d36.png": "967be64bdb170d36283bc43c2ae5d525ec88f78bc837dc7d0efc9a28d68caad1"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "sop_module_repair_v37",
+      "acquisition": "Keep25 tabletop task 07 (sop_module_repair).",
+      "upstream": "Keep25 scene package for sop_module_repair on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/sop_module_repair.usdc": "c3eb1133d08172581aa828d23e7a84f61ade5830b17f17eb49ef2363147883c5",
+          "models/sop_module_repair_motion.usdc": "1ee2d8a2f546ae5551c540ed5b3e82485784e76b623cd6ae9add8a7396cdbf10",
+          "models/sop_module_repair_physics.usdc": "b34d5f25477abc0a82a7ebac8d962e0ac6ee15ae06a05baa26a796418d9d1652",
+          "scenes/sop_module_repair.usda": "14ccba90f7cc7326327cd70a9276c4ea5ec2c9d62effff4f87aa36e928cdc851"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "sop_qc_packaging_v37",
+      "acquisition": "Keep25 tabletop task 20 (sop_qc_packaging).",
+      "upstream": "Keep25 scene package for sop_qc_packaging on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/sop_qc_packaging.usdc": "c6fc7740ccfdf9a92a150235af7f58a003d4b34a1281f45d73c39681e4c214e8",
+          "models/sop_qc_packaging_motion.usdc": "4907912873b2eac1f19bac2ad56c3eed8c28b622aa3c9bd9f8015992db896dcf",
+          "models/sop_qc_packaging_physics.usdc": "cb01c646af0f8d01cd5ee0d137e61790a7f5871407c81f06ff62dcbb210cee6d",
+          "scenes/sop_qc_packaging.usda": "e1ecf5917275983c7bfb0484d75f4cfbb9105a756aa03cdd0b7868a21a8651df"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
+    },
+    {
+      "id": "tray_carry_v37",
+      "acquisition": "Keep25 tabletop task 18 (tray_carry).",
+      "upstream": "Keep25 scene package for tray_carry on the RevoBench 4a1f53e base.",
+      "revision": {
+        "version": 37,
+        "base": "4a1f53e3a6bc3c3a4160ab3401eb5b4da6ff25b4",
+        "files": {
+          "models/tray_carry.usdc": "29df9f058937a66f6a3029a2eb09c92b67cb751fb8ee572ee16164ef9317637d",
+          "models/tray_carry_motion.usdc": "23ccc3298d5f56e48d2188955831dfa20bf0d41ae0c8ba7c47af739c96d2c799",
+          "models/tray_carry_physics.usdc": "4b65d685b9e9e3884ea4fc506f8a4688b2b2a2468dd2419f095041a8c7b283b9",
+          "scenes/tray_carry.usda": "e62649e4ecb5dd0785c39c05ba445c083f66f65f53130755b78e103e199084f7"
+        }
+      },
+      "license": "Upstream redistribution permissions unverified",
+      "processing": "Packaged display, PhysX and 60 Hz joint target layers with scene-relative references.",
+      "restore": "Restore the v37 source tree or matching wheel and run python tools/asset_sources.py check --usd."
     }
   ]
 }
