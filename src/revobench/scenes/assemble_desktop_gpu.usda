@@ -1,0 +1,73 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.28, 1.68, 1.63)
+                double3 target = (0, 0.46, 0.93)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    references = [
+        @../models/studio.usdc@,
+        @../models/assemble_desktop_gpu.usdc@
+    ]
+)
+{
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 29
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9995842091710025, -0.028834159879932757, -1.7347234759768067e-18, 0), (0.019553244966639148, -0.6778458255101573, 0.7349440165412111, -0), (-0.02119149327574923, 0.7346384335593067, 0.6781277848239755, 0), (0.049999999999999996, 1.06, 1.36, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Overview"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 21
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9302729305541941, 0.36686819796503434, 2.7755575615628914e-17, 0), (-0.1847892354015816, -0.46857270405401047, 0.8638822602040233, 0), (0.3169309280550109, 0.8036462818537776, 0.5036937963731422, -0), (0.56, 1.8800000000000001, 1.7900000000000003, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Seating"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 29
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (0.5114838597676827, -0.8592928844097066, -2.77555756156289e-17, 0), (0.6570857094220817, 0.3911224460845727, 0.6444079473765819, 0), (-0.5537351638377616, -0.32960426418914396, 0.7646818929188136, 0), (-0.21000000000000005, 0.4099999999999999, 1.16, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "GpuSeat"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 29
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9995842091710025, -0.028834159879932757, -1.7347234759768067e-18, 0), (0.019553244966639148, -0.6778458255101573, 0.7349440165412111, -0), (-0.02119149327574923, 0.7346384335593067, 0.6781277848239755, 0), (0.049999999999999996, 1.06, 1.36, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Pressing"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 33
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.41380294430118403, 0.9103664774626046, 2.7755575615628914e-17, 0), (-0.39578860905314767, -0.1799039132059763, 0.9005475883910584, 0), (0.8198283358310116, 0.37264924355955087, 0.4347574508194757, -0), (0.5899999999999999, 0.72, 1.075, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}

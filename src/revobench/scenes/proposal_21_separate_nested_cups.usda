@@ -1,0 +1,40 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (-0.32, 2.03, 1.78)
+                double3 target = (0, 0.45, 0.91)
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @../models/proposal_21_separate_nested_cups.usdc@
+)
+{
+    def Camera "FullArm"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 20
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9801006064211448, -0.1985013886422572, 0, 0), (0.09427384882121134, -0.46547712855473095, 0.8800247065968534, -0), (-0.17468612629897032, 0.8625127486011659, 0.4749279058753256, 0), (-0.31999999999999995, 2.03, 1.78, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Camera "Detail"
+    {
+        float2 clippingRange = (0.005, 500)
+        float focalLength = 28
+        float horizontalAperture = 24
+        float verticalAperture = 15
+        matrix4d xformOp:transform = ( (-0.9441357448169282, 0.3295568165870409, 0, 0), (-0.1011324196376445, -0.2897307157186573, 0.9517501489715618, 0), (0.3136557492813098, 0.8985813357788878, 0.306874003350903, -0), (0.24999999999999994, 1.12, 1.0850000000000002, 1.0000000000000002) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
